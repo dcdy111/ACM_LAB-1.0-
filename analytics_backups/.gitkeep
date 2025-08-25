@@ -1,0 +1,2 @@
+# This file keeps the analytics_backups directory in git
+# Analytics backup files are ignored by .gitignore 

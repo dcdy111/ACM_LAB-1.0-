@@ -1,0 +1,2056 @@
+{% extends 'admin/base.html' %}
+{% block title %}ACM实验室 - 科创管理{% endblock %}
+{% block page_title %}科创管理{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<style>
+/* 整体页面美化 */
+body {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #ffffff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.main-content {
+    background: transparent;
+}
+
+/* 消息提示系统 */
+.message-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10000;
+    max-width: 400px;
+}
+
+.message {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    border-left: 4px solid;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transform: translateX(450px);
+    transition: transform 0.3s ease;
+}
+
+.message.show {
+    transform: translateX(0);
+}
+
+.message.success { border-left-color: #22c55e; color: #166534; }
+.message.error { border-left-color: #ef4444; color: #dc2626; }
+.message.info { border-left-color: #3b82f6; color: #1d4ed8; }
+
+.message-icon {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* 卡片美化 */
+.card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* 表格美化 */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.data-table th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 16px;
+    font-weight: 600;
+    text-align: left;
+    border: none;
+}
+
+.data-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transition: background-color 0.3s ease;
+}
+
+.sortable-item {
+    transition: all 0.3s ease;
+    cursor: move;
+}
+
+.sortable-item:hover {
+    background: linear-gradient(90deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+    transform: scale(1.01);
+}
+
+.sortable-chosen {
+    background: linear-gradient(90deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3)) !important;
+    transform: rotate(2deg) scale(1.05);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.sortable-ghost {
+    opacity: 0.4;
+    transform: scale(0.95);
+}
+
+/* 拖拽手柄美化 */
+.sort-handle {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 6px;
+    cursor: grab;
+    position: relative;
+    transition: all 0.3s ease;
+    margin-right: 8px;
+}
+
+.sort-handle:before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 12px;
+    height: 12px;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>') no-repeat center;
+    background-size: contain;
+}
+
+.sort-handle:hover {
+    transform: scale(1.1) rotate(15deg);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.sort-handle:active {
+    cursor: grabbing;
+    transform: scale(0.95);
+}
+
+/* 按钮美化 */
+.btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    color: white;
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+    color: #1f2937;
+}
+
+.btn-success:hover {
+    color: #1f2937;
+    box-shadow: 0 8px 25px rgba(132, 250, 176, 0.4);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+}
+
+.btn-danger:hover {
+    box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 14px;
+    border-radius: 8px;
+}
+
+/* 表单控件美化 */
+input, select, textarea {
+    background: rgba(26, 26, 46, 0.85);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: #ffffff;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+    background: rgba(102, 126, 234, 0.2);
+}
+
+input::placeholder, textarea::placeholder {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* 美化下拉选项 */
+select option {
+    background: #1a1a2e;
+    color: #ffffff;
+    padding: 8px;
+}
+
+/* 特别优化状态选择框 */
+#statsStatusInput, #fieldsStatusInput, #achievementsStatusInput, #carouselStatusInput {
+    cursor: pointer;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M7 10l5 5 5-5z"/></svg>');
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    padding-right: 40px;
+}
+
+#statsStatusInput:hover, #fieldsStatusInput:hover, #achievementsStatusInput:hover, #carouselStatusInput:hover {
+    border-color: #667eea;
+    background-color: rgba(102, 126, 234, 0.1);
+}
+
+/* 确保选择框在模态框中的层级 */
+.modal select {
+    position: relative;
+    z-index: 10001;
+}
+
+/* 模态框美化 */
+.modal {
+    background: rgba(0, 0, 0, 0.8) !important;
+    backdrop-filter: blur(8px);
+}
+
+.modal-content {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05)) !important;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px !important;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    animation: modalSlideIn 0.3s ease;
+    color: #ffffff;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.modal h3 {
+    color: #ffffff;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.modal label {
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.modal label span {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* 状态徽章美化 */
+.status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-active {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+}
+
+.status-inactive {
+    background: linear-gradient(135deg, #6b7280, #4b5563);
+    color: white;
+}
+
+/* 搜索和筛选区域美化 */
+.table-actions {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-group {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* 表格响应式 */
+.table-responsive {
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+/* 颜色选择器 */
+.color-picker {
+    width: 60px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* 动画增强 */
+.card, .btn, .sortable-item {
+    will-change: transform;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #764ba2, #667eea);
+}
+
+/* 轮播图特殊样式 */
+.carousel-preview-container {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+.carousel-preview-container:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.image-upload-area {
+    border: 2px dashed rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.image-upload-area:hover {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.image-upload-area.dragover {
+    border-color: #764ba2;
+    background: rgba(118, 75, 162, 0.2);
+    transform: scale(1.02);
+}
+
+.range-slider {
+    appearance: none;
+    height: 6px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #1a1a2e 0%, #667eea 100%);
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.range-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+    transition: all 0.3s ease;
+}
+
+.range-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.6);
+}
+
+.preview-overlay-text {
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-content {
+    max-height: 90vh;
+    overflow-y: auto;
+}
+</style>
+{% endblock %}
+{% block content %}
+<!-- 消息提示容器 -->
+<div class="message-container" id="messageContainer"></div>
+
+<!-- 项目统计管理 -->
+<div class="card">
+    <h2 style="color: #ffffff; margin-bottom: 24px; font-size: 24px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">📊 项目统计管理</h2>
+    <div class="table-actions" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;align-items:center;">
+            <input id="statsSearchInput" type="text" placeholder="搜索统计项名称..." style="padding:10px 14px;min-width:220px;">
+        </div>
+        <div class="btn-group">
+            <button id="addStatsBtn" class="btn btn-primary">➕ 新增统计</button>
+            <button id="saveStatsOrderBtn" class="btn btn-success" style="display:none;">💾 保存排序</button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="statsTable">
+            <thead>
+                <tr>
+                    <th style="width:40px;">排序</th>
+                    <th>名称</th>
+                    <th>数值</th>
+                    <th>图标</th>
+                    <th>描述</th>
+                    <th>状态</th>
+                    <th style="width:160px;">操作</th>
+                </tr>
+            </thead>
+            <tbody id="statsTbody">
+                <!-- 动态渲染 -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 项目领域分布管理 -->
+<div class="card">
+    <h2 style="color: #ffffff; margin-bottom: 24px; font-size: 24px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">🔄 项目领域分布管理</h2>
+    <div class="table-actions" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;align-items:center;">
+            <input id="fieldsSearchInput" type="text" placeholder="搜索领域名称..." style="padding:10px 14px;min-width:220px;">
+        </div>
+        <div class="btn-group">
+            <button id="addFieldBtn" class="btn btn-primary">➕ 新增领域</button>
+            <button id="saveFieldsOrderBtn" class="btn btn-success" style="display:none;">💾 保存排序</button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="fieldsTable">
+            <thead>
+                <tr>
+                    <th style="width:40px;">排序</th>
+                    <th>领域名称</th>
+                    <th>百分比</th>
+                    <th>颜色</th>
+                    <th>状态</th>
+                    <th style="width:160px;">操作</th>
+                </tr>
+            </thead>
+            <tbody id="fieldsTbody">
+                <!-- 动态渲染 -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 轮播图管理 -->
+<div class="card">
+    <h2 style="color: #ffffff; margin-bottom: 24px; font-size: 24px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">🖼️ 轮播图管理</h2>
+    <div class="table-actions" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;align-items:center;">
+            <input id="carouselSearchInput" type="text" placeholder="搜索轮播图标题..." style="padding:10px 14px;min-width:220px;">
+        </div>
+        <div class="btn-group">
+            <button id="addCarouselBtn" class="btn btn-primary">🖼️ 新增轮播图</button>
+            <button id="saveCarouselOrderBtn" class="btn btn-success" style="display:none;">💾 保存排序</button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="carouselTable">
+            <thead>
+                <tr>
+                    <th style="width:40px;">排序</th>
+                    <th>预览</th>
+                    <th>标题</th>
+                    <th>描述</th>
+                    <th>位置</th>
+                    <th>状态</th>
+                    <th style="width:160px;">操作</th>
+                </tr>
+            </thead>
+            <tbody id="carouselTbody">
+                <!-- 动态渲染 -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 成果与荣誉管理 -->
+<div class="card">
+    <h2 style="color: #ffffff; margin-bottom: 24px; font-size: 24px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">🏆 成果与荣誉管理</h2>
+    <div class="table-actions" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;align-items:center;">
+            <input id="achievementsSearchInput" type="text" placeholder="搜索成果标题..." style="padding:10px 14px;min-width:220px;">
+            <select id="typeFilter" style="padding:10px 14px;">
+                <option value="">全部类型</option>
+                <option value="award">项目获奖</option>
+                <option value="patent">知识产权</option>
+            </select>
+        </div>
+        <div class="btn-group">
+            <button id="addAchievementBtn" class="btn btn-primary">🏆 新增成果</button>
+            <button id="saveAchievementsOrderBtn" class="btn btn-success" style="display:none;">💾 保存排序</button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="achievementsTable">
+            <thead>
+                <tr>
+                    <th style="width:40px;">排序</th>
+                    <th>标题</th>
+                    <th>类型</th>
+                    <th>描述</th>
+                    <th>日期</th>
+                    <th>状态</th>
+                    <th style="width:160px;">操作</th>
+                </tr>
+            </thead>
+            <tbody id="achievementsTbody">
+                <!-- 动态渲染 -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 弹窗：新增/编辑项目统计 -->
+<div id="statsModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-content" style="background:#fff;border-radius:8px;min-width:340px;max-width:640px;width:92vw;padding:16px 16px 8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 id="statsModalTitle" style="margin:0;font-size:18px;">新增项目统计</h3>
+            <button id="statsModalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
+        </div>
+        <form id="statsForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <input type="hidden" id="statsId">
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>名称</span>
+                <input id="statsNameInput" required placeholder="例如：已完成项目">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>数值</span>
+                <input id="statsValueInput" type="number" required placeholder="例如：25">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>图标</span>
+                <input id="statsIconInput" placeholder="例如：fa-lightbulb-o">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>状态</span>
+                <select id="statsStatusInput" required>
+                    <option value="active">启用</option>
+                    <option value="inactive">禁用</option>
+                </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>描述</span>
+                <textarea id="statsDescInput" rows="3" placeholder="描述信息"></textarea>
+            </label>
+            <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                <button type="button" id="statsCancelBtn" class="btn">❌ 取消</button>
+                <button type="submit" class="btn btn-primary">💾 保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 弹窗：新增/编辑项目领域 -->
+<div id="fieldsModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-content" style="background:#fff;border-radius:8px;min-width:340px;max-width:640px;width:92vw;padding:16px 16px 8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 id="fieldsModalTitle" style="margin:0;font-size:18px;">新增项目领域</h3>
+            <button id="fieldsModalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
+        </div>
+        <form id="fieldsForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <input type="hidden" id="fieldsId">
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>领域名称</span>
+                <input id="fieldsNameInput" required placeholder="例如：人工智能">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>百分比</span>
+                <input id="fieldsPercentageInput" type="number" min="0" max="100" required placeholder="例如：40">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>颜色</span>
+                <input id="fieldsColorInput" type="color" value="#6C63FF" class="color-picker">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>状态</span>
+                <select id="fieldsStatusInput" required>
+                    <option value="active">启用</option>
+                    <option value="inactive">禁用</option>
+                </select>
+            </label>
+            <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                <button type="button" id="fieldsCancelBtn" class="btn">❌ 取消</button>
+                <button type="submit" class="btn btn-primary">💾 保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 弹窗：新增/编辑轮播图 -->
+<div id="carouselModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-content" style="background:#fff;border-radius:8px;min-width:400px;max-width:700px;width:95vw;padding:16px 16px 8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 id="carouselModalTitle" style="margin:0;font-size:18px;">新增轮播图</h3>
+            <button id="carouselModalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
+        </div>
+        <form id="carouselForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <input type="hidden" id="carouselId">
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>标题</span>
+                <input id="carouselTitleInput" required placeholder="例如：智能视觉分析系统">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>描述</span>
+                <textarea id="carouselDescInput" rows="3" placeholder="项目描述" required></textarea>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>图片</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <input id="carouselImageInput" type="file" accept="image/*" style="display:none;">
+                    <button type="button" id="carouselImageBtn" class="btn" style="padding:8px 12px;font-size:14px;">📁 选择图片</button>
+                    <span id="carouselImageName" style="font-size:12px;color:#666;"></span>
+                </div>
+                <input id="carouselImageUrlInput" placeholder="或输入图片URL" style="margin-top:4px;">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>链接地址 (可选)</span>
+                <input id="carouselLinkInput" placeholder="例如：https://example.com">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>文字位置</span>
+                <select id="carouselTextPositionInput" required>
+                    <option value="bottom-left">左下角</option>
+                    <option value="bottom-right">右下角</option>
+                    <option value="center">居中</option>
+                </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>遮罩透明度</span>
+                <input id="carouselOpacityInput" type="range" min="0" max="1" step="0.1" value="0.3" class="range-slider" style="margin-bottom:4px;">
+                <span id="carouselOpacityValue" style="font-size:12px;color:#666;">0.3</span>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>状态</span>
+                <select id="carouselStatusInput" required>
+                    <option value="active">启用</option>
+                    <option value="inactive">禁用</option>
+                </select>
+            </label>
+            <!-- 图片预览区域 -->
+            <div id="carouselPreview" style="grid-column:1 / -1;display:none;margin-top:8px;">
+                <label style="color:#666;font-size:14px;margin-bottom:8px;">预览：</label>
+                <div class="carousel-preview-container" style="position:relative;width:100%;height:200px;border:1px solid #ddd;background:#f5f5f5;">
+                    <img id="carouselPreviewImg" style="width:100%;height:100%;object-fit:cover;">
+                    <div id="carouselPreviewOverlay" style="position:absolute;inset:0;background:rgba(0,0,0,0.3);display:flex;align-items:end;padding:16px;">
+                        <div id="carouselPreviewText" class="preview-overlay-text" style="background:rgba(15,23,42,0.8);padding:12px;border-radius:8px;color:white;max-width:60%;">
+                            <h4 id="carouselPreviewTitle" style="margin:0 0 4px 0;font-size:16px;">标题预览</h4>
+                            <p id="carouselPreviewDesc" style="margin:0;font-size:14px;opacity:0.9;">描述预览</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                <button type="button" id="carouselCancelBtn" class="btn">❌ 取消</button>
+                <button type="submit" class="btn btn-primary">💾 保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 弹窗：新增/编辑成果与荣誉 -->
+<div id="achievementsModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-content" style="background:#fff;border-radius:8px;min-width:340px;max-width:640px;width:92vw;padding:16px 16px 8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 id="achievementsModalTitle" style="margin:0;font-size:18px;">新增成果与荣誉</h3>
+            <button id="achievementsModalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
+        </div>
+        <form id="achievementsForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <input type="hidden" id="achievementsId">
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>标题</span>
+                <input id="achievementsTitleInput" required placeholder="例如：全国大学生创新创业大赛金奖">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>类型</span>
+                <select id="achievementsTypeInput" required>
+                    <option value="award">项目获奖</option>
+                    <option value="patent">知识产权</option>
+                </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>日期</span>
+                <input id="achievementsDateInput" type="date">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>图标</span>
+                <input id="achievementsIconInput" placeholder="例如：fa-trophy">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>状态</span>
+                <select id="achievementsStatusInput" required>
+                    <option value="active">启用</option>
+                    <option value="inactive">禁用</option>
+                </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>描述</span>
+                <textarea id="achievementsDescInput" rows="3" placeholder="成果描述" required></textarea>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>扩展数据 (JSON格式，可选)</span>
+                <textarea id="achievementsExtraInput" rows="3" placeholder='例如：{"progress": 90, "category": "发明专利"}'></textarea>
+            </label>
+            <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                <button type="button" id="achievementsCancelBtn" class="btn">❌ 取消</button>
+                <button type="submit" class="btn btn-primary">💾 保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// 消息提示系统
+function showMessage(text, type = 'info') {
+    const container = document.getElementById('messageContainer');
+    const message = document.createElement('div');
+    message.className = `message ${type}`;
+    
+    const iconMap = {
+        success: '✓',
+        error: '✕',
+        info: 'ⓘ'
+    };
+    
+    message.innerHTML = `
+        <span class="message-icon">${iconMap[type] || 'ⓘ'}</span>
+        <span>${text}</span>
+    `;
+    
+    container.appendChild(message);
+    
+    // 触发显示动画
+    setTimeout(() => message.classList.add('show'), 100);
+    
+    // 3秒后自动移除
+    setTimeout(() => {
+        message.classList.remove('show');
+        setTimeout(() => {
+            if (message.parentNode) {
+                message.parentNode.removeChild(message);
+            }
+        }, 300);
+    }, 3000);
+}
+
+// ============ 项目统计管理 ============
+(function(){
+    const tbody = document.getElementById('statsTbody');
+    const addBtn = document.getElementById('addStatsBtn');
+    const modal = document.getElementById('statsModal');
+    const modalClose = document.getElementById('statsModalClose');
+    const cancelBtn = document.getElementById('statsCancelBtn');
+    const form = document.getElementById('statsForm');
+    const modalTitle = document.getElementById('statsModalTitle');
+    const searchInput = document.getElementById('statsSearchInput');
+
+    const idInput = document.getElementById('statsId');
+    const nameInput = document.getElementById('statsNameInput');
+    const valueInput = document.getElementById('statsValueInput');
+    const iconInput = document.getElementById('statsIconInput');
+    const descInput = document.getElementById('statsDescInput');
+    const statusInput = document.getElementById('statsStatusInput');
+
+    let rawData = [];
+    let sortableInstance = null;
+    let hasUnsavedChanges = false;
+
+    // 初始化拖拽排序
+    function initSortable() {
+        if (sortableInstance) {
+            sortableInstance.destroy();
+        }
+        
+        sortableInstance = new Sortable(tbody, {
+            handle: '.sort-handle',
+            animation: 150,
+            onUpdate: function (evt) {
+                hasUnsavedChanges = true;
+                document.getElementById('saveStatsOrderBtn').style.display = 'inline-block';
+            }
+        });
+    }
+
+    // 保存排序
+    async function saveOrder() {
+        const rows = tbody.querySelectorAll('tr[data-id]');
+        const statsIds = Array.from(rows).map(row => parseInt(row.getAttribute('data-id')));
+        
+        try {
+            const res = await fetch('/api/innovation/stats/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ stats_ids: statsIds })
+            });
+            
+            if (res.ok) {
+                hasUnsavedChanges = false;
+                document.getElementById('saveStatsOrderBtn').style.display = 'none';
+                showMessage('项目统计排序已保存', 'success');
+                await fetchData();
+                
+                // 通知其他标签页数据已更新
+                localStorage.setItem('innovation_data_updated', Date.now().toString());
+                setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+            } else {
+                const err = await res.json().catch(() => ({error: '保存失败'}));
+                showMessage(err.error || '保存失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，保存失败', 'error');
+        }
+    }
+
+    function statusBadge(text){
+        const map = { 'active': 'status-active', 'inactive': 'status-inactive' };
+        const cls = map[text] || 'status-inactive';
+        const displayText = text === 'active' ? '启用' : '禁用';
+        return `<span class="status ${cls}">${displayText}</span>`;
+    }
+
+    function openModal(editData){
+        modal.style.display = 'flex';
+        if(editData){
+            modalTitle.textContent = '编辑项目统计';
+            idInput.value = editData.id;
+            nameInput.value = editData.name || '';
+            valueInput.value = editData.value || 0;
+            iconInput.value = editData.icon || '';
+            descInput.value = editData.description || '';
+            statusInput.value = editData.status || 'active';
+        }else{
+            modalTitle.textContent = '新增项目统计';
+            form.reset();
+            idInput.value = '';
+            statusInput.value = 'active';
+        }
+    }
+    function closeModal(){ modal.style.display = 'none'; }
+
+    function render(data){
+        tbody.innerHTML = data.map(item => `
+            <tr class="sortable-item" data-id="${item.id}">
+                <td><span class="sort-handle" title="拖拽排序"></span></td>
+                <td>${item.name || ''}</td>
+                <td>${item.value || 0}</td>
+                <td><i class="fa ${item.icon || ''}"></i> ${item.icon || ''}</td>
+                <td>${item.description || ''}</td>
+                <td>${statusBadge(item.status || '')}</td>
+                <td>
+                    <button class="btn btn-sm" data-action="edit" data-id="${item.id}">✏️ 编辑</button>
+                    <button class="btn btn-sm btn-danger" data-action="delete" data-id="${item.id}">🗑️ 删除</button>
+                </td>
+            </tr>
+        `).join('');
+        
+        initSortable();
+    }
+
+    async function fetchData(){
+        try {
+            const res = await fetch('/api/innovation/stats');
+            rawData = await res.json();
+            applyFilter();
+        } catch (e) {
+            console.error(e);
+            showMessage('数据加载失败', 'error');
+        }
+    }
+
+    function applyFilter(){
+        const kw = (searchInput.value || '').trim();
+        const filtered = rawData.filter(item => {
+            const hitKw = !kw || [item.name, item.description].some(v => (v||'').includes(kw));
+            return hitKw;
+        });
+        render(filtered);
+    }
+
+    tbody.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        if(!btn) return;
+        const id = Number(btn.getAttribute('data-id'));
+        const action = btn.getAttribute('data-action');
+        const current = rawData.find(x => x.id === id);
+        if(action === 'edit'){
+            openModal(current);
+        }
+        if(action === 'delete'){
+            if(!confirm('确认删除该统计项？此操作不可恢复！')) return;
+            try {
+                const res = await fetch(`/api/innovation/stats/${id}`, { method: 'DELETE' });
+                if(res.ok){ 
+                    await fetchData(); 
+                    showMessage('统计项删除成功', 'success');
+                    
+                    // 通知其他标签页数据已更新
+                    localStorage.setItem('innovation_data_updated', Date.now().toString());
+                    setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+                } else {
+                    const err = await res.json().catch(() => ({error: '删除失败'}));
+                    showMessage(err.error || '删除失败', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                showMessage('网络错误，删除失败', 'error');
+            }
+        }
+    });
+
+    addBtn.addEventListener('click', () => openModal());
+    modalClose.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if (!nameInput.value.trim()) {
+            showMessage('请填写统计项名称', 'error');
+            nameInput.focus();
+            return;
+        }
+        
+        const payload = {
+            name: nameInput.value.trim(),
+            value: parseInt(valueInput.value) || 0,
+            icon: iconInput.value.trim(),
+            description: descInput.value.trim(),
+            status: statusInput.value
+        };
+        const id = idInput.value;
+        const isEdit = !!id;
+        
+        try {
+            const res = await fetch(isEdit ? `/api/innovation/stats/${id}` : '/api/innovation/stats', {
+                method: isEdit ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if(res.ok){
+                closeModal();
+                await fetchData();
+                showMessage(isEdit ? '统计项更新成功' : '统计项添加成功', 'success');
+                
+                // 通知其他标签页数据已更新
+                localStorage.setItem('innovation_data_updated', Date.now().toString());
+                setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+            }else{
+                const err = await res.json().catch(()=>({error:'提交失败'}));
+                showMessage(err.error || '提交失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，提交失败', 'error');
+        }
+    });
+
+    searchInput.addEventListener('input', applyFilter);
+    document.getElementById('saveStatsOrderBtn').addEventListener('click', saveOrder);
+
+    fetchData();
+})();
+
+// ============ 项目领域分布管理 ============
+(function(){
+    const tbody = document.getElementById('fieldsTbody');
+    const addBtn = document.getElementById('addFieldBtn');
+    const modal = document.getElementById('fieldsModal');
+    const modalClose = document.getElementById('fieldsModalClose');
+    const cancelBtn = document.getElementById('fieldsCancelBtn');
+    const form = document.getElementById('fieldsForm');
+    const modalTitle = document.getElementById('fieldsModalTitle');
+    const searchInput = document.getElementById('fieldsSearchInput');
+
+    const idInput = document.getElementById('fieldsId');
+    const nameInput = document.getElementById('fieldsNameInput');
+    const percentageInput = document.getElementById('fieldsPercentageInput');
+    const colorInput = document.getElementById('fieldsColorInput');
+    const statusInput = document.getElementById('fieldsStatusInput');
+
+    let rawData = [];
+    let sortableInstance = null;
+    let hasUnsavedChanges = false;
+
+    function initSortable() {
+        if (sortableInstance) {
+            sortableInstance.destroy();
+        }
+        
+        sortableInstance = new Sortable(tbody, {
+            handle: '.sort-handle',
+            animation: 150,
+            onUpdate: function (evt) {
+                hasUnsavedChanges = true;
+                document.getElementById('saveFieldsOrderBtn').style.display = 'inline-block';
+            }
+        });
+    }
+
+    async function saveOrder() {
+        const rows = tbody.querySelectorAll('tr[data-id]');
+        const fieldIds = Array.from(rows).map(row => parseInt(row.getAttribute('data-id')));
+        
+        try {
+            const res = await fetch('/api/innovation/fields/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ field_ids: fieldIds })
+            });
+            
+            if (res.ok) {
+                hasUnsavedChanges = false;
+                document.getElementById('saveFieldsOrderBtn').style.display = 'none';
+                showMessage('项目领域排序已保存', 'success');
+                await fetchData();
+                
+                // 通知其他标签页数据已更新
+                localStorage.setItem('innovation_data_updated', Date.now().toString());
+                setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+            } else {
+                const err = await res.json().catch(() => ({error: '保存失败'}));
+                showMessage(err.error || '保存失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，保存失败', 'error');
+        }
+    }
+
+    function statusBadge(text){
+        const map = { 'active': 'status-active', 'inactive': 'status-inactive' };
+        const cls = map[text] || 'status-inactive';
+        const displayText = text === 'active' ? '启用' : '禁用';
+        return `<span class="status ${cls}">${displayText}</span>`;
+    }
+
+    function openModal(editData){
+        modal.style.display = 'flex';
+        if(editData){
+            modalTitle.textContent = '编辑项目领域';
+            idInput.value = editData.id;
+            nameInput.value = editData.name || '';
+            percentageInput.value = editData.percentage || 0;
+            colorInput.value = editData.color || '#6C63FF';
+            statusInput.value = editData.status || 'active';
+        }else{
+            modalTitle.textContent = '新增项目领域';
+            form.reset();
+            idInput.value = '';
+            colorInput.value = '#6C63FF';
+            statusInput.value = 'active';
+        }
+    }
+    function closeModal(){ modal.style.display = 'none'; }
+
+    function render(data){
+        tbody.innerHTML = data.map(item => `
+            <tr class="sortable-item" data-id="${item.id}">
+                <td><span class="sort-handle" title="拖拽排序"></span></td>
+                <td>${item.name || ''}</td>
+                <td>${item.percentage || 0}%</td>
+                <td><span style="display:inline-block;width:20px;height:20px;background:${item.color};border-radius:50%;margin-right:8px;"></span>${item.color || ''}</td>
+                <td>${statusBadge(item.status || '')}</td>
+                <td>
+                    <button class="btn btn-sm" data-action="edit" data-id="${item.id}">✏️ 编辑</button>
+                    <button class="btn btn-sm btn-danger" data-action="delete" data-id="${item.id}">🗑️ 删除</button>
+                </td>
+            </tr>
+        `).join('');
+        
+        initSortable();
+    }
+
+    async function fetchData(){
+        try {
+            const res = await fetch('/api/innovation/fields');
+            rawData = await res.json();
+            applyFilter();
+        } catch (e) {
+            console.error(e);
+            showMessage('数据加载失败', 'error');
+        }
+    }
+
+    function applyFilter(){
+        const kw = (searchInput.value || '').trim();
+        const filtered = rawData.filter(item => {
+            const hitKw = !kw || [item.name].some(v => (v||'').includes(kw));
+            return hitKw;
+        });
+        render(filtered);
+    }
+
+    tbody.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        if(!btn) return;
+        const id = Number(btn.getAttribute('data-id'));
+        const action = btn.getAttribute('data-action');
+        const current = rawData.find(x => x.id === id);
+        if(action === 'edit'){
+            openModal(current);
+        }
+        if(action === 'delete'){
+            if(!confirm('确认删除该领域？此操作不可恢复！')) return;
+            try {
+                const res = await fetch(`/api/innovation/fields/${id}`, { method: 'DELETE' });
+                if(res.ok){ 
+                    await fetchData(); 
+                    showMessage('领域删除成功', 'success');
+                    
+                    // 通知其他标签页数据已更新
+                    localStorage.setItem('innovation_data_updated', Date.now().toString());
+                    setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+                } else {
+                    const err = await res.json().catch(() => ({error: '删除失败'}));
+                    showMessage(err.error || '删除失败', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                showMessage('网络错误，删除失败', 'error');
+            }
+        }
+    });
+
+    addBtn.addEventListener('click', () => openModal());
+    modalClose.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if (!nameInput.value.trim()) {
+            showMessage('请填写领域名称', 'error');
+            nameInput.focus();
+            return;
+        }
+        
+        const payload = {
+            name: nameInput.value.trim(),
+            percentage: parseInt(percentageInput.value) || 0,
+            color: colorInput.value || '#6C63FF',
+            status: statusInput.value
+        };
+        const id = idInput.value;
+        const isEdit = !!id;
+        
+        try {
+            const res = await fetch(isEdit ? `/api/innovation/fields/${id}` : '/api/innovation/fields', {
+                method: isEdit ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if(res.ok){
+                closeModal();
+                await fetchData();
+                showMessage(isEdit ? '领域更新成功' : '领域添加成功', 'success');
+                
+                // 通知其他标签页数据已更新
+                localStorage.setItem('innovation_data_updated', Date.now().toString());
+                setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+            }else{
+                const err = await res.json().catch(()=>({error:'提交失败'}));
+                showMessage(err.error || '提交失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，提交失败', 'error');
+        }
+    });
+
+    searchInput.addEventListener('input', applyFilter);
+    document.getElementById('saveFieldsOrderBtn').addEventListener('click', saveOrder);
+
+    fetchData();
+})();
+
+// ============ 成果与荣誉管理 ============
+(function(){
+    const tbody = document.getElementById('achievementsTbody');
+    const addBtn = document.getElementById('addAchievementBtn');
+    const modal = document.getElementById('achievementsModal');
+    const modalClose = document.getElementById('achievementsModalClose');
+    const cancelBtn = document.getElementById('achievementsCancelBtn');
+    const form = document.getElementById('achievementsForm');
+    const modalTitle = document.getElementById('achievementsModalTitle');
+    const searchInput = document.getElementById('achievementsSearchInput');
+    const typeFilter = document.getElementById('typeFilter');
+
+    const idInput = document.getElementById('achievementsId');
+    const titleInput = document.getElementById('achievementsTitleInput');
+    const typeInput = document.getElementById('achievementsTypeInput');
+    const dateInput = document.getElementById('achievementsDateInput');
+    const iconInput = document.getElementById('achievementsIconInput');
+    const descInput = document.getElementById('achievementsDescInput');
+    const statusInput = document.getElementById('achievementsStatusInput');
+    const extraInput = document.getElementById('achievementsExtraInput');
+
+    let rawData = [];
+    let sortableInstance = null;
+    let hasUnsavedChanges = false;
+
+    function initSortable() {
+        if (sortableInstance) {
+            sortableInstance.destroy();
+        }
+        
+        sortableInstance = new Sortable(tbody, {
+            handle: '.sort-handle',
+            animation: 150,
+            onUpdate: function (evt) {
+                hasUnsavedChanges = true;
+                document.getElementById('saveAchievementsOrderBtn').style.display = 'inline-block';
+            }
+        });
+    }
+
+    async function saveOrder() {
+        const rows = tbody.querySelectorAll('tr[data-id]');
+        const achievementIds = Array.from(rows).map(row => parseInt(row.getAttribute('data-id')));
+        
+        try {
+            const res = await fetch('/api/innovation/achievements/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ achievement_ids: achievementIds })
+            });
+            
+            if (res.ok) {
+                hasUnsavedChanges = false;
+                document.getElementById('saveAchievementsOrderBtn').style.display = 'none';
+                showMessage('成果荣誉排序已保存', 'success');
+                await fetchData();
+                
+                // 通知其他标签页数据已更新
+                localStorage.setItem('innovation_data_updated', Date.now().toString());
+                setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+            } else {
+                const err = await res.json().catch(() => ({error: '保存失败'}));
+                showMessage(err.error || '保存失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，保存失败', 'error');
+        }
+    }
+
+    function statusBadge(text){
+        const map = { 'active': 'status-active', 'inactive': 'status-inactive' };
+        const cls = map[text] || 'status-inactive';
+        const displayText = text === 'active' ? '启用' : '禁用';
+        return `<span class="status ${cls}">${displayText}</span>`;
+    }
+
+    function typeDisplay(text) {
+        const map = { 'award': '项目获奖', 'patent': '知识产权' };
+        return map[text] || text;
+    }
+
+    function truncate(text, n){
+        const s = (text||'').trim();
+        return s.length > n ? (s.slice(0, n) + '...') : s;
+    }
+
+    function openModal(editData){
+        modal.style.display = 'flex';
+        if(editData){
+            modalTitle.textContent = '编辑成果与荣誉';
+            idInput.value = editData.id;
+            titleInput.value = editData.title || '';
+            typeInput.value = editData.type || 'award';
+            dateInput.value = editData.date || '';
+            iconInput.value = editData.icon || '';
+            descInput.value = editData.description || '';
+            statusInput.value = editData.status || 'active';
+            extraInput.value = editData.extra_data ? JSON.stringify(editData.extra_data, null, 2) : '';
+        }else{
+            modalTitle.textContent = '新增成果与荣誉';
+            form.reset();
+            idInput.value = '';
+            typeInput.value = 'award';
+            statusInput.value = 'active';
+        }
+    }
+    function closeModal(){ modal.style.display = 'none'; }
+
+    function render(data){
+        tbody.innerHTML = data.map(item => `
+            <tr class="sortable-item" data-id="${item.id}">
+                <td><span class="sort-handle" title="拖拽排序"></span></td>
+                <td>${item.title || ''}</td>
+                <td>${typeDisplay(item.type)}</td>
+                <td title="${(item.description||'').replace(/\"/g,'&quot;')}">${truncate(item.description, 30)}</td>
+                <td>${item.date || ''}</td>
+                <td>${statusBadge(item.status || '')}</td>
+                <td>
+                    <button class="btn btn-sm" data-action="edit" data-id="${item.id}">✏️ 编辑</button>
+                    <button class="btn btn-sm btn-danger" data-action="delete" data-id="${item.id}">🗑️ 删除</button>
+                </td>
+            </tr>
+        `).join('');
+        
+        initSortable();
+    }
+
+    async function fetchData(){
+        try {
+            const res = await fetch('/api/innovation/achievements');
+            rawData = await res.json();
+            applyFilter();
+        } catch (e) {
+            console.error(e);
+            showMessage('数据加载失败', 'error');
+        }
+    }
+
+    function applyFilter(){
+        const kw = (searchInput.value || '').trim();
+        const type = typeFilter.value || '';
+        const filtered = rawData.filter(item => {
+            const hitKw = !kw || [item.title, item.description].some(v => (v||'').includes(kw));
+            const hitType = !type || item.type === type;
+            return hitKw && hitType;
+        });
+        render(filtered);
+    }
+
+    tbody.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        if(!btn) return;
+        const id = Number(btn.getAttribute('data-id'));
+        const action = btn.getAttribute('data-action');
+        const current = rawData.find(x => x.id === id);
+        if(action === 'edit'){
+            openModal(current);
+        }
+        if(action === 'delete'){
+            if(!confirm('确认删除该成果？此操作不可恢复！')) return;
+            try {
+                const res = await fetch(`/api/innovation/achievements/${id}`, { method: 'DELETE' });
+                if(res.ok){ 
+                    await fetchData(); 
+                    showMessage('成果删除成功', 'success');
+                    
+                    // 通知其他标签页数据已更新
+                    localStorage.setItem('innovation_data_updated', Date.now().toString());
+                    setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+                } else {
+                    const err = await res.json().catch(() => ({error: '删除失败'}));
+                    showMessage(err.error || '删除失败', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                showMessage('网络错误，删除失败', 'error');
+            }
+        }
+    });
+
+    addBtn.addEventListener('click', () => openModal());
+    modalClose.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if (!titleInput.value.trim()) {
+            showMessage('请填写成果标题', 'error');
+            titleInput.focus();
+            return;
+        }
+        
+        if (!descInput.value.trim()) {
+            showMessage('请填写成果描述', 'error');
+            descInput.focus();
+            return;
+        }
+
+        let extraData = null;
+        if (extraInput.value.trim()) {
+            try {
+                extraData = JSON.parse(extraInput.value.trim());
+            } catch (e) {
+                showMessage('扩展数据格式错误，请输入正确的JSON格式', 'error');
+                extraInput.focus();
+                return;
+            }
+        }
+        
+        const payload = {
+            title: titleInput.value.trim(),
+            type: typeInput.value,
+            description: descInput.value.trim(),
+            date: dateInput.value || null,
+            icon: iconInput.value.trim(),
+            status: statusInput.value,
+            extra_data: extraData
+        };
+        const id = idInput.value;
+        const isEdit = !!id;
+        
+        try {
+            const res = await fetch(isEdit ? `/api/innovation/achievements/${id}` : '/api/innovation/achievements', {
+                method: isEdit ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if(res.ok){
+                closeModal();
+                await fetchData();
+                showMessage(isEdit ? '成果更新成功' : '成果添加成功', 'success');
+                
+                // 通知其他标签页数据已更新
+                localStorage.setItem('innovation_data_updated', Date.now().toString());
+                setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+            }else{
+                const err = await res.json().catch(()=>({error:'提交失败'}));
+                showMessage(err.error || '提交失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，提交失败', 'error');
+        }
+    });
+
+    searchInput.addEventListener('input', applyFilter);
+    typeFilter.addEventListener('change', applyFilter);
+    document.getElementById('saveAchievementsOrderBtn').addEventListener('click', saveOrder);
+
+    fetchData();
+})();
+
+// ============ 轮播图管理 ============
+(function(){
+    console.log('🖼️ 轮播图管理模块开始初始化...');
+    
+    const tbody = document.getElementById('carouselTbody');
+    const addBtn = document.getElementById('addCarouselBtn');
+    const modal = document.getElementById('carouselModal');
+    const modalClose = document.getElementById('carouselModalClose');
+    const cancelBtn = document.getElementById('carouselCancelBtn');
+    const form = document.getElementById('carouselForm');
+    const modalTitle = document.getElementById('carouselModalTitle');
+    const searchInput = document.getElementById('carouselSearchInput');
+    
+    console.log('轮播图元素检查:', {
+        tbody: !!tbody,
+        addBtn: !!addBtn,
+        modal: !!modal,
+        searchInput: !!searchInput
+    });
+
+    const idInput = document.getElementById('carouselId');
+    const titleInput = document.getElementById('carouselTitleInput');
+    const descInput = document.getElementById('carouselDescInput');
+    const imageInput = document.getElementById('carouselImageInput');
+    const imageBtn = document.getElementById('carouselImageBtn');
+    const imageName = document.getElementById('carouselImageName');
+    const imageUrlInput = document.getElementById('carouselImageUrlInput');
+    const linkInput = document.getElementById('carouselLinkInput');
+    const textPositionInput = document.getElementById('carouselTextPositionInput');
+    const opacityInput = document.getElementById('carouselOpacityInput');
+    const opacityValue = document.getElementById('carouselOpacityValue');
+    const statusInput = document.getElementById('carouselStatusInput');
+    
+    // 预览相关元素
+    const previewContainer = document.getElementById('carouselPreview');
+    const previewImg = document.getElementById('carouselPreviewImg');
+    const previewOverlay = document.getElementById('carouselPreviewOverlay');
+    const previewText = document.getElementById('carouselPreviewText');
+    const previewTitle = document.getElementById('carouselPreviewTitle');
+    const previewDesc = document.getElementById('carouselPreviewDesc');
+
+    let rawData = [];
+    let sortableInstance = null;
+    let hasUnsavedChanges = false;
+    let uploadedImageUrl = null;
+
+    function initSortable() {
+        if (sortableInstance) {
+            sortableInstance.destroy();
+        }
+        
+        sortableInstance = new Sortable(tbody, {
+            handle: '.sort-handle',
+            animation: 150,
+            onUpdate: function (evt) {
+                hasUnsavedChanges = true;
+                document.getElementById('saveCarouselOrderBtn').style.display = 'inline-block';
+            }
+        });
+    }
+
+    async function saveOrder() {
+        const rows = tbody.querySelectorAll('tr[data-id]');
+        const carouselIds = Array.from(rows).map(row => parseInt(row.getAttribute('data-id')));
+        
+        try {
+            const res = await fetch('/api/innovation/carousel/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ carousel_ids: carouselIds })
+            });
+            
+            if (res.ok) {
+                hasUnsavedChanges = false;
+                document.getElementById('saveCarouselOrderBtn').style.display = 'none';
+                showMessage('轮播图排序已保存', 'success');
+                await fetchData();
+                
+                // 通知其他标签页数据已更新
+                localStorage.setItem('innovation_data_updated', Date.now().toString());
+                setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+                
+                // 通知前端页面更新轮播图数据
+                try {
+                    if (window.opener && !window.opener.closed) {
+                        window.opener.postMessage({
+                            type: 'INNOVATION_CAROUSEL_UPDATED',
+                            timestamp: Date.now()
+                        }, '*');
+                    }
+                } catch (e) {
+                    console.log('无法通知前端页面');
+                }
+            } else {
+                const err = await res.json().catch(() => ({error: '保存失败'}));
+                showMessage(err.error || '保存失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，保存失败', 'error');
+        }
+    }
+
+    function statusBadge(text){
+        const map = { 'active': 'status-active', 'inactive': 'status-inactive' };
+        const cls = map[text] || 'status-inactive';
+        const displayText = text === 'active' ? '启用' : '禁用';
+        return `<span class="status ${cls}">${displayText}</span>`;
+    }
+
+    function textPositionDisplay(position) {
+        const map = { 
+            'bottom-left': '左下角', 
+            'bottom-right': '右下角', 
+            'center': '居中' 
+        };
+        return map[position] || position;
+    }
+
+    function truncate(text, n){
+        const s = (text||'').trim();
+        return s.length > n ? (s.slice(0, n) + '...') : s;
+    }
+
+    function updatePreview() {
+        const title = titleInput.value.trim();
+        const desc = descInput.value.trim();
+        const opacity = parseFloat(opacityInput.value);
+        const textPosition = textPositionInput.value;
+        const imageUrl = uploadedImageUrl || imageUrlInput.value.trim();
+
+        if (title || desc || imageUrl) {
+            previewContainer.style.display = 'block';
+            
+            if (imageUrl) {
+                previewImg.src = imageUrl;
+                previewImg.style.display = 'block';
+            } else {
+                previewImg.style.display = 'none';
+            }
+            
+            previewTitle.textContent = title || '标题预览';
+            previewDesc.textContent = desc || '描述预览';
+            previewOverlay.style.background = `rgba(0,0,0,${opacity})`;
+            
+            // 调整文字位置
+            previewOverlay.style.alignItems = textPosition === 'center' ? 'center' : 'end';
+            previewOverlay.style.justifyContent = textPosition === 'bottom-right' ? 'end' : 
+                                               textPosition === 'center' ? 'center' : 'start';
+            previewText.style.maxWidth = textPosition === 'center' ? '80%' : '60%';
+            previewText.style.textAlign = textPosition === 'center' ? 'center' : 'left';
+        } else {
+            previewContainer.style.display = 'none';
+        }
+    }
+
+    // 图片上传处理
+    imageBtn.addEventListener('click', () => imageInput.click());
+    
+    imageInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        imageName.textContent = '上传中...';
+        imageBtn.disabled = true;
+        
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            const res = await fetch('/api/innovation/carousel/upload', {
+                method: 'POST',
+                body: formData
+            });
+            
+            if (res.ok) {
+                const result = await res.json();
+                uploadedImageUrl = result.url;
+                imageName.textContent = file.name;
+                imageUrlInput.value = result.url;
+                showMessage('图片上传成功', 'success');
+                updatePreview();
+            } else {
+                const err = await res.json().catch(() => ({error: '上传失败'}));
+                showMessage(err.error || '上传失败', 'error');
+                imageName.textContent = '';
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，上传失败', 'error');
+            imageName.textContent = '';
+        } finally {
+            imageBtn.disabled = false;
+        }
+    });
+
+    // 监听预览更新
+    titleInput.addEventListener('input', updatePreview);
+    descInput.addEventListener('input', updatePreview);
+    imageUrlInput.addEventListener('input', updatePreview);
+    textPositionInput.addEventListener('change', updatePreview);
+    opacityInput.addEventListener('input', () => {
+        opacityValue.textContent = opacityInput.value;
+        updatePreview();
+    });
+
+    function openModal(editData){
+        modal.style.display = 'flex';
+        uploadedImageUrl = null;
+        
+        if(editData){
+            modalTitle.textContent = '编辑轮播图';
+            idInput.value = editData.id;
+            titleInput.value = editData.title || '';
+            descInput.value = editData.description || '';
+            imageUrlInput.value = editData.image_display_url || editData.image_url || '';
+            linkInput.value = editData.link_url || '';
+            textPositionInput.value = editData.text_position || 'bottom-left';
+            opacityInput.value = editData.overlay_opacity || 0.3;
+            opacityValue.textContent = editData.overlay_opacity || 0.3;
+            statusInput.value = editData.status || 'active';
+            imageName.textContent = editData.image_file || '';
+        } else {
+            modalTitle.textContent = '新增轮播图';
+            form.reset();
+            idInput.value = '';
+            textPositionInput.value = 'bottom-left';
+            opacityInput.value = 0.3;
+            opacityValue.textContent = '0.3';
+            statusInput.value = 'active';
+            imageName.textContent = '';
+        }
+        
+        updatePreview();
+    }
+    
+    function closeModal() { 
+        modal.style.display = 'none'; 
+        previewContainer.style.display = 'none';
+        uploadedImageUrl = null;
+    }
+
+    function render(data){
+        console.log('🎨 渲染轮播图列表，数据条数:', data.length);
+        tbody.innerHTML = data.map(item => `
+            <tr class="sortable-item" data-id="${item.id}">
+                <td><span class="sort-handle" title="拖拽排序"></span></td>
+                <td>
+                    ${item.image_display_url ? 
+                        `<img src="${item.image_display_url}" style="width:60px;height:40px;object-fit:cover;border-radius:4px;">` : 
+                        '<span style="color:#999;">无图片</span>'
+                    }
+                </td>
+                <td>${item.title || ''}</td>
+                <td title="${(item.description||'').replace(/\"/g,'&quot;')}">${truncate(item.description, 30)}</td>
+                <td>${textPositionDisplay(item.text_position)}</td>
+                <td>${statusBadge(item.status || '')}</td>
+                <td>
+                    <button class="btn btn-sm" data-action="edit" data-id="${item.id}">✏️ 编辑</button>
+                    <button class="btn btn-sm btn-danger" data-action="delete" data-id="${item.id}">🗑️ 删除</button>
+                </td>
+            </tr>
+        `).join('');
+        
+        console.log('📝 轮播图表格HTML已更新');
+        initSortable();
+    }
+
+    async function fetchData(){
+        try {
+            console.log('🔄 开始获取轮播图数据...');
+            const res = await fetch('/api/innovation/carousel');
+            rawData = await res.json();
+            console.log('📊 轮播图数据:', rawData);
+            applyFilter();
+        } catch (e) {
+            console.error('❌ 轮播图数据加载失败:', e);
+            showMessage('数据加载失败', 'error');
+        }
+    }
+
+    function applyFilter(){
+        const kw = (searchInput.value || '').trim();
+        const filtered = rawData.filter(item => {
+            const hitKw = !kw || [item.title, item.description].some(v => (v||'').includes(kw));
+            return hitKw;
+        });
+        render(filtered);
+    }
+
+    tbody.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        if(!btn) return;
+        const id = Number(btn.getAttribute('data-id'));
+        const action = btn.getAttribute('data-action');
+        const current = rawData.find(x => x.id === id);
+        if(action === 'edit'){
+            openModal(current);
+        }
+        if(action === 'delete'){
+            if(!confirm('确认删除该轮播图？此操作不可恢复！')) return;
+            try {
+                const res = await fetch(`/api/innovation/carousel/${id}`, { method: 'DELETE' });
+                if(res.ok){ 
+                    await fetchData(); 
+                    showMessage('轮播图删除成功', 'success');
+                    
+                    // 通知其他标签页数据已更新
+                    localStorage.setItem('innovation_data_updated', Date.now().toString());
+                    setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+                    
+                    // 通知前端页面更新轮播图数据
+                    try {
+                        if (window.opener && !window.opener.closed) {
+                            window.opener.postMessage({
+                                type: 'INNOVATION_CAROUSEL_UPDATED',
+                                timestamp: Date.now()
+                            }, '*');
+                        }
+                    } catch (e) {
+                        console.log('无法通知前端页面');
+                    }
+                } else {
+                    const err = await res.json().catch(() => ({error: '删除失败'}));
+                    showMessage(err.error || '删除失败', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                showMessage('网络错误，删除失败', 'error');
+            }
+        }
+    });
+
+    addBtn.addEventListener('click', () => openModal());
+    modalClose.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if (!titleInput.value.trim()) {
+            showMessage('请填写轮播图标题', 'error');
+            titleInput.focus();
+            return;
+        }
+        
+        if (!descInput.value.trim()) {
+            showMessage('请填写轮播图描述', 'error');
+            descInput.focus();
+            return;
+        }
+
+        const imageUrl = uploadedImageUrl || imageUrlInput.value.trim();
+        if (!imageUrl) {
+            showMessage('请选择图片或输入图片URL', 'error');
+            return;
+        }
+        
+        const payload = {
+            title: titleInput.value.trim(),
+            description: descInput.value.trim(),
+            image_url: imageUrl,
+            link_url: linkInput.value.trim(),
+            text_position: textPositionInput.value,
+            overlay_opacity: parseFloat(opacityInput.value),
+            status: statusInput.value
+        };
+        const id = idInput.value;
+        const isEdit = !!id;
+        
+        try {
+            const res = await fetch(isEdit ? `/api/innovation/carousel/${id}` : '/api/innovation/carousel', {
+                method: isEdit ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if(res.ok){
+                closeModal();
+                await fetchData();
+                showMessage(isEdit ? '轮播图更新成功' : '轮播图添加成功', 'success');
+                
+                // 通知其他标签页数据已更新
+                localStorage.setItem('innovation_data_updated', Date.now().toString());
+                setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+                
+                // 通知前端页面更新轮播图数据
+                try {
+                    if (window.opener && !window.opener.closed) {
+                        window.opener.postMessage({
+                            type: 'INNOVATION_CAROUSEL_UPDATED',
+                            timestamp: Date.now()
+                        }, '*');
+                    }
+                } catch (e) {
+                    console.log('无法通知前端页面');
+                }
+            }else{
+                const err = await res.json().catch(()=>({error:'提交失败'}));
+                showMessage(err.error || '提交失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，提交失败', 'error');
+        }
+    });
+
+    searchInput.addEventListener('input', applyFilter);
+    document.getElementById('saveCarouselOrderBtn').addEventListener('click', saveOrder);
+
+    fetchData();
+})();
+
+// 页面加载完成后的调试信息
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🔍 页面DOM加载完成，检查轮播图管理模块...');
+    const allCards = document.querySelectorAll('div.card');
+    console.log('📊 总卡片数量:', allCards.length);
+    
+    allCards.forEach((card, index) => {
+        const titleElement = card.querySelector('h2');
+        if (titleElement) {
+            const title = titleElement.textContent;
+            console.log(`卡片 ${index + 1}: ${title}`);
+            if (title.includes('轮播图')) {
+                console.log('✅ 找到轮播图管理模块！');
+                card.style.border = '3px solid #ff0000';
+                card.style.boxShadow = '0 0 20px rgba(255, 0, 0, 0.5)';
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        } else {
+            console.log(`卡片 ${index + 1}: 无标题元素`);
+        }
+    });
+});
+
+// Socket.IO 实时刷新功能
+document.addEventListener('DOMContentLoaded', function() {
+    // 设置当前页面
+    if (typeof setCurrentPage === 'function') {
+        setCurrentPage('innovation');
+    }
+    
+    // 初始化Socket.IO连接
+    if (typeof initSocketIO === 'function') {
+        initSocketIO();
+    }
+    
+    // 监听页面刷新事件
+    if (typeof socket !== 'undefined' && socket) {
+        socket.on('page_refresh', function(data) {
+            console.log('收到科创数据更新通知:', data);
+            
+            // 如果是科创相关数据更新，重新加载内容
+            if (data.page === 'innovation' || data.page === 'all') {
+                console.log('刷新科创管理内容...');
+                // 重新获取所有数据
+                if (typeof fetchData === 'function') {
+                    fetchData();
+                }
+                if (typeof fetchR === 'function') {
+                    fetchR();
+                }
+            }
+        });
+    }
+    
+    // 监听存储变化事件（多标签页同步）
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'innovation_data_updated') {
+            console.log('检测到其他标签页数据更新，刷新当前页面数据');
+            // 重新获取所有数据
+            if (typeof fetchData === 'function') {
+                fetchData();
+            }
+            if (typeof fetchR === 'function') {
+                fetchR();
+            }
+        }
+    });
+    
+    console.log('科创管理 - Socket.IO实时刷新已初始化');
+    
+    // 添加测试区域
+    const testArea = document.createElement('div');
+    testArea.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 15px;
+        border-radius: 10px;
+        font-size: 12px;
+        z-index: 10000;
+        max-width: 300px;
+    `;
+    
+    testArea.innerHTML = `
+        <div style="margin-bottom: 10px; font-weight: bold;">🧪 实时同步测试</div>
+        <div>最后更新: <span id="lastUpdateTime">-</span></div>
+        <div>数据状态: <span id="dataStatus">正常</span></div>
+        <button id="testRefreshBtn" style="margin-top: 10px; padding: 5px 10px; background: #667eea; border: none; border-radius: 5px; color: white; cursor: pointer;">测试刷新</button>
+    `;
+    
+    document.body.appendChild(testArea);
+    
+    // 更新测试信息
+    function updateTestInfo() {
+        const lastUpdateEl = document.getElementById('lastUpdateTime');
+        const dataStatusEl = document.getElementById('dataStatus');
+        
+        if (lastUpdateEl) {
+            lastUpdateEl.textContent = new Date().toLocaleTimeString();
+        }
+        
+        if (dataStatusEl) {
+            dataStatusEl.textContent = '正常';
+            dataStatusEl.style.color = '#22c55e';
+        }
+    }
+    
+    // 测试刷新按钮
+    const testRefreshBtn = document.getElementById('testRefreshBtn');
+    if (testRefreshBtn) {
+        testRefreshBtn.addEventListener('click', () => {
+            console.log('🧪 手动测试数据刷新...');
+            updateTestInfo();
+            
+            // 刷新所有数据
+            if (typeof fetchData === 'function') {
+                fetchData();
+            }
+            if (typeof fetchR === 'function') {
+                fetchR();
+            }
+            
+            showMessage('测试刷新完成', 'info');
+        });
+    }
+    
+    // 监听数据更新
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'innovation_data_updated') {
+            console.log('🧪 检测到数据更新事件');
+            updateTestInfo();
+        }
+    });
+    
+    // 初始化测试信息
+    updateTestInfo();
+});
+</script>
+{% endblock %} 

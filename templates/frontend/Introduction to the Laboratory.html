@@ -7,8 +7,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/v4-shims.min.css">
-<link rel="stylesheet" href="assets/highlight.css">
-<script defer src="assets/highlight.js"></script>
+<link rel="stylesheet" href="/static/highlight.css">
+<script defer src="/static/highlight.js"></script>
     <!-- 引入Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入Chart.js -->
@@ -775,6 +775,95 @@
             100% { transform: translateY(-100%); }
         }
 
+        /* 实验室优势卡片样式 */
+        .advantages-cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+            width: 100%;
+        }
+
+        .advantage-card {
+            background: rgba(11, 28, 72, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 12px;
+            padding: 1.2rem;
+            min-height: 140px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 0.4rem;
+        }
+
+        .advantage-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                transparent,
+                transparent,
+                transparent,
+                rgba(0, 240, 255, 0.1)
+            );
+            transform: rotate(30deg);
+            transition: transform 0.5s ease;
+            opacity: 0;
+        }
+
+        .advantage-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 240, 255, 0.3);
+            border-color: rgba(0, 240, 255, 0.6);
+        }
+
+        .advantage-card:hover::before {
+            opacity: 1;
+            transform: rotate(30deg) translate(10%, 10%);
+        }
+
+        .advantage-card .card-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, #00F0FF, #9D00FF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            z-index: 1;
+        }
+
+        .advantage-card h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: #00F0FF;
+            position: relative;
+            z-index: 1;
+            white-space: normal;
+            overflow: visible;
+            text-overflow: initial;
+            line-height: 1.3;
+        }
+
+        .advantage-card p {
+            color: rgba(230, 230, 250, 0.7);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            position: relative;
+            z-index: 1;
+        }
+
         /* 响应式设计 */
         @media (max-width: 1024px) {
             .intro-grid {
@@ -785,6 +874,11 @@
             .charts-grid {
                 grid-template-columns: 1fr;
                 gap: 20px;
+            }
+            
+            .advantages-cards-container {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 1.2rem;
             }
         }
 
@@ -815,6 +909,24 @@
             
             .chart-wrapper {
                 height: 200px;
+            }
+            
+            .advantages-cards-container {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                gap: 1rem;
+            }
+            
+            .advantage-card {
+                min-height: 130px;
+                padding: 1rem;
+            }
+            
+            .advantage-card h4 {
+                font-size: 0.9rem;
+            }
+            
+            .advantage-card p {
+                font-size: 0.8rem;
             }
         }
 
@@ -1133,6 +1245,35 @@
             .grid-item i {
                 font-size: 1.1rem;
             }
+            
+            .intro-section {
+                padding: 60px 4% 50px;
+            }
+            
+            .advantages-cards-container {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+            }
+            
+            .advantage-card {
+                min-height: 120px;
+                padding: 0.8rem;
+            }
+            
+            .advantage-card .card-icon {
+                font-size: 1.2rem;
+                margin-bottom: 0.3rem;
+            }
+            
+            .advantage-card h4 {
+                font-size: 0.85rem;
+                margin-bottom: 0.3rem;
+            }
+            
+            .advantage-card p {
+                font-size: 0.75rem;
+                line-height: 1.3;
+            }
         }
         
         /* 导航栏样式 */
@@ -1334,6 +1475,104 @@
             50% { opacity: 1; }
             100% { opacity: 0.6; }
         }
+
+        /* ========================= 统一滚动条美化样式 ========================= */
+        /* 全局滚动条 - 竖直方向 */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        
+        /* 滚动条轨道 */
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            border: 1px solid rgba(58, 134, 255, 0.1);
+        }
+        
+        /* 滚动条滑块 */
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #3a86ff 0%, #00ffcc 50%, #b967ff 100%);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(58, 134, 255, 0.2);
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #00ffcc 0%, #ff2d75 50%, #3a86ff 100%);
+            box-shadow: 0 4px 15px rgba(58, 134, 255, 0.4);
+            transform: scale(1.05);
+        }
+        
+        /* 滚动条箭头按钮 */
+        ::-webkit-scrollbar-button {
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(45deg, #3a86ff, #00ffcc);
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        /* 竖直滚动条上箭头 */
+        ::-webkit-scrollbar-button:vertical:start:decrement {
+            background: linear-gradient(45deg, #3a86ff, #00ffcc),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M7 14l5-5 5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 竖直滚动条下箭头 */
+        ::-webkit-scrollbar-button:vertical:end:increment {
+            background: linear-gradient(45deg, #3a86ff, #00ffcc),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M7 10l5 5 5-5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 水平滚动条左箭头 */
+        ::-webkit-scrollbar-button:horizontal:start:decrement {
+            background: linear-gradient(45deg, #3a86ff, #00ffcc),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M14 7l-5 5 5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 水平滚动条右箭头 */
+        ::-webkit-scrollbar-button:horizontal:end:increment {
+            background: linear-gradient(45deg, #3a86ff, #00ffcc),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M10 7l5 5-5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 箭头按钮悬停效果 */
+        ::-webkit-scrollbar-button:hover {
+            background: linear-gradient(45deg, #ff2d75, #b967ff) !important;
+            box-shadow: 0 0 10px rgba(58, 134, 255, 0.6);
+            transform: scale(1.1);
+        }
+        
+        /* 箭头按钮点击效果 */
+        ::-webkit-scrollbar-button:active {
+            background: linear-gradient(45deg, #00ffcc, #3a86ff) !important;
+            transform: scale(0.95);
+        }
+        
+        /* 滚动条角落 */
+        ::-webkit-scrollbar-corner {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            border: 1px solid rgba(58, 134, 255, 0.1);
+        }
+        
+        /* Firefox滚动条样式 */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #3a86ff rgba(255, 255, 255, 0.08);
+        }
+        
+        /* 移动端滚动条优化 */
+        @media (max-width: 768px) {
+            ::-webkit-scrollbar {
+                width: 6px;
+                height: 6px;
+            }
+        }
+        /* ========================= 滚动条样式结束 ========================= */
     </style>
 </head>
 <body>
@@ -1342,37 +1581,38 @@
     
     <!-- 导航栏 -->
     <nav class="navbar">
-        <a href="index.html" class="logo">ACM LAB</a>
+        <a href="/" class="logo">ACM LAB</a>
         <div class="nav-links">
             <div class="dropdown">
-                <a href="Introduction to the Laboratory.html" class="nav-link">实验室概况</a>
+                <a href="/introduction" class="nav-link">实验室概况</a>
                 <div class="dropdown-content">
-                    <a href="Introduction to the Laboratory.html" class="dropdown-link">实验室简介</a>
-                    <a href="Laboratory Charter.html" class="dropdown-link">实验室章程</a>
+                    <a href="/introduction" class="dropdown-link">实验室简介</a>
+                    <a href="/charter" class="dropdown-link">实验室章程</a>
                 </div>
             </div>
             
-            <a href="team.html" class="nav-link">团队</a>
+            <a href="/team" class="nav-link">团队</a>
             
             <div class="dropdown">
-                <a href="paper.html" class="nav-link">成果性展示</a>
+                <a href="/paper" class="nav-link">成果性展示</a>
                 <div class="dropdown-content">
-                    <a href="paper.html" class="dropdown-link">论文</a>
-                    <a href="algorithm.html" class="dropdown-link">算法</a>
-                    <a href="science and technology innovation.html" class="dropdown-link">科创</a>
-                    <a href="enterprise.html" class="dropdown-link">企业</a>
+                    <a href="/paper" class="dropdown-link">论文</a>
+                    <a href="/algorithm" class="dropdown-link">算法</a>
+                    <a href="/innovation" class="dropdown-link">科创</a>
                 </div>
             </div>
             
-            <a href="dynamic.html" class="nav-link">动态</a>
+            <a href="/dynamic" class="nav-link">动态</a>
             
             <div class="dropdown">
                 <a href="#footer" class="nav-link">加入我们</a>
                 <div class="dropdown-content">
-                    <a href="Recruitment for the Algorithm Group.html" class="dropdown-link">算法组招生</a>
-                    <a href="Project team recruitment.html" class="dropdown-link">项目组招生</a>
+                    <a href="/algorithm-recruitment" class="dropdown-link">算法组招生</a>
+                    <a href="/project-recruitment" class="dropdown-link">项目组招生</a>
                 </div>
             </div>
+            
+            <a href="/admin" class="nav-link">管理员登录</a>
         </div>
         <div class="menu-toggle">☰</div>
         </nav>
@@ -1390,19 +1630,19 @@
                 <div class="stats">
                     <div class="stat-item">
                         <h3>15+</h3>
-                        <p>国家级研究项目</p>
+                        <p>保研</p>
                     </div>
                     <div class="stat-item">
                         <h3>200+</h3>
-                        <p>发表论文</p>
+                        <p>大厂</p>
                     </div>
                     <div class="stat-item">
                         <h3>30+</h3>
-                        <p>研究人员</p>
+                        <p>竞赛</p>
                     </div>
                     <div class="stat-item">
                         <h3>12</h3>
-                        <p>专利技术</p>
+                        <p>科研</p>
                     </div>
                 </div>
             </div>
@@ -1512,64 +1752,52 @@
             <!-- 右侧：研究领域和可视化 -->
             <div class="intro-right">
                 <div class="intro-content">
-                    <h3>研究领域与成就</h3>
+                    <h3>实验室的优势概述</h3>
                     
-                    <p>
-                        我们的实验室专注于前沿算法研究，在多个领域取得了突破性进展。团队成员在国际顶级会议和期刊上发表论文100余篇，
-                        其中包括ACM Transactions on Algorithms, IEEE Transactions on Pattern Analysis and Machine Intelligence等。
-                        在算法竞赛方面，实验室成员多次在ACM-ICPC、Google Code Jam等国际赛事中获得奖项。
-                    </p>
-                    
-                    <div class="charts-grid">
-                        <div class="chart-container">
-                            <h4>研究领域分布</h4>
-                            <div class="chart-wrapper">
-                                <canvas id="researchChart"></canvas>
-                            </div>
+                    <!-- 实验室优势卡片展示 -->
+                    <div class="advantages-cards-container">
+                        <div class="advantage-card">
+                            <div class="card-icon"><i class="fas fa-users-cog"></i></div>
+                            <h4>学长学姐指导</h4>
+                            <p>经验丰富的学长学姐一对一指导，分享实战经验和学习路径，助力快速成长。</p>
                         </div>
-                        
-                        <div class="chart-container">
-                            <h4>历年成果统计</h4>
-                            <div class="chart-wrapper">
-                                <canvas id="achievementsChart"></canvas>
-                            </div>
+                        <div class="advantage-card">
+                            <div class="card-icon"><i class="fas fa-desktop"></i></div>
+                            <h4>专属实验室工位</h4>
+                            <p>24小时开放的专属工位，配备高性能计算设备，为学习研究提供优质环境。</p>
                         </div>
-                    </div>
-                    
-                    <!-- 拓扑结构图 -->
-                    <div class="network-container">
-                        <h4>研究合作网络</h4>
-                        <div class="network-visual">
-                            <div class="network-node network-node-center"></div>
-                            
-                            <div class="network-node network-node-large network-node-purple" style="top: 20%; left: 20%;"></div>
-                            <div class="network-node network-node-large network-node-pink" style="top: 70%; left: 30%;"></div>
-                            <div class="network-node network-node-large network-node-cyan" style="top: 30%; left: 70%;"></div>
-                            <div class="network-node network-node-large network-node-purple" style="top: 60%; left: 80%;"></div>
-                            
-                            <div class="network-node network-node-small network-node-pink" style="top: 10%; left: 50%;"></div>
-                            <div class="network-node network-node-small network-node-cyan" style="top: 90%; left: 40%;"></div>
-                            <div class="network-node network-node-small network-node-purple" style="top: 40%; left: 10%;"></div>
-                            <div class="network-node network-node-small network-node-pink" style="top: 50%; left: 90%;"></div>
-                            
-                            <!-- 连接线 -->
-                            <svg class="network-svg" xmlns="http://www.w3.org/2000/svg">
-                                <line x1="50%" y1="50%" x2="20%" y2="20%" stroke="#00F0FF" stroke-width="0.5" stroke-opacity="0.5" />
-                                <line x1="50%" y1="50%" x2="30%" y2="70%" stroke="#00F0FF" stroke-width="0.5" stroke-opacity="0.5" />
-                                <line x1="50%" y1="50%" x2="70%" y2="30%" stroke="#00F0FF" stroke-width="0.5" stroke-opacity="0.5" />
-                                <line x1="50%" y1="50%" x2="80%" y2="60%" stroke="#00F0FF" stroke-width="0.5" stroke-opacity="0.5" />
-                                <line x1="50%" y1="50%" x2="50%" y2="10%" stroke="#00F0FF" stroke-width="0.5" stroke-opacity="0.5" />
-                                <line x1="50%" y1="50%" x2="40%" y2="90%" stroke="#00F0FF" stroke-width="0.5" stroke-opacity="0.5" />
-                                <line x1="50%" y1="50%" x2="10%" y2="40%" stroke="#00F0FF" stroke-width="0.5" stroke-opacity="0.5" />
-                                <line x1="50%" y1="50%" x2="90%" y2="50%" stroke="#00F0FF" stroke-width="0.5" stroke-opacity="0.5" />
-                                
-                                <line x1="20%" y1="20%" x2="50%" y2="10%" stroke="#9D00FF" stroke-width="0.5" stroke-opacity="0.3" />
-                                <line x1="30%" y1="70%" x2="40%" y2="90%" stroke="#9D00FF" stroke-width="0.5" stroke-opacity="0.3" />
-                                <line x1="70%" y1="30%" x2="90%" y2="50%" stroke="#9D00FF" stroke-width="0.5" stroke-opacity="0.3" />
-                                <line x1="80%" y1="60%" x2="90%" y2="50%" stroke="#9D00FF" stroke-width="0.5" stroke-opacity="0.3" />
-                            </svg>
+                        <div class="advantage-card">
+                            <div class="card-icon"><i class="fas fa-users"></i></div>
+                            <h4>丰富团建活动</h4>
+                            <p>定期组织学术交流、户外拓展、技术分享等活动，增强团队凝聚力。</p>
+                        </div>
+                        <div class="advantage-card">
+                            <div class="card-icon"><i class="fas fa-building"></i></div>
+                            <h4>大厂就业直通车</h4>
+                            <p>与知名互联网公司保持密切合作，提供实习和就业机会，历年成功输送200+人才。</p>
+                        </div>
+                        <div class="advantage-card">
+                            <div class="card-icon"><i class="fas fa-trophy"></i></div>
+                            <h4>算法竞赛培训</h4>
+                            <p>系统的算法训练体系，ACM、蓝桥杯等比赛指导，历年获奖30+项。</p>
+                        </div>
+                        <div class="advantage-card">
+                            <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+                            <h4>论文研究经验</h4>
+                            <p>参与前沿科研项目，发表高质量学术论文，提升学术研究能力。</p>
+                        </div>
+                        <div class="advantage-card">
+                            <div class="card-icon"><i class="fas fa-code"></i></div>
+                            <h4>项目实践机会</h4>
+                            <p>参与真实企业项目开发，从需求分析到产品上线全流程实战经验。</p>
+                        </div>
+                        <div class="advantage-card">
+                            <div class="card-icon"><i class="fas fa-handshake"></i></div>
+                            <h4>团队协作能力</h4>
+                            <p>多元化团队协作环境，培养沟通协调、项目管理等综合软技能。</p>
                         </div>
                     </div>
+                
                 </div>
             </div>
         </div>
@@ -1577,27 +1805,27 @@
     
     <!-- 页脚 -->
     <footer id="footer" class="footer">
-        <a href="#" class="footer-logo">ACM实验室</a>
+        <a href="/" class="footer-logo">ACM实验室</a>
         
         <div class="footer-links">
-            <a href="Introduction to the Laboratory.html" class="footer-link">实验室简介</a>
-            <a href="Laboratory Charter.html" class="footer-link">实验室章程</a>
-            <a href="team.html" class="footer-link">团队</a>
-            <a href="paper.html" class="footer-link">论文</a>
-            <a href="algorithm.html" class="footer-link">算法</a>
-            <a href="science and technology innovation.html" class="footer-link">科创</a>
-            <a href="enterprise.html" class="footer-link">企业</a>
-            <a href="dynamic.html" class="footer-link">动态</a>
-            <a href="Recruitment for the Algorithm Group.html" class="footer-link">算法组招生</a>
-            <a href="Project team recruitment.html" class="footer-link">项目组招生</a>
+            <a href="/introduction" class="footer-link">实验室简介</a>
+            <a href="/charter" class="footer-link">实验室章程</a>
+            <a href="/team" class="footer-link">团队</a>
+            <a href="/paper" class="footer-link">论文</a>
+            <a href="/algorithm" class="footer-link">算法</a>
+            <a href="/innovation" class="footer-link">科创</a>
+            <a href="/dynamic" class="footer-link">动态</a>
+            <a href="/algorithm-recruitment" class="footer-link">算法组招生</a>
+            <a href="/project-recruitment" class="footer-link">项目组招生</a>
         </div>
         
         <div class="footer-social">
             <a href="#" class="social-icon" title="微信"><i class="fab fa-weixin"></i></a>
-            <a href="#" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
+            <a href="https://s1.imagehub.cc/images/2025/08/22/9315640750c8f60ec4617fdb9c250c51.jpg" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
+            <a href="https://s1.imagehub.cc/images/2025/08/22/45dc27e11b83feb736e0567c91bc4488.jpg" class="social-icon" title="小红书"><i class="fab fa-heart"></i></a>
             <a href="#" class="social-icon" title="GitHub"><i class="fab fa-github"></i></a>
             <a href="https://mp.weixin.qq.com/s/your-wechat-official-account" class="social-icon" title="微信公众号"><i class="fas fa-newspaper"></i></a>
-            <a href="https://space.bilibili.com/your-bilibili-id" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
+            <a href="https://space.bilibili.com/1599858052?spm_id_from=333.788.upinfo.head.click" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
             <a href="#" class="social-icon" title="邮箱"><i class="fas fa-envelope"></i></a>
         </div>
         
@@ -1739,5 +1967,8 @@
             }
         });
     </script>
+    
+    <!-- 访客统计追踪系统 -->
+    <script src="/static/js/analytics.js"></script>
 </body>
 </html>

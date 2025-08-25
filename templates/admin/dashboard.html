@@ -1,0 +1,3906 @@
+{% extends 'admin/base.html' %}
+{% block title %}ACM实验室 - 控制面板{% endblock %}
+{% block page_title %}控制面板{% endblock %}
+{% block extra_head %}
+    <style>
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.5rem;margin-bottom:2rem}
+    .stat-card{background:rgba(20,20,40,.7);border-radius:10px;padding:1.5rem;border:1px solid rgba(0,247,255,.2);transition:all .3s ease;position:relative;overflow:hidden}
+    .stat-card:hover{transform:translateY(-5px);box-shadow:0 10px 20px rgba(0,247,255,.1);border-color:var(--primary)}
+    .stat-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,rgba(0,247,255,.05) 0%,rgba(255,0,170,.05) 100%);z-index:-1}
+    .stat-title{font-size:.9rem;color:rgba(255,255,255,.7);margin-bottom:.5rem}
+    .stat-value{font-family:'Orbitron',sans-serif;font-size:2rem;font-weight:700;color:var(--primary);margin-bottom:.5rem;transition:all 0.3s ease}
+    .stat-change{font-size:.8rem;display:flex;align-items:center}
+    .stat-change.positive{color:#2ecc71}
+    .stat-change.negative{color:#ff4757}
+    .chart-container{background:rgba(20,20,40,.7);border-radius:10px;padding:1.5rem;border:1px solid rgba(0,247,255,.2);margin-bottom:2rem}
+    .chart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+    .chart-title{font-family:'Orbitron',sans-serif;font-size:1.2rem;color:var(--primary)}
+    .chart-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+    #current-time-display{white-space:nowrap}
+    .chart-btn{padding:.3rem .8rem;background:rgba(0,247,255,.1);border:1px solid rgba(0,247,255,.3);border-radius:5px;color:var(--light);font-size:.8rem;cursor:pointer;transition:all .3s ease}
+    .chart-btn:hover{background:rgba(0,247,255,.2)}
+    .chart-btn.active{background:var(--primary);color:var(--dark);font-weight:700}
+    .chart-placeholder{height:300px;background:rgba(0,247,255,.05);border:1px dashed rgba(0,247,255,.3);border-radius:5px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5)}
+    .activity-list{background:rgba(20,20,40,.7);border-radius:10px;padding:1.5rem;border:1px solid rgba(0,247,255,.2)}
+    .activity-item{display:flex;padding:1rem 0;border-bottom:1px solid rgba(0,247,255,.1)}
+    .activity-item:last-child{border-bottom:none}
+    .activity-icon{width:40px;height:40px;border-radius:50%;background:rgba(0,247,255,.1);display:flex;align-items:center;justify-content:center;margin-right:1rem;color:var(--primary)}
+    .activity-content{flex:1}
+    .activity-title{font-weight:700;margin-bottom:.3rem}
+    .activity-desc{font-size:.9rem;color:rgba(255,255,255,.7);margin-bottom:.5rem}
+    .activity-time{font-size:.8rem;color:var(--secondary)}
+    
+    /* 访问记录表格样式 */
+    .visit-table-container{overflow-x:auto;border-radius:8px;border:1px solid rgba(0,247,255,.1)}
+    .visit-table{width:100%;border-collapse:collapse;background:rgba(10,10,20,.5)}
+    .visit-table th{padding:1rem;text-align:left;color:var(--primary);font-weight:600;background:rgba(0,247,255,.1);border-bottom:1px solid rgba(0,247,255,.2)}
+    .visit-table td{padding:.8rem 1rem;border-bottom:1px solid rgba(0,247,255,.05);color:var(--light)}
+    .visit-table td:nth-child(2){color:rgba(255,255,255,.7)}
+    .visit-table td:nth-child(3){color:var(--secondary)}
+    .visit-table td:nth-child(4){color:rgba(255,255,255,.6);font-size:.9rem}
+    .visit-table tr:hover{background:rgba(0,247,255,.03)}
+    
+    /* 历史数据管理样式 */
+    .history-tab-content {
+        animation: fadeIn 0.3s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .chart-actions .chart-btn {
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    
+    .chart-actions .chart-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,247,255,0.2);
+    }
+    
+    .chart-actions .chart-btn.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--primary);
+        border-radius: 1px;
+    }
+    
+    #export-preview {
+        margin-top: 1rem;
+        animation: slideDown 0.4s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from { opacity: 0; max-height: 0; }
+        to { opacity: 1; max-height: 500px; }
+    }
+    
+    #export-status {
+        border: 1px solid;
+        animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateX(-20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    
+    /* 状态指示器样式 */
+    .status-indicator {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .status-running {
+        background: rgba(46, 204, 113, 0.2);
+        color: #2ecc71;
+        border: 1px solid rgba(46, 204, 113, 0.3);
+    }
+    
+    .status-stopped {
+        background: rgba(243, 156, 18, 0.2);
+        color: #f39c12;
+        border: 1px solid rgba(243, 156, 18, 0.3);
+    }
+    
+    /* 批量操作样式 */
+    .batch-operations {
+        margin-bottom: 1rem;
+        padding: 1rem;
+        background: rgba(10, 10, 20, 0.5);
+        border: 1px solid rgba(0, 247, 255, 0.1);
+        border-radius: 8px;
+        display: none;
+        animation: slideDown 0.3s ease-out;
+    }
+    
+    .batch-operations.show {
+        display: block;
+    }
+    
+    .batch-info {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .selected-count {
+        color: var(--primary);
+        font-weight: 600;
+    }
+    
+    .batch-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .batch-btn {
+        padding: 0.4rem 1rem;
+        border-radius: 5px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 1px solid;
+    }
+    
+    .batch-btn-danger {
+        background: rgba(255, 71, 87, 0.2);
+        border-color: #ff4757;
+        color: #ff4757;
+    }
+    
+    .batch-btn-danger:hover {
+        background: rgba(255, 71, 87, 0.3);
+        transform: translateY(-1px);
+    }
+    
+    .batch-btn-secondary {
+        background: rgba(149, 165, 166, 0.2);
+        border-color: #95a5a6;
+        color: #95a5a6;
+    }
+    
+    .batch-btn-secondary:hover {
+        background: rgba(149, 165, 166, 0.3);
+    }
+    
+    /* 复选框样式 */
+    .checkbox-cell {
+        width: 40px;
+        text-align: center;
+    }
+    
+    .data-checkbox {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--primary);
+        cursor: pointer;
+    }
+    
+    .select-all-checkbox {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--primary);
+        cursor: pointer;
+    }
+
+    /* 数据表格增强样式 */
+    .visit-table tr:hover td {
+        background: rgba(0,247,255,0.08);
+        color: var(--primary);
+    }
+    
+    .visit-table th {
+        position: sticky;
+        top: 0;
+        background: rgba(0,247,255,0.15);
+        z-index: 10;
+    }
+    
+    /* 行选中状态 */
+    .visit-table tr.selected {
+        background: rgba(0, 247, 255, 0.1) !important;
+        border-left: 3px solid var(--primary);
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 768px){
+        .stats-grid{grid-template-columns:repeat(2,1fr);gap:1rem}
+        .stat-card{padding:1rem}
+        .stat-value{font-size:1.5rem}
+        .visit-table th,.visit-table td{padding:.5rem;font-size:.85rem}
+        .chart-container{padding:1rem}
+        .chart-header{flex-direction:column;align-items:flex-start;gap:1rem}
+        .chart-actions{width:100%;justify-content:space-between}
+        #current-time-display{font-size:.8rem}
+        
+        /* 历史数据响应式 */
+        .history-tab-content .visit-table th:nth-child(n+4),
+        .history-tab-content .visit-table td:nth-child(n+4) {
+            display: none;
+        }
+    }
+    @media (max-width: 480px){
+        .stats-grid{grid-template-columns:1fr;gap:.8rem}
+        .visit-table{font-size:.8rem}
+        .visit-table th:nth-child(4),.visit-table td:nth-child(4){display:none}
+        
+        /* 历史数据移动端优化 */
+        .chart-actions {
+            flex-direction: column;
+            width: 100%;
+            gap: 0.5rem;
+        }
+        
+        .chart-actions .chart-btn {
+            width: 100%;
+            text-align: center;
+        }
+        
+        /* 移动端批量操作优化 */
+        .batch-operations {
+            padding: 0.8rem;
+        }
+        
+        .batch-info {
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        
+        .batch-actions {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .batch-btn {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        /* 移动端表格列隐藏 - 保留复选框和关键信息 */
+        .history-tab-content .visit-table th:nth-child(n+4),
+        .history-tab-content .visit-table td:nth-child(n+4) {
+            display: none;
+        }
+    }
+    
+    /* 新增：统计卡片动画效果 */
+    .stat-card.updating {
+        animation: pulse 0.6s ease-in-out;
+    }
+    
+    .stat-card.value-changed {
+        animation: valueChange 0.8s ease-out;
+    }
+    
+    .stat-value.updating {
+        color: #ffc107;
+        text-shadow: 0 0 10px rgba(255, 193, 7, 0.5);
+    }
+    
+    .stat-value.new-value {
+        animation: newValue 0.5s ease-out;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+    }
+    
+    @keyframes valueChange {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    
+    @keyframes newValue {
+        0% { transform: scale(1); color: var(--primary); }
+        50% { transform: scale(1.1); color: #ffc107; }
+        100% { transform: scale(1); color: var(--primary); }
+    }
+    
+    /* 新增：实时更新指示器 */
+    .stat-card::after {
+        content: '';
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(0, 247, 255, 0.3);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .stat-card.live-updating::after {
+        opacity: 1;
+        animation: liveIndicator 2s infinite;
+    }
+    
+    @keyframes liveIndicator {
+        0%, 100% { background: rgba(0, 247, 255, 0.3); }
+        50% { background: rgba(0, 247, 255, 0.8); }
+    }
+    </style>
+{% endblock %}
+{% block content %}
+   
+    
+    <!-- 网站运行统计 -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">网站运行统计</h3>
+                    <div class="chart-actions">
+                        <div id="current-time-display" style="margin-right: 1rem; color: var(--secondary); font-size: 0.9rem;">
+                            <i class="fas fa-clock" style="margin-right: 0.3rem;"></i>
+                            <span id="current-time">获取时间中...</span>
+                        </div>
+                        <button class="chart-btn active" onclick="refreshStats()">刷新数据</button>
+                        <button class="chart-btn" onclick="fixDataLogic()" style="background: rgba(52, 152, 219, 0.2); border-color: #3498db; color: #3498db;">
+                            <i class="fas fa-wrench" style="margin-right: 0.3rem;"></i>修正数据
+                        </button>
+                        <button class="chart-btn" onclick="resetSessionData()" style="background: rgba(255, 193, 7, 0.2); border-color: #ffc107; color: #ffc107;">重置会话数据</button>
+                        <button class="chart-btn" onclick="toggleDebugMode()" id="debug-toggle" style="background: rgba(149, 165, 166, 0.2); border-color: #95a5a6; color: #95a5a6; font-size: 0.8rem;">
+                            <i class="fas fa-bug" style="margin-right: 0.3rem;"></i>调试模式
+                        </button>
+                        <button class="chart-btn" onclick="generateTestVisit()" style="background: rgba(155, 89, 182, 0.2); border-color: #9b59b6; color: #9b59b6; font-size: 0.8rem;">
+                            <i class="fas fa-flask" style="margin-right: 0.3rem;"></i>生成测试访问
+                        </button>
+                        <button class="chart-btn" onclick="testFrontendAccess()" style="background: rgba(46, 204, 113, 0.2); border-color: #2ecc71; color: #2ecc71; font-size: 0.8rem;">
+                            <i class="fas fa-check-circle" style="margin-right: 0.3rem;"></i>测试前端访问
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 统计逻辑说明 -->
+                <div style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(0, 247, 255, 0.05); border: 1px solid rgba(0, 247, 255, 0.2); border-radius: 8px; color: rgba(255,255,255,0.8); font-size: 0.9rem;">
+                    <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+                        <i class="fas fa-info-circle" style="margin-right: 0.5rem; color: var(--primary);"></i>
+                        <strong>统计逻辑说明</strong>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; font-size: 0.85rem;">
+                        <div>
+                            <strong>👥 独立访客：</strong>本次启动后，访问前端页面的不同IP用户数量
+                            <br><small style="color: rgba(255,255,255,0.6); margin-top: 0.2rem;">
+                                统计页面：首页(/)、实验室概况、团队、论文、算法等主要页面
+                            </small>
+                        </div>
+                        <div>
+                            <strong>📅 运行天数：</strong>本次程序会话的运行天数
+                        </div>
+                    </div>
+                    
+                    <!-- 新增：动态更新状态指示器 -->
+                    <div style="margin-top: 1rem; padding: 0.8rem; background: rgba(46, 204, 113, 0.1); border: 1px solid rgba(46, 204, 113, 0.3); border-radius: 6px; font-size: 0.85rem;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+                            <div style="display: flex; align-items: center; color: #2ecc71;">
+                                <i class="fas fa-sync-alt fa-spin" style="margin-right: 0.5rem;"></i>
+                                <strong>实时更新状态</strong>
+                            </div>
+                            <div style="display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.8rem;">
+                                <span style="display: flex; align-items: center; color: rgba(255,255,255,0.8);">
+                                    <i class="fas fa-calendar-day" style="margin-right: 0.3rem; color: var(--primary);"></i>
+                                    运行天数: <span id="update-status-running-days" style="color: #2ecc71; margin-left: 0.2rem;">每秒更新</span>
+                                </span>
+                                <span style="display: flex; align-items: center; color: rgba(255,255,255,0.8);">
+                                    <i class="fas fa-users" style="margin-right: 0.3rem; color: var(--accent);"></i>
+                                    访客数: <span id="update-status-visitors" style="color: #2ecc71; margin-left: 0.2rem;">每2秒监控</span>
+                                </span>
+                                <span style="display: flex; align-items: center; color: rgba(255,255,255,0.8);">
+                                    <i class="fas fa-clock" style="margin-right: 0.3rem; color: var(--secondary);"></i>
+                                    时间: <span id="update-status-time" style="color: #2ecc71; margin-left: 0.2rem;">每秒更新</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card" id="running-days-card">
+                        <div class="stat-title">
+                            <i class="fas fa-calendar-day" style="margin-right: 0.5rem; color: var(--primary);"></i>
+                            本次运行天数
+                            <small style="display: block; font-size: 0.7rem; color: rgba(255,255,255,0.6); margin-top: 0.2rem;">
+                                当前会话的运行天数
+                            </small>
+                            <span class="live-indicator" style="display: inline-block; margin-left: 0.5rem; font-size: 0.7rem; color: var(--primary); opacity: 0.8;">
+                                <i class="fas fa-circle" style="font-size: 0.5rem; animation: pulse 2s infinite;"></i> 实时更新
+                            </span>
+                        </div>
+                        <div class="stat-value" id="running-days">加载中...</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span id="running-since">程序启动中...</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card" id="unique-visitors-card">
+                        <div class="stat-title">
+                            <i class="fas fa-users" style="margin-right: 0.5rem; color: var(--accent);"></i>
+                            独立访客数
+                            <small style="display: block; font-size: 0.7rem; color: rgba(255,255,255,0.6); margin-top: 0.2rem;">
+                                本次启动后不同IP访问前端页面的用户数
+                            </small>
+                            <span class="live-indicator" style="display: inline-block; margin-left: 0.5rem; font-size: 0.7rem; color: var(--accent); opacity: 0.8;">
+                                <i class="fas fa-circle" style="font-size: 0.5rem; animation: pulse 2s infinite;"></i> 实时监控
+                            </span>
+                        </div>
+                        <div class="stat-value" id="unique-visitors">加载中...</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span id="weekly-unique-change">计算中...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                                 <!-- 访问详情表格 -->
+                 <div style="margin-top: 2rem;">
+                     <h4 class="chart-title" style="font-size: 1rem; margin-bottom: 1rem;">最近访问记录</h4>
+                     <div class="visit-table-container">
+                         <table class="visit-table">
+                             <thead>
+                                 <tr>
+                                     <th>访问时间</th>
+                                     <th>IP地址</th>
+                                     <th>访问页面</th>
+                                     <th>用户代理</th>
+                                 </tr>
+                             </thead>
+                             <tbody id="visit-records">
+                                 <tr>
+                                     <td colspan="4" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">
+                                         <i class="fas fa-spinner fa-spin" style="margin-right: 0.5rem;"></i>
+                                         加载访问记录中...
+                                     </td>
+                                 </tr>
+                             </tbody>
+                         </table>
+                     </div>
+                 </div>
+            </div>
+            
+            <!-- 历史数据管理 -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">历史数据管理</h3>
+                    <div class="chart-actions">
+                        <button class="chart-btn active" onclick="showHistoryTab('sessions')">运行会话</button>
+                        <button class="chart-btn" onclick="showHistoryTab('daily')">日统计</button>
+                        <button class="chart-btn" onclick="showHistoryTab('export')">数据导出</button>
+                        <button class="chart-btn" onclick="fixSessionDurations()" style="background: rgba(52, 152, 219, 0.2); border-color: #3498db; color: #3498db;">
+                            <i class="fas fa-tools" style="margin-right: 0.3rem;"></i>修复时长
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 历史运行会话 -->
+                <div id="history-sessions" class="history-tab-content">
+                    <div style="margin-bottom: 1rem; color: rgba(255,255,255,0.7); font-size: 0.9rem;">
+                        <i class="fas fa-info-circle" style="margin-right: 0.5rem;"></i>
+                        显示程序每次运行期间的统计数据，数据持久保存不会丢失
+                        <br><small style="margin-top: 0.5rem; display: block; color: rgba(255,255,255,0.6);">
+                            <strong>统计说明：</strong>只统计frontend目录下页面的访问，每次启动或重置后从0开始计数，上线时间显示本次启动时间
+                        </small>
+                    </div>
+                    
+                    <!-- 批量操作面板 - 运行会话 -->
+                    <div id="batch-operations-sessions" class="batch-operations">
+                        <div class="batch-info">
+                            <div>
+                                <i class="fas fa-check-square" style="margin-right: 0.5rem; color: var(--primary);"></i>
+                                已选择 <span class="selected-count" id="selected-sessions-count">0</span> 个运行会话
+                            </div>
+                            <div class="batch-actions">
+                                <button class="batch-btn batch-btn-danger" onclick="batchDeleteSessions()">
+                                    <i class="fas fa-trash" style="margin-right: 0.3rem;"></i>批量删除
+                                </button>
+                                <button class="batch-btn batch-btn-secondary" onclick="clearSessionsSelection()">
+                                    <i class="fas fa-times" style="margin-right: 0.3rem;"></i>取消选择
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="visit-table-container">
+                        <table class="visit-table">
+                            <thead>
+                                <tr>
+                                    <th class="checkbox-cell">
+                                        <input type="checkbox" class="select-all-checkbox" id="select-all-sessions" 
+                                               onchange="toggleAllSessions(this)" title="全选/取消全选">
+                                    </th>
+                                    <th>运行时间</th>
+                                    <th>运行状态</th>
+                                    <th>运行天数</th>
+                                    <th>期间独立访客</th>
+                                    <th>运行时长</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-sessions-tbody">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">
+                                        <i class="fas fa-spinner fa-spin" style="margin-right: 0.5rem;"></i>
+                                        加载历史数据中...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- 日统计数据 -->
+                <div id="history-daily" class="history-tab-content" style="display: none;">
+                    <div style="margin-bottom: 1rem; padding: 1rem; background: rgba(52, 152, 219, 0.1); border: 1px solid rgba(52, 152, 219, 0.3); border-radius: 8px; color: rgba(255,255,255,0.8); font-size: 0.9rem;">
+                        <i class="fas fa-info-circle" style="margin-right: 0.5rem; color: #3498db;"></i>
+                        <strong>统计说明：</strong>
+                        <ul style="margin: 0.5rem 0 0 1.5rem; padding: 0;">
+                            <li>只统计frontend目录下页面的访问数据</li>
+                            <li>每次启动项目或重置会话后，统计数据从0开始重新计数</li>
+                            <li>独立访客数 = 本次启动后访问frontend页面的不同IP用户数</li>
+                        </ul>
+                        <br>
+                        <strong>批量删除说明：</strong>
+                        <ul style="margin: 0.5rem 0 0 1.5rem; padding: 0;">
+                            <li>只有已同步到数据库的记录（状态显示"可删除"）才能被删除</li>
+                            <li>内存中的数据（状态显示"需同步"）需要先点击"同步历史数据"按钮</li>
+                            <li>今日数据无法删除，以保护当前运行的统计</li>
+                        </ul>
+                    </div>
+                    <div style="margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                        <div style="color: rgba(255,255,255,0.7); font-size: 0.9rem;">
+                            <i class="fas fa-calendar-alt" style="margin-right: 0.5rem;"></i>
+                            查看时间范围:
+                        </div>
+                        <select id="daily-stats-range" style="background: rgba(0,247,255,0.1); border: 1px solid rgba(0,247,255,0.3); color: var(--light); padding: 0.5rem 0.8rem; border-radius: 5px; cursor: pointer; font-size: 0.9rem; outline: none; min-width: 120px;">
+                            <option value="7">最近7天</option>
+                            <option value="30" selected>最近30天</option>
+                            <option value="90">最近90天</option>
+                        </select>
+                        <button class="chart-btn" onclick="loadDailyStats()">
+                            <i class="fas fa-sync-alt" style="margin-right: 0.3rem;"></i>刷新数据
+                        </button>
+                        <button class="chart-btn" onclick="syncHistoricalData()" style="background: rgba(46, 204, 113, 0.2); border-color: #2ecc71; color: #2ecc71;">
+                            <i class="fas fa-database" style="margin-right: 0.3rem;"></i>同步历史数据
+                        </button>
+                    </div>
+                    
+                    <!-- 批量操作面板 - 日统计 -->
+                    <div id="batch-operations-daily" class="batch-operations">
+                        <div class="batch-info">
+                            <div>
+                                <i class="fas fa-check-square" style="margin-right: 0.5rem; color: var(--primary);"></i>
+                                已选择 <span class="selected-count" id="selected-daily-count">0</span> 个日统计记录
+                            </div>
+                            <div class="batch-actions">
+                                <button class="batch-btn batch-btn-danger" onclick="batchDeleteDaily()">
+                                    <i class="fas fa-trash" style="margin-right: 0.3rem;"></i>批量删除
+                                </button>
+                                <button class="batch-btn batch-btn-secondary" onclick="clearDailySelection()">
+                                    <i class="fas fa-times" style="margin-right: 0.3rem;"></i>取消选择
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="visit-table-container">
+                        <table class="visit-table">
+                            <thead>
+                                <tr>
+                                    <th class="checkbox-cell">
+                                        <input type="checkbox" class="select-all-checkbox" id="select-all-daily" 
+                                               onchange="toggleAllDaily(this)" title="全选/取消全选">
+                                    </th>
+                                    <th>日期</th>
+                                    <th>独立访客</th>
+                                    <th>数据状态</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-daily-tbody">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">
+                                        <i class="fas fa-spinner fa-spin" style="margin-right: 0.5rem;"></i>
+                                        加载日统计中...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- 数据导出 -->
+                <div id="history-export" class="history-tab-content" style="display: none;">
+                    <div style="margin-bottom: 1.5rem;">
+                        <h4 class="chart-title" style="font-size: 1rem; margin-bottom: 1rem;">数据导出设置</h4>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                            <div>
+                                <label style="display: block; color: rgba(255,255,255,0.7); margin-bottom: 0.5rem;">导出类型:</label>
+                                <select id="export-type" style="width: 100%; background: rgba(0,247,255,0.1); border: 1px solid rgba(0,247,255,0.3); color: var(--light); padding: 0.5rem 0.8rem; border-radius: 5px; cursor: pointer; font-size: 0.9rem; outline: none;">
+                                    <option value="all">全部数据</option>
+                                    <option value="visits">访问记录</option>
+                                    <option value="sessions">运行会话</option>
+                                    <option value="stats">统计数据</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display: block; color: rgba(255,255,255,0.7); margin-bottom: 0.5rem;">时间范围:</label>
+                                <select id="export-days" style="width: 100%; background: rgba(0,247,255,0.1); border: 1px solid rgba(0,247,255,0.3); color: var(--light); padding: 0.5rem 0.8rem; border-radius: 5px; cursor: pointer; font-size: 0.9rem; outline: none;">
+                                    <option value="7">最近7天</option>
+                                    <option value="30" selected>最近30天</option>
+                                    <option value="90">最近90天</option>
+                                    <option value="365">最近一年</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <button class="chart-btn" onclick="exportAnalyticsData()" style="background: rgba(46, 204, 113, 0.2); border-color: #2ecc71; color: #2ecc71;">
+                                <i class="fas fa-download" style="margin-right: 0.5rem;"></i>导出JSON数据
+                            </button>
+                            <button class="chart-btn" onclick="viewExportPreview()" style="background: rgba(52, 152, 219, 0.2); border-color: #3498db; color: #3498db;">
+                                <i class="fas fa-eye" style="margin-right: 0.5rem;"></i>预览数据
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="export-preview" style="display: none;">
+                        <h4 class="chart-title" style="font-size: 1rem; margin-bottom: 1rem;">数据预览</h4>
+                        <div style="background: rgba(10,10,20,0.8); border: 1px solid rgba(0,247,255,0.2); border-radius: 5px; padding: 1rem; max-height: 400px; overflow-y: auto;">
+                            <pre id="export-preview-content" style="color: var(--light); font-family: 'Courier New', monospace; font-size: 0.8rem; white-space: pre-wrap; word-wrap: break-word;"></pre>
+                        </div>
+                    </div>
+                    
+                    <div id="export-status" style="margin-top: 1rem; padding: 1rem; border-radius: 5px; display: none;">
+                        <div id="export-status-content"></div>
+                    </div>
+                </div>
+            </div>
+{% endblock %}
+{% block extra_scripts %}
+    <script>
+    // 日志配置 - 控制控制台输出的详细程度
+    const LOG_CONFIG = {
+        // 设置为 false 可以关闭大部分调试日志
+        DEBUG_MODE: false,
+        // 设置为 false 可以关闭缓存相关日志
+        SHOW_CACHE_LOGS: false,
+        // 设置为 false 可以关闭WebSocket相关日志
+        SHOW_WEBSOCKET_LOGS: false,
+        // 设置为 false 可以关闭API检查日志
+        SHOW_API_CHECK_LOGS: false
+    };
+    
+    // 日志输出函数 - 根据配置决定是否输出
+    function log(message, type = 'log') {
+        if (!LOG_CONFIG.DEBUG_MODE) return;
+        
+        switch(type) {
+            case 'log':
+                console.log(message);
+                break;
+            case 'warn':
+                console.warn(message);
+                break;
+            case 'error':
+                console.error(message);
+                break;
+            case 'info':
+                console.info(message);
+                break;
+        }
+    }
+    
+    // 检查API服务状态
+    async function checkApiStatus() {
+        try {
+            const response = await fetch('/api/analytics/stats');
+            if (!response.ok) {
+                if (response.status === 404) {
+                    log('Analytics API服务未启用或路径不正确', 'warn');
+                    return false;
+                } else {
+                    log(`API服务响应异常: ${response.status}`, 'warn');
+                    return false;
+                }
+            }
+            
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                log('API返回了非JSON格式的响应', 'warn');
+                return false;
+            }
+            
+            return true;
+        } catch (error) {
+            log('API服务检查失败: ' + error.message, 'error');
+            return false;
+        }
+    }
+
+    // 检查批量删除API端点是否可用 - 完全静默检查，不产生任何控制台错误
+    async function checkBatchDeleteEndpoints() {
+        const endpoints = [
+            { name: 'batch_delete_sessions', url: '/api/analytics/batch_delete_sessions' },
+            { name: 'batch_delete_daily', url: '/api/analytics/batch_delete_daily' }
+        ];
+        
+        const availability = {};
+        
+        // 先检查基础 analytics API 是否可用
+        const baseApiAvailable = await checkApiStatus();
+        if (!baseApiAvailable) {
+            // 如果基础API都不可用，直接返回所有端点不可用
+            endpoints.forEach(endpoint => {
+                availability[endpoint.name] = false;
+            });
+            return availability;
+        }
+        
+        // 临时拦截控制台错误输出，防止API检查时的错误污染控制台
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        const originalConsoleLog = console.log;
+        
+        // 临时静默控制台输出
+        console.error = function(...args) {
+            const message = args.join(' ');
+            // 只拦截与API检查相关的错误
+            if (message.includes('batch_delete') || 
+                message.includes('400') || 
+                message.includes('Bad Request') ||
+                message.includes('Failed to load resource') ||
+                message.includes('HEAD') ||
+                message.includes('OPTIONS') ||
+                message.includes('GET')) {
+                return; // 静默处理API检查相关错误
+            }
+            originalConsoleError.apply(console, args);
+        };
+        
+        console.warn = function(...args) {
+            const message = args.join(' ');
+            if (message.includes('batch_delete') || 
+                message.includes('400') || 
+                message.includes('Bad Request') ||
+                message.includes('HEAD') ||
+                message.includes('OPTIONS') ||
+                message.includes('GET')) {
+                return; // 静默处理API检查相关警告
+            }
+            originalConsoleWarn.apply(console, args);
+        };
+        
+        console.log = function(...args) {
+            const message = args.join(' ');
+            if (message.includes('batch_delete') || 
+                message.includes('400') || 
+                message.includes('Bad Request') ||
+                message.includes('HEAD') ||
+                message.includes('OPTIONS') ||
+                message.includes('GET')) {
+                return; // 静默处理API检查相关日志
+            }
+            originalConsoleLog.apply(console, args);
+        };
+        
+        try {
+            // 使用静默的方式检查端点
+            for (const endpoint of endpoints) {
+                try {
+                    // 创建一个AbortController来控制请求超时
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 2000); // 缩短超时时间到2秒
+                    
+                    // 直接使用POST请求检查端点，因为批量删除API只支持POST方法
+                    let response;
+                    try {
+                        // 使用HEAD请求检查端点是否存在，避免触发400错误
+                        try {
+                            response = await fetch(endpoint.url, {
+                                method: 'HEAD',
+                                signal: controller.signal
+                            });
+                            
+                            clearTimeout(timeoutId);
+                            
+                            // HEAD请求成功说明端点存在
+                            availability[endpoint.name] = true;
+                            continue;
+                        } catch (headError) {
+                            // HEAD请求失败，尝试使用OPTIONS方法
+                            try {
+                                response = await fetch(endpoint.url, {
+                                    method: 'OPTIONS',
+                                    signal: controller.signal
+                                });
+                                
+                                clearTimeout(timeoutId);
+                                
+                                // OPTIONS请求成功说明端点存在
+                                availability[endpoint.name] = true;
+                                continue;
+                            } catch (optionsError) {
+                                // 如果两种方法都失败，尝试使用GET方法（作为最后的备选方案）
+                                try {
+                                    response = await fetch(endpoint.url, {
+                                        method: 'GET',
+                                        signal: controller.signal
+                                    });
+                                    
+                                    clearTimeout(timeoutId);
+                                    
+                                    // GET请求成功说明端点存在
+                                    availability[endpoint.name] = true;
+                                    continue;
+                                } catch (getError) {
+                                    // 如果所有方法都失败，假设端点不可用
+                                    availability[endpoint.name] = false;
+                                    continue;
+                                }
+                            }
+                        }
+                    } catch (postError) {
+                        // POST请求失败，假设端点不可用
+                        availability[endpoint.name] = false;
+                        continue;
+                    }
+                    
+
+                    
+                } catch (error) {
+                    // 网络错误或超时，假设端点不可用
+                    availability[endpoint.name] = false;
+                }
+            }
+        } finally {
+            // 恢复原始的控制台函数
+            console.error = originalConsoleError;
+            console.warn = originalConsoleWarn;
+            console.log = originalConsoleLog;
+        }
+        
+        return availability;
+    }
+
+    // 更新批量删除按钮状态
+    function updateBatchDeleteButtons(availability) {
+        // 更新运行会话批量删除按钮
+        const sessionsDeleteBtn = document.querySelector('.batch-btn-danger[onclick="batchDeleteSessions()"]');
+        if (sessionsDeleteBtn) {
+            if (!availability.batch_delete_sessions) {
+                sessionsDeleteBtn.disabled = true;
+                sessionsDeleteBtn.style.opacity = '0.5';
+                sessionsDeleteBtn.title = '批量删除API端点未实现，请联系开发者添加后端支持';
+                sessionsDeleteBtn.innerHTML = '<i class="fas fa-exclamation-triangle" style="margin-right: 0.3rem;"></i>功能未实现';
+            }
+        }
+        
+        // 更新日统计批量删除按钮
+        const dailyDeleteBtn = document.querySelector('.batch-btn-danger[onclick="batchDeleteDaily()"]');
+        if (dailyDeleteBtn) {
+            if (!availability.batch_delete_daily) {
+                dailyDeleteBtn.disabled = true;
+                dailyDeleteBtn.style.opacity = '0.5';
+                dailyDeleteBtn.title = '批量删除API端点未实现，请联系开发者添加后端支持';
+                dailyDeleteBtn.innerHTML = '<i class="fas fa-exclamation-triangle" style="margin-right: 0.3rem;"></i>功能未实现';
+            }
+        }
+    }
+
+    // 新增：数据缓存机制
+    const dataCache = {
+        data: null,
+        timestamp: 0,
+        ttl: 5000, // 5秒缓存时间
+        
+        get: function() {
+            const now = Date.now();
+            if (this.data && (now - this.timestamp) < this.ttl) {
+                return this.data;
+            }
+            return null;
+        },
+        
+        set: function(data) {
+            this.data = data;
+            this.timestamp = Date.now();
+        },
+        
+        clear: function() {
+            this.data = null;
+            this.timestamp = 0;
+        }
+    };
+
+    // 从API获取真实统计数据
+    async function fetchAnalyticsData(useCache = true) {
+        try {
+            // 检查缓存
+            if (useCache) {
+                const cachedData = dataCache.get();
+                if (cachedData) {
+                    if (LOG_CONFIG.SHOW_CACHE_LOGS) {
+                        log('📦 使用缓存数据');
+                    }
+                    return cachedData;
+                }
+            }
+            
+            const response = await fetch('/api/analytics/stats');
+            if (!response.ok) {
+                if (response.status === 404) {
+                    throw new Error('Analytics API服务未启用，请检查服务器配置');
+                } else {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+            }
+            
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new Error('服务器返回了非JSON格式的响应，可能是错误页面');
+            }
+            
+            const result = await response.json();
+            if (result.success) {
+                // 缓存数据
+                dataCache.set(result.data);
+                if (LOG_CONFIG.SHOW_CACHE_LOGS) {
+                    log('🔄 获取新数据并缓存');
+                }
+                return result.data;
+            } else {
+                throw new Error(result.message || '获取数据失败');
+            }
+        } catch (error) {
+            log('获取统计数据失败: ' + error.message, 'error');
+            return null;
+        }
+    }
+    
+    // 更新统计显示
+    async function updateStats() {
+        const data = await fetchAnalyticsData();
+        if (!data) {
+            console.log('使用默认数据');
+            return;
+        }
+        
+        try {
+            // 数据验证：检查独立访客数
+            if (data.unique_visitors < 0) {
+                console.warn('⚠️ 数据异常：独立访客数为负数(' + data.unique_visitors + ')');
+            } else {
+                console.log('✅ 数据逻辑正常：独立访客数(' + data.unique_visitors + ')');
+            }
+            
+            // 更新运行天数
+            document.getElementById('running-days').textContent = data.running_days.toLocaleString() + ' 天';
+            
+            // 更新运行时间描述
+            await updateRunningSinceText(data.running_days);
+            
+            // 更新访问统计
+            document.getElementById('unique-visitors').textContent = data.unique_visitors.toLocaleString();
+            
+            // 更新增长率显示
+            updateGrowthRateDisplays(data);
+            
+            // 更新访问记录表格
+            if (data.recent_visits && data.recent_visits.length > 0) {
+                updateVisitRecordsTable(data.recent_visits);
+            } else {
+                showNoVisitsMessage();
+            }
+            
+            // 更新页面底部的时间显示
+            updateCurrentTime(data.current_time);
+            
+        } catch (error) {
+            console.error('更新统计显示失败:', error);
+        }
+    }
+    
+    // 新增：只更新关键统计数据（用于高频实时更新）
+    async function updateKeyStatsOnly(data) {
+        try {
+            // 获取当前显示的值
+            const currentUniqueVisitors = parseInt(document.getElementById('unique-visitors').textContent.replace(/,/g, '')) || 0;
+            const currentRunningDays = parseInt(document.getElementById('running-days').textContent.replace(/[^\d]/g, '')) || 0;
+            
+            // 检查数据是否有变化
+            let hasChanges = false;
+            
+            // 如果有新的访问，添加动画效果
+            if (data.unique_visitors > currentUniqueVisitors) {
+                updateStatCardWithAnimation('unique-visitors', data.unique_visitors);
+                hasChanges = true;
+            }
+            
+            // 如果运行天数有变化，更新显示
+            if (data.running_days !== currentRunningDays) {
+                updateStatCardWithAnimation('running-days', data.running_days, '天');
+            }
+            
+            // 如果有变化，也更新增长率
+            if (hasChanges) {
+                updateGrowthRateDisplays(data);
+                
+                // 触发页面标题闪烁提示（可选）
+                if (document.hidden) {
+                    flashPageTitle('📈 新访问！');
+                }
+            }
+            
+        } catch (error) {
+            console.error('更新关键统计失败:', error);
+        }
+    }
+    
+    // 新增：带动画效果的统计卡片更新（增强版）
+    function updateStatCardWithAnimation(elementId, newValue, suffix = '') {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+        
+        // 获取当前值
+        const currentText = element.textContent;
+        const currentValue = parseInt(currentText.replace(/[^\d]/g, '')) || 0;
+        
+        // 如果值没有变化，不执行动画
+        if (currentValue === newValue) return;
+        
+        // 获取对应的卡片元素
+        const card = element.closest('.stat-card');
+        if (card) {
+            // 添加更新状态类
+            card.classList.add('updating');
+            element.classList.add('updating');
+            
+            // 0.6秒后移除更新状态
+            setTimeout(() => {
+                card.classList.remove('updating');
+                element.classList.remove('updating');
+            }, 600);
+        }
+        
+        // 添加闪烁动画效果
+        if (card) {
+            card.style.transition = 'all 0.3s ease, box-shadow 0.3s ease';
+            card.style.boxShadow = '0 0 20px rgba(0, 247, 255, 0.4)';
+            card.style.borderColor = 'var(--primary)';
+            
+            // 0.5秒后恢复
+            setTimeout(() => {
+                card.style.boxShadow = '';
+                card.style.borderColor = '';
+            }, 500);
+        }
+        
+        // 如果数值增加，显示递增动画
+        if (newValue > currentValue) {
+            animateCounter(element, currentValue, newValue, suffix);
+            
+            // 添加新值动画效果
+            setTimeout(() => {
+                element.classList.add('new-value');
+                setTimeout(() => {
+                    element.classList.remove('new-value');
+                }, 500);
+            }, 1000);
+        } else {
+            // 直接更新数值
+            element.textContent = newValue.toLocaleString() + suffix;
+        }
+        
+        // 添加值变化动画
+        if (card) {
+            card.classList.add('value-changed');
+            setTimeout(() => {
+                card.classList.remove('value-changed');
+            }, 800);
+        }
+    }
+    
+    // 新增：数字递增动画效果
+    function animateCounter(element, startValue, endValue, suffix = '') {
+        const duration = 1000; // 动画持续时间1秒
+        const startTime = Date.now();
+        
+        function updateCounter() {
+            const elapsed = Date.now() - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            
+            // 使用缓动函数使动画更自然
+            const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+            const currentValue = Math.floor(startValue + (endValue - startValue) * easeOutQuart);
+            
+            element.textContent = currentValue.toLocaleString() + suffix;
+            
+            if (progress < 1) {
+                requestAnimationFrame(updateCounter);
+            }
+        }
+        
+        updateCounter();
+    }
+    
+    // 新增：智能运行天数计算（基于程序启动时间）
+    function calculateRunningDays(startTime) {
+        if (!startTime) return 0;
+        
+        const start = new Date(startTime);
+        const now = new Date();
+        const diffTime = Math.abs(now - start);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        return diffDays;
+    }
+    
+    // 新增：实时运行天数更新（每秒更新一次）
+    function startRunningDaysCounter() {
+        // 获取程序启动时间
+        let programStartTime = null;
+        
+        // 尝试从localStorage获取启动时间
+        const savedStartTime = localStorage.getItem('program_start_time');
+        if (savedStartTime) {
+            programStartTime = new Date(savedStartTime);
+        } else {
+            // 如果没有保存的启动时间，使用当前时间
+            programStartTime = new Date();
+            localStorage.setItem('program_start_time', programStartTime.toISOString());
+        }
+        
+        // 获取卡片元素
+        const runningDaysCard = document.getElementById('running-days-card');
+        if (runningDaysCard) {
+            // 添加实时更新指示器
+            runningDaysCard.classList.add('live-updating');
+        }
+        
+        // 每秒更新运行天数
+        const runningDaysInterval = setInterval(() => {
+            try {
+                const runningDays = calculateRunningDays(programStartTime);
+                const runningDaysElement = document.getElementById('running-days');
+                
+                if (runningDaysElement) {
+                    // 检查是否需要更新
+                    const currentText = runningDaysElement.textContent;
+                    const currentDays = parseInt(currentText.replace(/[^\d]/g, '')) || 0;
+                    
+                    if (runningDays !== currentDays) {
+                        // 使用动画更新
+                        updateStatCardWithAnimation('running-days', runningDays, ' 天');
+                        
+                        // 更新运行时间描述
+                        updateRunningSinceText(runningDays);
+                    }
+                }
+            } catch (error) {
+                console.error('更新运行天数失败:', error);
+                // 如果出错，停止定时器
+                clearInterval(runningDaysInterval);
+            }
+        }, 1000);
+        
+        // 保存定时器ID以便可能的清理
+        window.runningDaysInterval = runningDaysInterval;
+        
+        // 在页面卸载时清理定时器
+        window.addEventListener('beforeunload', () => {
+            if (window.runningDaysInterval) {
+                clearInterval(window.runningDaysInterval);
+            }
+        });
+    }
+    
+    // 新增：实时独立访客数监控
+    function startUniqueVisitorsMonitor() {
+        let lastUniqueVisitors = 0;
+        
+        // 获取卡片元素
+        const uniqueVisitorsCard = document.getElementById('unique-visitors-card');
+        if (uniqueVisitorsCard) {
+            // 添加实时更新指示器
+            uniqueVisitorsCard.classList.add('live-updating');
+        }
+        
+        // 每2秒检查一次独立访客数变化
+        const uniqueVisitorsInterval = setInterval(async () => {
+            try {
+                const data = await fetchAnalyticsData(true); // 使用缓存
+                if (data && data.unique_visitors !== undefined) {
+                    const currentUniqueVisitors = data.unique_visitors;
+                    
+                    // 如果访客数增加，立即更新并显示动画
+                    if (currentUniqueVisitors > lastUniqueVisitors) {
+                        updateStatCardWithAnimation('unique-visitors', currentUniqueVisitors);
+                        
+                        // 显示实时通知
+                        showRealtimeVisitNotification({
+                            page_url: '新访问',
+                            is_unique_visitor: true
+                        });
+                        
+                        // 更新增长率
+                        updateGrowthRateDisplays(data);
+                        
+                        // 在调试模式下输出日志
+                        if (LOG_CONFIG.DEBUG_MODE) {
+                            console.log(`📈 检测到新访客: ${lastUniqueVisitors} → ${currentUniqueVisitors}`);
+                        }
+                    }
+                    
+                    lastUniqueVisitors = currentUniqueVisitors;
+                }
+            } catch (error) {
+                // 静默处理错误，但在调试模式下输出
+                if (LOG_CONFIG.DEBUG_MODE) {
+                    console.warn('独立访客数监控检查失败:', error.message);
+                }
+            }
+        }, 2000);
+        
+        // 保存定时器ID以便可能的清理
+        window.uniqueVisitorsInterval = uniqueVisitorsInterval;
+        
+        // 在页面卸载时清理定时器
+        window.addEventListener('beforeunload', () => {
+            if (window.uniqueVisitorsInterval) {
+                clearInterval(window.uniqueVisitorsInterval);
+            }
+        });
+    }
+    
+    // 新增：页面标题闪烁提示（当页面不可见时）
+    function flashPageTitle(message) {
+        if (window.titleFlashTimer) {
+            clearInterval(window.titleFlashTimer);
+        }
+        
+        const originalTitle = document.title;
+        let flashCount = 0;
+        
+        window.titleFlashTimer = setInterval(() => {
+            document.title = flashCount % 2 === 0 ? message : originalTitle;
+            flashCount++;
+            
+            if (flashCount >= 6) { // 闪烁3次
+                clearInterval(window.titleFlashTimer);
+                document.title = originalTitle;
+                window.titleFlashTimer = null;
+            }
+        }, 800);
+        
+        // 当页面重新获得焦点时停止闪烁
+        const stopFlashing = () => {
+            if (window.titleFlashTimer) {
+                clearInterval(window.titleFlashTimer);
+                document.title = originalTitle;
+                window.titleFlashTimer = null;
+            }
+            window.removeEventListener('focus', stopFlashing);
+        };
+        
+        window.addEventListener('focus', stopFlashing);
+    }
+    
+    // 更新运行时间描述
+    async function updateRunningSinceText(runningDays) {
+        try {
+            const runningSinceElement = document.getElementById('running-since');
+            if (runningSinceElement && runningDays >= 0) {
+                // 获取程序运行记录，找到当前运行中的会话
+                const response = await fetch('/api/analytics/program_runs');
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success && result.data && result.data.length > 0) {
+                        // 找到当前运行中的会话（状态为running的）
+                        const currentRun = result.data.find(session => session.status === 'running');
+                        if (currentRun) {
+                            const startDate = new Date(currentRun.start_time);
+                            const formattedDate = startDate.toLocaleDateString('zh-CN');
+                            const formattedTime = startDate.toLocaleTimeString('zh-CN', { 
+                                hour: '2-digit', 
+                                minute: '2-digit' 
+                            });
+                            runningSinceElement.textContent = `本次启动: ${formattedDate} ${formattedTime}`;
+                            return;
+                        }
+                    }
+                }
+                
+                // 如果无法获取具体日期，显示运行天数
+                if (runningDays === 0) {
+                    runningSinceElement.textContent = '今日启动';
+                } else if (runningDays === 1) {
+                    runningSinceElement.textContent = '昨日启动';
+                } else {
+                    runningSinceElement.textContent = `${runningDays} 天前启动`;
+                }
+            }
+        } catch (error) {
+            console.error('更新运行时间描述失败:', error);
+            const runningSinceElement = document.getElementById('running-since');
+            if (runningSinceElement) {
+                runningSinceElement.textContent = '运行时间统计中...';
+            }
+        }
+    }
+
+    // 更新增长率显示
+    function updateGrowthRateDisplays(data) {
+        try {
+            const weeklyUniqueChangeEl = document.getElementById('weekly-unique-change');
+            
+            // 更新周增长率（独立访客）
+            const weeklyRate = data.weekly_growth_rate || 0;
+            const weeklyText = weeklyRate >= 0 ? `+${weeklyRate}% 本周` : `${weeklyRate}% 本周`;
+            
+            if (weeklyUniqueChangeEl) weeklyUniqueChangeEl.textContent = weeklyText;
+            
+            // 根据增长率更新样式
+            updateChangeElementStyle(weeklyUniqueChangeEl, weeklyRate);
+            
+        } catch (error) {
+            console.error('更新增长率显示失败:', error);
+        }
+    }
+
+    // 更新增长率元素样式
+    function updateChangeElementStyle(element, rate) {
+        if (!element) return;
+        
+        const parentDiv = element.closest('.stat-change');
+        if (!parentDiv) return;
+        
+        // 移除现有的样式类
+        parentDiv.classList.remove('positive', 'negative');
+        
+        // 根据增长率添加样式类
+        if (rate > 0) {
+            parentDiv.classList.add('positive');
+        } else if (rate < 0) {
+            parentDiv.classList.add('negative');
+        }
+        
+        // 更新图标
+        const icon = parentDiv.querySelector('i');
+        if (icon) {
+            icon.className = rate >= 0 ? 'fas fa-arrow-up' : 'fas fa-arrow-down';
+        }
+    }
+
+    // 更新访问记录表格
+    function updateVisitRecordsTable(records) {
+        const tbody = document.getElementById('visit-records');
+        if (!tbody || !records) return;
+        
+        // 清空现有记录
+        tbody.innerHTML = '';
+        
+        // 添加新记录
+        records.forEach((record, index) => {
+            const row = document.createElement('tr');
+            
+            // 处理用户代理显示
+            let userAgent = record.user_agent || 'Unknown';
+            if (userAgent.length > 50) {
+                // 提取浏览器信息
+                const browserMatch = userAgent.match(/(Chrome|Firefox|Safari|Edge|Opera)\/[\d.]+/);
+                userAgent = browserMatch ? browserMatch[0] : userAgent.substring(0, 30) + '...';
+            }
+            
+            // 为新记录添加高亮效果
+            if (index === 0) {
+                row.style.backgroundColor = 'rgba(0, 247, 255, 0.1)';
+                row.style.transition = 'background-color 3s ease';
+                
+                // 3秒后移除高亮
+                setTimeout(() => {
+                    row.style.backgroundColor = '';
+                }, 3000);
+            }
+            
+            row.innerHTML = `
+                <td>${record.visit_time}</td>
+                <td>${record.ip_address}</td>
+                <td>${record.page_url}</td>
+                <td>${userAgent}</td>
+            `;
+            
+            tbody.appendChild(row);
+        });
+    }
+    
+    // 显示无访问记录的提示信息
+    function showNoVisitsMessage() {
+        const tbody = document.getElementById('visit-records');
+        if (!tbody) return;
+        
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.6);">
+                    <i class="fas fa-info-circle" style="margin-right: 0.5rem; color: var(--secondary);"></i>
+                    暂无访问记录
+                    <br><small style="margin-top: 0.5rem; display: block; color: rgba(255,255,255,0.4); font-size: 0.8rem;">
+                        优先显示frontend目录下页面的访问记录
+                        <br>如果没有则显示其他页面（排除admin页面）
+                        <br><strong style="color: var(--primary);">💡 提示：</strong>您可以点击上方的"生成测试访问"按钮来创建示例数据
+                    </small>
+                </td>
+            </tr>
+        `;
+    }
+    
+    // 显示访问记录加载错误信息
+    function showVisitsErrorMessage(errorMsg) {
+        const tbody = document.getElementById('visit-records');
+        if (!tbody) return;
+        
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4" style="text-align: center; padding: 2rem; color: #ff4757;">
+                    <i class="fas fa-exclamation-triangle" style="margin-right: 0.5rem;"></i>
+                    访问记录加载失败
+                    <br><small style="margin-top: 0.5rem; display: block; color: rgba(255,71,87,0.7); font-size: 0.8rem;">
+                        ${errorMsg}
+                    </small>
+                </td>
+            </tr>
+        `;
+    }
+    
+    // 获取最新访问记录
+    async function fetchRecentVisits() {
+        try {
+            const response = await fetch('/api/analytics/recent_visits?limit=5');
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const result = await response.json();
+            if (result.success) {
+                return result.data.visits;
+            } else {
+                throw new Error(result.message || '获取访问记录失败');
+            }
+        } catch (error) {
+            console.error('获取访问记录失败:', error);
+            return null;
+        }
+    }
+    
+    // 获取网络时间
+    async function fetchNetworkTime() {
+        try {
+            // 尝试从多个时间API获取网络时间
+            const timeAPIs = [
+                'https://worldtimeapi.org/api/timezone/Asia/Shanghai',
+                'https://api.timezonedb.com/v2.1/get-zone?key=demo&format=json&by=zone&zone=Asia/Shanghai',
+                'http://worldclockapi.com/api/json/utc/now'
+            ];
+            
+            for (const apiUrl of timeAPIs) {
+                try {
+                    const response = await fetch(apiUrl, { 
+                        timeout: 3000,
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        
+                        // 根据不同API返回格式解析时间
+                        let networkTime;
+                        if (data.datetime) {
+                            // worldtimeapi.org
+                            networkTime = new Date(data.datetime);
+                        } else if (data.formatted) {
+                            // timezonedb.com
+                            networkTime = new Date(data.formatted);
+                        } else if (data.currentDateTime) {
+                            // worldclockapi.com
+                            networkTime = new Date(data.currentDateTime);
+                        }
+                        
+                        if (networkTime && !isNaN(networkTime.getTime())) {
+                            return networkTime;
+                        }
+                    }
+                } catch (error) {
+                    console.warn(`时间API ${apiUrl} 请求失败:`, error);
+                    continue;
+                }
+            }
+            
+            // 所有网络时间API都失败，返回null
+            return null;
+            
+        } catch (error) {
+            console.warn('获取网络时间失败:', error);
+            return null;
+        }
+    }
+    
+    // 获取服务器时间
+    async function fetchServerTime() {
+        try {
+            // 优先使用专门的时间API
+            const response = await fetch('/api/analytics/current_time');
+            if (response.ok) {
+                const result = await response.json();
+                if (result.success && result.data.current_time) {
+                    const serverTime = new Date(result.data.current_time);
+                    const sourceMap = {
+                        'network': '服务器网络时间',
+                        'local': '服务器本地时间',
+                        'local_fallback': '服务器时间(备用)'
+                    };
+                    return { 
+                        time: serverTime, 
+                        source: sourceMap[result.data.source] || '服务器时间'
+                    };
+                }
+            }
+            
+            // 备用：从统计API获取时间
+            const statsResponse = await fetch('/api/analytics/stats');
+            if (statsResponse.ok) {
+                const data = await statsResponse.json();
+                if (data.success && data.data.current_time) {
+                    const serverTime = new Date(data.data.current_time);
+                    return { time: serverTime, source: '服务器时间' };
+                }
+            }
+            return null;
+        } catch (error) {
+            console.error('获取服务器时间失败:', error);
+            return null;
+        }
+    }
+    
+    // 格式化时间显示
+    function formatDateTime(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+        
+        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    }
+    
+    // 更新当前时间显示
+    async function updateCurrentTime(serverTime = null) {
+        const timeElement = document.getElementById('current-time');
+        if (!timeElement) return;
+        
+        let currentTime;
+        let timeSource = '';
+        
+        try {
+            if (serverTime) {
+                // 如果有服务器时间参数，直接使用
+                currentTime = new Date(serverTime);
+                timeSource = '(服务器时间)';
+            } else {
+                // 优先级：服务器时间 > 网络时间 > 本地时间
+                let timeResult = await fetchServerTime();
+                
+                if (!timeResult) {
+                    const networkTime = await fetchNetworkTime();
+                    if (networkTime) {
+                        timeResult = { time: networkTime, source: '网络时间' };
+                    }
+                }
+                
+                if (!timeResult) {
+                    timeResult = { 
+                        time: new Date(), 
+                        source: '本地时间' 
+                    };
+                }
+                
+                currentTime = timeResult.time;
+                timeSource = `(${timeResult.source})`;
+            }
+            
+            // 更新显示
+            const formattedTime = formatDateTime(currentTime);
+            timeElement.innerHTML = `${formattedTime} <small style="color: rgba(255,255,255,0.5); font-size: 0.8em;">${timeSource}</small>`;
+            
+        } catch (error) {
+            console.error('更新时间显示失败:', error);
+            // 出错时使用本地时间
+            const localTime = new Date();
+            timeElement.innerHTML = `${formatDateTime(localTime)} <small style="color: rgba(255,255,255,0.5); font-size: 0.8em;">(本地时间)</small>`;
+        }
+    }
+    
+    // 启动实时时钟
+    function startRealtimeClock() {
+        // 每秒更新时间显示（使用本地时间递增）
+        setInterval(() => {
+            const timeElement = document.getElementById('current-time');
+            if (timeElement && timeElement.textContent !== '获取时间中...') {
+                // 获取当前显示的时间，并递增1秒
+                const currentDisplayTime = timeElement.textContent.split(' (')[0];
+                try {
+                    const time = new Date(currentDisplayTime);
+                    if (!isNaN(time.getTime())) {
+                        time.setSeconds(time.getSeconds() + 1);
+                        const timeSource = timeElement.innerHTML.includes('(网络时间)') ? '(网络时间)' : 
+                                          timeElement.innerHTML.includes('(服务器时间)') ? '(服务器时间)' : '(本地时间)';
+                        timeElement.innerHTML = `${formatDateTime(time)} <small style="color: rgba(255,255,255,0.5); font-size: 0.8em;">${timeSource}</small>`;
+                    }
+                } catch (error) {
+                    // 如果解析失败，使用本地时间
+                    const localTime = new Date();
+                    timeElement.innerHTML = `${formatDateTime(localTime)} <small style="color: rgba(255,255,255,0.5); font-size: 0.8em;">(本地时间)</small>`;
+                }
+            }
+        }, 1000);
+        
+        // 每5分钟重新同步网络时间
+        setInterval(async () => {
+            await updateCurrentTime();
+        }, 5 * 60 * 1000);
+    }
+    
+    // 刷新统计数据
+    async function refreshStats() {
+        const btn = document.querySelector('.chart-btn[onclick="refreshStats()"]');
+        const originalText = btn.textContent;
+        
+        // 显示加载状态
+        btn.textContent = '检查服务...';
+        btn.disabled = true;
+        btn.style.background = 'rgba(255, 193, 7, 0.2)';
+        btn.style.borderColor = '#ffc107';
+        btn.style.color = '#ffc107';
+        
+        try {
+            // 首先检查API状态
+            const apiAvailable = await checkApiStatus();
+            
+            if (!apiAvailable) {
+                btn.textContent = '服务不可用';
+                btn.style.background = 'rgba(255, 71, 87, 0.2)';
+                btn.style.borderColor = '#ff4757';
+                btn.style.color = '#ff4757';
+                
+                // 显示API不可用提示
+                showApiUnavailableNotice();
+                return;
+            }
+            
+            btn.textContent = '加载数据...';
+            await updateStats();
+            
+            // 重新加载历史数据
+            loadHistorySessions();
+            
+            // 显示成功状态
+            btn.textContent = '刷新成功';
+            btn.style.background = 'rgba(46, 204, 113, 0.2)';
+            btn.style.borderColor = '#2ecc71';
+            btn.style.color = '#2ecc71';
+            
+        } catch (error) {
+            console.error('刷新失败:', error);
+            btn.textContent = '刷新失败';
+            btn.style.background = 'rgba(255, 71, 87, 0.2)';
+            btn.style.borderColor = '#ff4757';
+            btn.style.color = '#ff4757';
+        }
+        
+        // 恢复原状态
+        setTimeout(() => {
+            btn.textContent = originalText;
+            btn.disabled = false;
+            btn.style.background = '';
+            btn.style.borderColor = '';
+            btn.style.color = '';
+        }, 2000);
+    }
+    
+    // 重置会话数据
+    async function resetSessionData() {
+        const btn = document.querySelector('.chart-btn[onclick="resetSessionData()"]');
+        const originalText = btn.textContent;
+        
+        // 确认操作
+        if (!confirm('确定要重置当前会话的统计数据吗？\n\n此操作将：\n- 清空当前会话的访问记录\n- 重置访问统计为0\n- 保留历史数据')) {
+            return;
+        }
+        
+        // 显示加载状态
+        btn.textContent = '重置中...';
+        btn.disabled = true;
+        btn.style.background = 'rgba(255, 193, 7, 0.2)';
+        btn.style.borderColor = '#ffc107';
+        btn.style.color = '#ffc107';
+        
+        try {
+            const response = await fetch('/api/analytics/reset_session', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                // 显示成功状态
+                btn.textContent = '重置成功';
+                btn.style.background = 'rgba(46, 204, 113, 0.2)';
+                btn.style.borderColor = '#2ecc71';
+                btn.style.color = '#2ecc71';
+                
+                // 刷新页面数据
+                await updateStats();
+                loadHistorySessions();
+                
+                alert('会话数据重置成功！');
+            } else {
+                throw new Error(result.message || '重置失败');
+            }
+            
+        } catch (error) {
+            console.error('重置失败:', error);
+            btn.textContent = '重置失败';
+            btn.style.background = 'rgba(255, 71, 87, 0.2)';
+            btn.style.borderColor = '#ff4757';
+            btn.style.color = '#ff4757';
+            
+            alert('重置失败: ' + error.message);
+        }
+        
+        // 恢复原状态
+        setTimeout(() => {
+            btn.textContent = originalText;
+            btn.disabled = false;
+            btn.style.background = 'rgba(255, 193, 7, 0.2)';
+            btn.style.borderColor = '#ffc107';
+            btn.style.color = '#ffc107';
+        }, 2000);
+    }
+    
+    // 调试模式切换
+    function toggleDebugMode() {
+        LOG_CONFIG.DEBUG_MODE = !LOG_CONFIG.DEBUG_MODE;
+        
+        // 更新按钮状态
+        const debugBtn = document.getElementById('debug-toggle');
+        if (LOG_CONFIG.DEBUG_MODE) {
+            debugBtn.style.background = 'rgba(46, 204, 113, 0.2)';
+            debugBtn.style.borderColor = '#2ecc71';
+            debugBtn.style.color = '#2ecc71';
+            debugBtn.innerHTML = '<i class="fas fa-bug" style="margin-right: 0.3rem;"></i>调试已开启';
+            log('🔧 调试模式已开启，将显示详细日志信息');
+        } else {
+            debugBtn.style.background = 'rgba(149, 165, 166, 0.2)';
+            debugBtn.style.borderColor = '#95a5a6';
+            debugBtn.style.color = '#95a5a6';
+            debugBtn.innerHTML = '<i class="fas fa-bug" style="margin-right: 0.3rem;"></i>调试模式';
+            console.log('🔧 调试模式已关闭，控制台将保持清洁');
+        }
+        
+        // 保存设置到本地存储
+        localStorage.setItem('dashboard_debug_mode', LOG_CONFIG.DEBUG_MODE);
+    }
+    
+    // 页面加载时初始化数据 (已移动到下方的带重试版本)
+    
+    // 保留原有的图表按钮功能
+    const chartBtns = document.querySelectorAll('.chart-btn:not([onclick])');
+    chartBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            chartBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            alert(`加载${this.textContent}数据...`);
+        });
+    });
+    
+    // 原有的数据更新功能
+    function updateData() {
+        fetch('/api/projects').then(r => r.json()).then(d => {
+            console.log('Projects updated:', d);
+        }).catch(e => console.log('API not available'));
+        
+        fetch('/api/applications').then(r => r.json()).then(d => {
+            console.log('Applications updated:', d);
+        }).catch(e => console.log('API not available'));
+    }
+    
+    // 添加错误处理和重试机制
+    let retryCount = 0;
+    const maxRetries = 3;
+    
+    async function updateStatsWithRetry() {
+        try {
+            await updateStats();
+            retryCount = 0; // 重置重试计数
+        } catch (error) {
+            retryCount++;
+            console.error(`统计更新失败 (${retryCount}/${maxRetries}):`, error);
+            
+            if (retryCount < maxRetries) {
+                console.log(`${retryCount * 5}秒后重试...`);
+                setTimeout(updateStatsWithRetry, retryCount * 5000);
+            } else {
+                console.error('统计更新已达到最大重试次数，停止重试');
+                retryCount = 0;
+            }
+        }
+    }
+    
+    // 实时更新访问记录
+    async function updateRecentVisits() {
+        try {
+            const visits = await fetchRecentVisits();
+            if (visits && visits.length > 0) {
+                updateVisitRecordsTable(visits);
+            } else {
+                // 如果没有访问记录，显示提示信息
+                showNoVisitsMessage();
+            }
+        } catch (error) {
+            if (LOG_CONFIG.DEBUG_MODE) {
+                console.error('实时更新访问记录失败:', error);
+            }
+            // 显示错误提示
+            showVisitsErrorMessage(error.message);
+        }
+    }
+    
+    // 后台同步历史数据（静默更新，不显示加载状态）
+    async function syncHistoryDataInBackground() {
+        try {
+            // 检查当前显示的历史标签页
+            const activeTab = document.querySelector('.history-tab-content[style*="block"]');
+            if (!activeTab) return; // 如果历史数据模块未显示，跳过更新
+            
+            if (activeTab.id === 'history-sessions') {
+                // 静默更新运行会话数据
+                await loadHistorySessionsQuiet();
+            } else if (activeTab.id === 'history-daily') {
+                // 静默更新日统计数据
+                await loadDailyStatsQuiet();
+            }
+        } catch (error) {
+            // 静默处理错误，不输出警告
+            // console.warn('后台同步历史数据失败:', error);
+        }
+    }
+    
+    // 静默加载运行会话（无加载状态显示）
+    async function loadHistorySessionsQuiet() {
+        const tbody = document.getElementById('history-sessions-tbody');
+        if (!tbody) return;
+        
+        try {
+            const response = await fetch('/api/analytics/history_sessions?limit=20');
+            if (!response.ok) return;
+            
+            const result = await response.json();
+            if (result.success && result.data.sessions.length > 0) {
+                // 只有在数据实际变化时才更新DOM
+                const currentRowCount = tbody.querySelectorAll('tr').length;
+                if (currentRowCount !== result.data.sessions.length) {
+                    await loadHistorySessions(); // 完整重新加载
+                }
+            }
+        } catch (error) {
+            // 静默处理错误，不输出警告
+            // console.warn('静默加载运行会话失败:', error);
+        }
+    }
+    
+    // 静默加载日统计（无加载状态显示）
+    async function loadDailyStatsQuiet() {
+        const tbody = document.getElementById('history-daily-tbody');
+        const rangeSelect = document.getElementById('daily-stats-range');
+        if (!tbody || !rangeSelect) return;
+        
+        const days = parseInt(rangeSelect.value) || 30;
+        
+        try {
+            const response = await fetch(`/api/analytics/daily_stats?days=${days}`);
+            if (!response.ok) return;
+            
+            const result = await response.json();
+            if (result.success && result.data.daily_stats.length > 0) {
+                // 只有在数据实际变化时才更新DOM
+                const currentRowCount = tbody.querySelectorAll('tr').length;
+                if (currentRowCount !== result.data.daily_stats.length + 1) { // +1 for summary row
+                    await loadDailyStats(); // 完整重新加载
+                }
+            }
+        } catch (error) {
+            // 静默处理错误，不输出警告
+            // console.warn('静默加载日统计失败:', error);
+        }
+    }
+    
+    // 全局错误处理 - 防止浏览器扩展和网络错误污染控制台
+    window.addEventListener('error', function(event) {
+        // 静默处理浏览器扩展相关的错误
+        if (event.message && (
+            event.message.includes('Extension context invalidated') ||
+            event.message.includes('runtime.lastError') ||
+            event.message.includes('Unchecked runtime.lastError') ||
+            event.message.includes('message channel closed') ||
+            event.message.includes('Failed to load resource') ||
+            event.message.includes('400 (Bad Request)') ||
+            event.message.includes('Failed to fetch') ||
+            event.message.includes('listener indicated an asynchronous response') ||
+            event.message.includes('A listener indicated an asynchronous response by returning true') ||
+            event.message.includes('the server responded with a status of 400') ||
+            event.message.includes('the server responded with a status of 404') ||
+            event.message.includes('Bad Request') ||
+            event.message.includes('Not Found')
+        )) {
+            event.preventDefault();
+            event.stopPropagation();
+            return true;
+        }
+    });
+
+    // 添加专门的Chrome扩展错误处理 - 增强版
+    const originalChrome = window.chrome;
+    if (originalChrome && originalChrome.runtime) {
+        // 创建一个空的lastError getter来防止错误输出
+        Object.defineProperty(originalChrome.runtime, 'lastError', {
+            get: function() {
+                return undefined; // 始终返回undefined，避免错误消息
+            },
+            configurable: true
+        });
+        
+        // 拦截runtime的sendMessage方法，防止扩展错误
+        if (originalChrome.runtime.sendMessage) {
+            const originalSendMessage = originalChrome.runtime.sendMessage;
+            originalChrome.runtime.sendMessage = function(...args) {
+                try {
+                    return originalSendMessage.apply(this, args);
+                } catch (error) {
+                    // 静默处理扩展通信错误
+                    return Promise.reject(new Error('Extension communication failed'));
+                }
+            };
+        }
+        
+        // 拦截runtime的connect方法
+        if (originalChrome.runtime.connect) {
+            const originalConnect = originalChrome.runtime.connect;
+            originalChrome.runtime.connect = function(...args) {
+                try {
+                    return originalConnect.apply(this, args);
+                } catch (error) {
+                    // 静默处理扩展连接错误
+                    return null;
+                }
+            };
+        }
+    }
+    
+    // 拦截浏览器扩展的message事件，防止错误传播
+    if (window.addEventListener) {
+        const originalAddEventListener = window.addEventListener;
+        window.addEventListener = function(type, listener, options) {
+            if (type === 'message' && typeof listener === 'function') {
+                // 包装listener，过滤扩展相关的消息
+                const wrappedListener = function(event) {
+                    try {
+                        // 检查消息来源，过滤扩展相关的消息
+                        if (event.origin && (
+                            event.origin.includes('chrome-extension://') ||
+                            event.origin.includes('moz-extension://') ||
+                            event.origin.includes('extension://')
+                        )) {
+                            return; // 静默忽略扩展消息
+                        }
+                        return listener.call(this, event);
+                    } catch (error) {
+                        // 静默处理listener中的错误
+                        return;
+                    }
+                };
+                return originalAddEventListener.call(this, type, wrappedListener, options);
+            }
+            return originalAddEventListener.call(this, type, listener, options);
+        };
+    }
+
+    // 静默处理 Promise rejection 错误
+    window.addEventListener('unhandledrejection', function(event) {
+        if (event.reason && (
+            (event.reason.message && (
+                event.reason.message.includes('Extension context invalidated') ||
+                event.reason.message.includes('runtime.lastError') ||
+                event.reason.message.includes('message channel closed') ||
+                event.reason.message.includes('Failed to fetch') ||
+                event.reason.message.includes('400') ||
+                event.reason.message.includes('Bad Request') ||
+                event.reason.message.includes('404') ||
+                event.reason.message.includes('Not Found') ||
+                event.reason.message.includes('listener indicated an asynchronous response') ||
+                event.reason.message.includes('A listener indicated an asynchronous response by returning true')
+            )) ||
+            (typeof event.reason === 'string' && (
+                event.reason.includes('Failed to fetch') ||
+                event.reason.includes('400') ||
+                event.reason.includes('Bad Request') ||
+                event.reason.includes('404') ||
+                event.reason.includes('Not Found') ||
+                event.reason.includes('runtime.lastError') ||
+                event.reason.includes('message channel closed') ||
+                event.reason.includes('listener indicated an asynchronous response')
+            ))
+        )) {
+            event.preventDefault();
+        }
+    });
+
+    // 拦截所有console输出来过滤浏览器扩展错误和API检查错误
+    const filterExtensionErrors = function(args) {
+        const message = args.join(' ');
+        return message.includes('Failed to load resource') ||
+               message.includes('400 (Bad REQUEST)') ||
+               message.includes('400 (Bad Request)') ||
+               message.includes('Bad Request') ||
+               message.includes('404 (Not Found)') ||
+               message.includes('Not Found') ||
+               message.includes('the server responded with a status of 400') ||
+               message.includes('the server responded with a status of 404') ||
+               message.includes('runtime.lastError') ||
+               message.includes('Unchecked runtime.lastError') ||
+               message.includes('listener indicated an asynchronous response') ||
+               message.includes('A listener indicated an asynchronous response by returning true') ||
+               message.includes('message channel closed') ||
+               message.includes('Extension context invalidated') ||
+               message.includes('chrome-extension://') ||
+               message.includes('moz-extension://') ||
+               // 新增：过滤批量删除API检查相关的错误
+               message.includes('batch_delete_sessions') ||
+               message.includes('batch_delete_daily') ||
+               message.includes('/api/analytics/batch_delete') ||
+               // 过滤网络相关的错误
+               message.includes('net::ERR_') ||
+               message.includes('NETWORK_ERROR') ||
+               message.includes('NetworkError') ||
+               // 过滤CORS相关错误
+               message.includes('Cross-Origin Request Blocked') ||
+               message.includes('CORS') ||
+               // 过滤Service Worker相关错误
+               message.includes('ServiceWorker') ||
+               message.includes('service-worker');
+    };
+
+    // 拦截 console.error
+    const originalConsoleError = console.error;
+    console.error = function(...args) {
+        if (filterExtensionErrors(args)) {
+            return; // 静默处理扩展相关错误
+        }
+        originalConsoleError.apply(console, args);
+    };
+
+    // 拦截 console.warn  
+    const originalConsoleWarn = console.warn;
+    console.warn = function(...args) {
+        if (filterExtensionErrors(args)) {
+            return; // 静默处理扩展相关警告
+        }
+        originalConsoleWarn.apply(console, args);
+    };
+
+    // 拦截 console.log 中的扩展错误
+    const originalConsoleLog = console.log;
+    console.log = function(...args) {
+        if (filterExtensionErrors(args)) {
+            return; // 静默处理扩展相关日志
+        }
+        originalConsoleLog.apply(console, args);
+    };
+
+    // 新增：WebSocket实时数据接收
+    function initializeWebSocket() {
+        try {
+            // 检查是否已有Socket.IO连接，并延迟检查以确保脚本已加载
+            if (typeof io !== 'undefined' && io) {
+                const socket = io();
+                
+                // 监听analytics更新事件
+                socket.on('page_refresh', function(data) {
+                    if (data.type === 'data_updated' && 
+                        data.payload && 
+                        data.payload.type === 'analytics_update') {
+                        
+                        const analyticsData = data.payload.data;
+                        const eventType = data.payload.event;
+                        
+                        console.log('📊 收到实时analytics更新:', eventType, analyticsData);
+                        
+                        // 根据事件类型处理
+                        if (eventType === 'new_visit') {
+                            handleNewVisitUpdate(analyticsData);
+                        }
+                    }
+                });
+                
+                // 连接成功
+                socket.on('connect', function() {
+                    if (LOG_CONFIG.SHOW_WEBSOCKET_LOGS) {
+                        log('🔗 WebSocket连接成功，将接收实时analytics更新');
+                    }
+                    // 加入dashboard房间以接收相关更新
+                    socket.emit('join', 'dashboard');
+                });
+                
+                // 连接失败
+                socket.on('disconnect', function() {
+                    if (LOG_CONFIG.SHOW_WEBSOCKET_LOGS) {
+                        log('❌ WebSocket连接断开');
+                    }
+                });
+                
+                // 连接错误
+                socket.on('connect_error', function(error) {
+                    if (LOG_CONFIG.SHOW_WEBSOCKET_LOGS) {
+                        log('🔄 WebSocket连接失败，将继续使用轮询模式', 'warn');
+                    }
+                });
+                
+                if (LOG_CONFIG.SHOW_WEBSOCKET_LOGS) {
+                    log('🔗 WebSocket已初始化，等待连接...');
+                }
+                return socket;
+            } else {
+                // 延迟重试一次，防止脚本未完全加载
+                setTimeout(() => {
+                    if (typeof io !== 'undefined' && io) {
+                        if (LOG_CONFIG.SHOW_WEBSOCKET_LOGS) {
+                            log('🔄 延迟检测到Socket.IO，重新初始化...');
+                        }
+                        const socket = initializeWebSocket();
+                        if (socket) {
+                            window.analyticsSocket = socket;
+                        }
+                    } else {
+                        // 静默处理，不输出日志
+                        // 如果需要调试，可以设置 LOG_CONFIG.SHOW_WEBSOCKET_LOGS = true
+                    }
+                }, 2000);
+                return null;
+            }
+        } catch (error) {
+            if (LOG_CONFIG.SHOW_WEBSOCKET_LOGS) {
+                log('WebSocket初始化失败，使用轮询模式: ' + error.message, 'warn');
+            }
+            return null;
+        }
+    }
+    
+    // 处理新访问更新
+    function handleNewVisitUpdate(data) {
+        try {
+            // 清除缓存，确保下次获取最新数据
+            dataCache.clear();
+            
+            // 更新统计数字（带动画效果）
+            if (data.unique_visitors !== undefined) {
+                updateStatCardWithAnimation('unique-visitors', data.unique_visitors);
+            }
+            
+            // 显示实时访问提示
+            showRealtimeVisitNotification(data);
+            
+            // 如果页面不在焦点中，闪烁标题
+            if (document.hidden) {
+                flashPageTitle('📈 新访问！');
+            }
+            
+            // 更新访问记录表格
+            setTimeout(() => {
+                updateRecentVisits();
+            }, 1000); // 延迟1秒更新，确保后端数据已更新
+            
+        } catch (error) {
+            console.error('处理新访问更新失败:', error);
+        }
+    }
+    
+    // 显示实时访问通知
+    function showRealtimeVisitNotification(data) {
+        // 创建通知元素
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, rgba(0,247,255,0.9) 0%, rgba(255,0,170,0.9) 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,247,255,0.3);
+            z-index: 9999;
+            font-size: 14px;
+            font-weight: 500;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        `;
+        
+        notification.innerHTML = `
+            <div style="display: flex; align-items: center;">
+                <i class="fas fa-chart-line" style="margin-right: 8px; color: #fff;"></i>
+                <span>新访问: ${data.page_url || '未知页面'}</span>
+                ${data.is_unique_visitor ? '<span style="margin-left: 8px; background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 4px; font-size: 12px;">新用户</span>' : ''}
+            </div>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // 动画显示
+        setTimeout(() => {
+            notification.style.transform = 'translateX(0)';
+        }, 100);
+        
+        // 3秒后自动隐藏
+        setTimeout(() => {
+            notification.style.transform = 'translateX(100%)';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }, 3000);
+    }
+
+    // 使用带重试的更新函数
+    document.addEventListener('DOMContentLoaded', async function() {
+        // 恢复调试模式设置
+        const savedDebugMode = localStorage.getItem('dashboard_debug_mode');
+        if (savedDebugMode !== null) {
+            LOG_CONFIG.DEBUG_MODE = savedDebugMode === 'true';
+            // 更新按钮状态
+            const debugBtn = document.getElementById('debug-toggle');
+            if (debugBtn && LOG_CONFIG.DEBUG_MODE) {
+                debugBtn.style.background = 'rgba(46, 204, 113, 0.2)';
+                debugBtn.style.borderColor = '#2ecc71';
+                debugBtn.style.color = '#2ecc71';
+                debugBtn.innerHTML = '<i class="fas fa-bug" style="margin-right: 0.3rem;"></i>调试已开启';
+            }
+        }
+        
+        // 新增：主动记录dashboard页面访问，确保独立访客数统计正确
+        try {
+            await window.recordPageVisit('/admin/dashboard', 'ACM实验室 - 控制面板');
+            if (LOG_CONFIG.DEBUG_MODE) {
+                console.log('✅ Dashboard页面访问已记录，独立访客数统计将更新');
+            }
+        } catch (error) {
+            if (LOG_CONFIG.DEBUG_MODE) {
+                console.warn('⚠️ Dashboard页面访问记录失败:', error.message);
+            }
+        }
+        
+        // 输出控制台清洁提示（仅在调试模式下）
+        if (LOG_CONFIG.DEBUG_MODE) {
+            console.log('%c🧹 ACM实验室管理系统 - 控制台清洁模式已激活', 
+                'color: #00f7ff; font-weight: bold; font-size: 14px;');
+            console.log('%c已过滤以下类型的错误输出：', 'color: #00f7ff; font-weight: bold;');
+            console.log('%c• 浏览器扩展runtime错误', 'color: #95a5a6;');
+            console.log('%c• API端点检查时的400/404错误', 'color: #95a5a6;');
+            console.log('%c• 网络请求和CORS相关错误', 'color: #95a5a6;');
+            console.log('%c• Service Worker相关错误', 'color: #95a5a6;');
+            console.log('%c如需查看完整日志，请关闭调试模式', 'color: #f39c12; font-style: italic;');
+        } else {
+            // 非调试模式下的简洁提示
+            console.log('%c🚀 ACM实验室管理系统已启动 | 控制台已优化', 
+                'color: #00f7ff; font-weight: bold;');
+        }
+        
+        // 始终设置UI事件监听器，不依赖API状态
+        // 绑定下拉选择框的事件监听器（使用重试机制确保可靠性）
+        retryBindingWithDelay();
+        
+        // 初始化时间显示（不依赖API）
+        updateCurrentTime();
+        
+        // 启动实时时钟（不依赖API）
+        startRealtimeClock();
+        
+        // 新增：启动实时运行天数计数器（每秒更新）
+        startRunningDaysCounter();
+        
+        // 新增：启动实时独立访客数监控（每2秒检查）
+        startUniqueVisitorsMonitor();
+        
+        // 新增：页面可见性检测，优化性能
+        let isPageVisible = true;
+        let pageVisibilityHandlers = {
+            hidden: () => {
+                isPageVisible = false;
+                if (LOG_CONFIG.DEBUG_MODE) {
+                    console.log('📱 页面不可见，暂停部分更新');
+                }
+            },
+            visible: () => {
+                isPageVisible = false;
+                setTimeout(() => {
+                    isPageVisible = true;
+                    // 页面重新可见时立即更新数据
+                    updateStatsWithRetry();
+                    updateRecentVisits();
+                    if (LOG_CONFIG.DEBUG_MODE) {
+                        console.log('📱 页面重新可见，恢复更新');
+                    }
+                }, 1000); // 延迟1秒恢复，避免频繁切换
+            }
+        };
+        
+        // 添加页面可见性事件监听器
+        if (document.hidden !== undefined) {
+            document.addEventListener('visibilitychange', () => {
+                const handler = pageVisibilityHandlers[document.hidden ? 'hidden' : 'visible'];
+                if (handler) handler();
+            });
+        }
+        
+        // 初始化WebSocket连接（不依赖API状态）
+        const socket = initializeWebSocket();
+        if (socket) {
+            window.analyticsSocket = socket;
+        }
+        
+        // 首先检查API服务状态
+        const apiAvailable = await checkApiStatus();
+        
+        if (!apiAvailable) {
+            // API不可用时显示提示信息
+            showApiUnavailableNotice();
+            return;
+        }
+        
+        updateStatsWithRetry();
+        
+        // 加载历史数据
+        loadHistorySessions();
+        
+        // 新增：数据一致性检查
+        setTimeout(async () => {
+            try {
+                const data = await fetchAnalyticsData(false); // 不使用缓存，获取最新数据
+                if (data) {
+                    validateStatisticsData(data);
+                }
+            } catch (error) {
+                // 静默处理，不显示错误
+                if (LOG_CONFIG.DEBUG_MODE) {
+                    console.log('数据一致性检查失败:', error.message);
+                }
+            }
+        }, 5000); // 5秒后检查，确保数据已加载
+        
+        // 延迟检查批量删除API端点可用性，避免页面加载时产生不必要的错误
+        // 使用 requestIdleCallback 在浏览器空闲时执行，如果不支持则使用 setTimeout
+        const checkBatchApi = async () => {
+            try {
+                const availability = await checkBatchDeleteEndpoints();
+                updateBatchDeleteButtons(availability);
+            } catch (error) {
+                // 静默处理检查错误，禁用批量删除按钮
+                updateBatchDeleteButtons({ 
+                    batch_delete_sessions: false, 
+                    batch_delete_daily: false 
+                });
+            }
+        };
+        
+        if (window.requestIdleCallback) {
+            // 在浏览器空闲时执行检查
+            window.requestIdleCallback(checkBatchApi, { timeout: 5000 });
+        } else {
+            // 回退到延时执行
+            setTimeout(checkBatchApi, 3000);
+        }
+        
+        // 定时更新统计数据（改为更频繁的更新）
+        const statsUpdateInterval = setInterval(async () => {
+            await updateStatsWithRetry();
+            // 同时更新历史数据（降低频率以减少服务器负载）
+            if (window.statsUpdateCounter % 3 === 0) { // 每3次stats更新才更新一次历史数据
+                await syncHistoryDataInBackground();
+            }
+            window.statsUpdateCounter = (window.statsUpdateCounter || 0) + 1;
+        }, 10000); // 改为10秒更新一次
+
+        // 定时更新访问记录（保持更频繁）
+        const visitsUpdateInterval = setInterval(updateRecentVisits, 5000); // 改为5秒更新一次
+
+        // 新增：智能实时统计数据更新（专门用于三个关键指标）
+        const keyStatsUpdateInterval = setInterval(async () => {
+            try {
+                // 高频更新时使用缓存，减少服务器负载
+                const data = await fetchAnalyticsData(true);
+                if (data) {
+                    // 只更新关键数据，避免整个页面重绘
+                    updateKeyStatsOnly(data);
+                }
+            } catch (error) {
+                // 静默处理错误，不输出警告
+                // console.warn('实时统计更新失败:', error);
+            }
+        }, 3000); // 3秒更新一次关键数据（使用缓存）
+
+        // 保存定时器ID以便可能的清理
+        window.analyticsIntervals = { 
+            stats: statsUpdateInterval, 
+            visits: visitsUpdateInterval,
+            keyStats: keyStatsUpdateInterval 
+        };
+    });
+    
+    // 显示API不可用提示
+    function showApiUnavailableNotice() {
+        // 更新统计卡片显示
+        const statCards = document.querySelectorAll('.stat-value');
+        statCards.forEach(card => {
+            card.textContent = '服务未启用';
+            card.style.color = '#f39c12';
+        });
+        
+        // 更新访问记录表
+        const visitRecords = document.getElementById('visit-records');
+        if (visitRecords) {
+            visitRecords.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 2rem; color: #f39c12;">
+                        <i class="fas fa-exclamation-triangle" style="margin-right: 0.5rem;"></i>
+                        Analytics API服务暂时不可用，请稍后刷新页面重试
+                    </td>
+                </tr>
+            `;
+        }
+        
+        // 更新历史数据显示
+        const historyTbody = document.getElementById('history-sessions-tbody');
+        if (historyTbody) {
+            historyTbody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem; color: #f39c12;">
+                        <i class="fas fa-exclamation-triangle" style="margin-right: 0.5rem;"></i>
+                        Analytics API服务暂时不可用
+                    </td>
+                </tr>
+            `;
+        }
+        
+        const dailyTbody = document.getElementById('history-daily-tbody');
+        if (dailyTbody) {
+            dailyTbody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 2rem; color: #f39c12;">
+                        <i class="fas fa-exclamation-triangle" style="margin-right: 0.5rem;"></i>
+                        Analytics API服务暂时不可用
+                    </td>
+                </tr>
+            `;
+        }
+        
+        console.log('🔧 Analytics API服务暂时不可用，已显示提示信息');
+    }
+    
+    // 历史数据管理功能
+    function showHistoryTab(tabName) {
+        // 隐藏所有标签内容
+        document.querySelectorAll('.history-tab-content').forEach(tab => {
+            tab.style.display = 'none';
+        });
+        
+        // 移除所有按钮的激活状态
+        document.querySelectorAll('.chart-actions .chart-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        // 显示选中的标签
+        document.getElementById('history-' + tabName).style.display = 'block';
+        
+        // 激活对应的按钮
+        event.target.classList.add('active');
+        
+        // 根据标签加载相应数据
+        if (tabName === 'sessions') {
+            loadHistorySessions();
+        } else if (tabName === 'daily') {
+            // 确保在显示日统计标签时重新绑定事件监听器
+            const bindingSuccess = ensureDailyStatsRangeBinding();
+            if (LOG_CONFIG.DEBUG_MODE && bindingSuccess) {
+                console.log('🔧 日统计时间范围筛选框事件监听器已重新绑定');
+            }
+            
+            loadDailyStats();
+        }
+    }
+    
+    // 加载历史运行会话
+    async function loadHistorySessions() {
+        const tbody = document.getElementById('history-sessions-tbody');
+        if (!tbody) return;
+        
+        try {
+            // 显示加载状态
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">
+                        <i class="fas fa-spinner fa-spin" style="margin-right: 0.5rem;"></i>
+                        加载历史会话数据中...
+                    </td>
+                </tr>
+            `;
+            
+            const response = await fetch('/api/analytics/history_sessions?limit=20');
+            
+            // 检查响应状态
+            if (!response.ok) {
+                if (response.status === 404) {
+                    throw new Error('API端点不存在，请检查服务器配置');
+                } else {
+                    throw new Error(`服务器响应错误: ${response.status} ${response.statusText}`);
+                }
+            }
+            
+            // 检查响应内容类型
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new Error('服务器返回了非JSON格式的响应，可能是错误页面');
+            }
+            
+            const result = await response.json();
+            
+            if (result.success && result.data.sessions.length > 0) {
+                tbody.innerHTML = '';
+                
+                result.data.sessions.forEach((session, index) => {
+                    const row = document.createElement('tr');
+                    row.setAttribute('data-session-id', session.id || index);
+                    
+                    // 格式化运行时长
+                    let duration;
+                    if (session.status === 'running') {
+                        if (session.duration && session.duration > 0) {
+                            duration = formatDuration(session.duration) + ' (运行中)';
+                        } else {
+                            duration = '运行中';
+                        }
+                    } else {
+                        duration = session.duration ? formatDuration(session.duration) : '未知';
+                    }
+                    
+                    // 状态显示
+                    const statusIcon = session.status === 'running' ? 
+                        '<i class="fas fa-play-circle" style="color: #2ecc71;"></i>' : 
+                        '<i class="fas fa-stop-circle" style="color: #f39c12;"></i>';
+                    
+                    // 运行中的会话不允许删除
+                    const checkboxDisabled = session.status === 'running' ? 'disabled title="运行中的会话无法删除"' : '';
+                    
+                    row.innerHTML = `
+                        <td class="checkbox-cell">
+                            <input type="checkbox" class="data-checkbox session-checkbox" 
+                                   value="${session.id || index}" ${checkboxDisabled}
+                                   onchange="updateSessionsSelection()">
+                        </td>
+                        <td>${session.start_time || '未知'}</td>
+                        <td>${statusIcon} ${session.status === 'running' ? '运行中' : '已停止'}</td>
+                        <td>${session.period_days} 天</td>
+                        <td>${session.period_unique_visitors.toLocaleString()}</td>
+                        <td>${duration}</td>
+                    `;
+                    
+                    // 当前运行会话高亮显示
+                    if (session.status === 'running') {
+                        row.style.backgroundColor = 'rgba(46, 204, 113, 0.1)';
+                        row.style.border = '1px solid rgba(46, 204, 113, 0.3)';
+                    }
+                    
+                    tbody.appendChild(row);
+                });
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">
+                            <i class="fas fa-info-circle" style="margin-right: 0.5rem;"></i>
+                            暂无历史运行记录
+                        </td>
+                    </tr>
+                `;
+            }
+        } catch (error) {
+            console.error('加载历史会话失败:', error);
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem; color: #ff4757;">
+                        <i class="fas fa-exclamation-triangle" style="margin-right: 0.5rem;"></i>
+                        加载失败: ${error.message}
+                    </td>
+                </tr>
+            `;
+        }
+    }
+    
+    // 加载日统计数据
+    async function loadDailyStats() {
+        const tbody = document.getElementById('history-daily-tbody');
+        const rangeSelect = document.getElementById('daily-stats-range');
+        
+        if (!tbody || !rangeSelect) return;
+        
+        const days = parseInt(rangeSelect.value) || 30;
+        
+        // 首先检查API状态
+        const apiAvailable = await checkApiStatus();
+        if (!apiAvailable) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 2rem; color: #f39c12;">
+                        <i class="fas fa-exclamation-triangle" style="margin-right: 0.5rem;"></i>
+                        分析服务暂时不可用，无法加载统计数据
+                        <br><small style="margin-top: 0.5rem; display: block; color: rgba(243,156,18,0.7);">
+                            请检查服务器状态或稍后重试
+                        </small>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+        
+        try {
+            // 显示加载状态
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">
+                        <i class="fas fa-spinner fa-spin" style="margin-right: 0.5rem;"></i>
+                        加载${days}天统计数据中...
+                    </td>
+                </tr>
+            `;
+            
+            const response = await fetch(`/api/analytics/daily_stats?days=${days}`);
+            
+            // 检查响应状态
+            if (!response.ok) {
+                if (response.status === 404) {
+                    throw new Error('API端点不存在，请检查服务器配置');
+                } else {
+                    throw new Error(`服务器响应错误: ${response.status} ${response.statusText}`);
+                }
+            }
+            
+            // 检查响应内容类型
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new Error('服务器返回了非JSON格式的响应，可能是错误页面');
+            }
+            
+            const result = await response.json();
+            
+            if (result.success && result.data.daily_stats.length > 0) {
+                tbody.innerHTML = '';
+                
+                // 倒序显示（最新的在前面）
+                const stats = result.data.daily_stats.reverse();
+                
+                stats.forEach(stat => {
+                    const row = document.createElement('tr');
+                    row.setAttribute('data-date', stat.date);
+                    
+                    // 数据状态指示
+                    const hasDbRecord = stat.db_record_exists;
+                    const statusIcon = hasDbRecord ? 
+                        '<i class="fas fa-database" style="color: #2ecc71;" title="已保存到数据库，可以删除"></i>' : 
+                        '<i class="fas fa-memory" style="color: #f39c12;" title="仅内存数据，需先同步到数据库才能删除"></i>';
+                    
+                    const statusText = hasDbRecord ? '可删除' : '需同步';
+                    
+                    // 今天的记录高亮显示
+                    const isToday = stat.date === new Date().toISOString().split('T')[0];
+                    
+                    // 今天的记录不允许删除，内存中的记录也不允许删除
+                    const canDelete = !isToday && hasDbRecord;
+                    const checkboxDisabled = canDelete ? '' : 'disabled';
+                    
+                    let disableReason = '';
+                    if (isToday) {
+                        disableReason = '今日数据无法删除';
+                    } else if (!hasDbRecord) {
+                        disableReason = '仅内存数据，需先同步到数据库';
+                    }
+                    
+                    const titleAttr = disableReason ? `title="${disableReason}"` : '';
+                    
+                    row.innerHTML = `
+                        <td class="checkbox-cell">
+                            <input type="checkbox" class="data-checkbox daily-checkbox" 
+                                   value="${stat.date}" ${checkboxDisabled} ${titleAttr}
+                                   onchange="updateDailySelection()">
+                        </td>
+                        <td>${stat.date}${isToday ? ' <small style="color: var(--primary);">(今日)</small>' : ''}</td>
+                        <td>${stat.unique_visitors}</td>
+                        <td>${statusIcon} ${statusText}</td>
+                    `;
+                    
+                    if (isToday) {
+                        row.style.backgroundColor = 'rgba(0, 247, 255, 0.05)';
+                        row.style.borderLeft = '3px solid var(--primary)';
+                    }
+                    
+                    tbody.appendChild(row);
+                });
+                
+                // 显示汇总信息
+                if (result.data.period_summary) {
+                    const summary = result.data.period_summary;
+                    const summaryRow = document.createElement('tr');
+                    summaryRow.style.backgroundColor = 'rgba(0, 247, 255, 0.1)';
+                    summaryRow.style.fontWeight = 'bold';
+                    summaryRow.innerHTML = `
+                        <td></td>
+                        <td>汇总 (${summary.total_days}天)</td>
+                        <td>${summary.total_unique.toLocaleString()}</td>
+                        <td><i class="fas fa-chart-line" style="color: var(--primary);"></i> 统计</td>
+                    `;
+                    tbody.appendChild(summaryRow);
+                }
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">
+                            <i class="fas fa-info-circle" style="margin-right: 0.5rem;"></i>
+                            该时间范围内无访问数据
+                        </td>
+                    </tr>
+                `;
+            }
+        } catch (error) {
+            console.error('加载日统计失败:', error);
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 2rem; color: #ff4757;">
+                        <i class="fas fa-exclamation-triangle" style="margin-right: 0.5rem;"></i>
+                        加载失败: ${error.message}
+                    </td>
+                </tr>
+            `;
+        }
+    }
+    
+    // 导出analytics数据
+    async function exportAnalyticsData() {
+        const exportType = document.getElementById('export-type').value;
+        const days = document.getElementById('export-days').value;
+        const statusDiv = document.getElementById('export-status');
+        const statusContent = document.getElementById('export-status-content');
+        
+        try {
+            // 显示导出状态
+            statusDiv.style.display = 'block';
+            statusDiv.style.backgroundColor = 'rgba(255, 193, 7, 0.2)';
+            statusDiv.style.borderColor = '#ffc107';
+            statusContent.innerHTML = `
+                <i class="fas fa-spinner fa-spin" style="margin-right: 0.5rem; color: #ffc107;"></i>
+                <span style="color: #ffc107;">正在导出${exportType}数据...</span>
+            `;
+            
+            const response = await fetch(`/api/analytics/export_data?type=${exportType}&days=${days}&format=json`);
+            
+            // 检查响应状态
+            if (!response.ok) {
+                if (response.status === 404) {
+                    throw new Error('导出API端点不存在，请检查服务器配置');
+                } else {
+                    throw new Error(`服务器响应错误: ${response.status} ${response.statusText}`);
+                }
+            }
+            
+            // 检查响应内容类型
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new Error('服务器返回了非JSON格式的响应，可能是错误页面');
+            }
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                // 创建下载链接
+                const blob = new Blob([JSON.stringify(result.data, null, 2)], { type: 'application/json' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `analytics_${exportType}_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+                
+                // 显示成功状态
+                statusDiv.style.backgroundColor = 'rgba(46, 204, 113, 0.2)';
+                statusDiv.style.borderColor = '#2ecc71';
+                statusContent.innerHTML = `
+                    <i class="fas fa-check-circle" style="margin-right: 0.5rem; color: #2ecc71;"></i>
+                    <span style="color: #2ecc71;">导出成功! ${result.message}</span>
+                `;
+                
+                // 3秒后隐藏状态
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 3000);
+                
+            } else {
+                throw new Error(result.message || '导出失败');
+            }
+            
+        } catch (error) {
+            console.error('导出数据失败:', error);
+            statusDiv.style.backgroundColor = 'rgba(255, 71, 87, 0.2)';
+            statusDiv.style.borderColor = '#ff4757';
+            statusContent.innerHTML = `
+                <i class="fas fa-exclamation-circle" style="margin-right: 0.5rem; color: #ff4757;"></i>
+                <span style="color: #ff4757;">导出失败: ${error.message}</span>
+            `;
+        }
+    }
+    
+    // 预览导出数据
+    async function viewExportPreview() {
+        const exportType = document.getElementById('export-type').value;
+        const days = document.getElementById('export-days').value;
+        const previewDiv = document.getElementById('export-preview');
+        const previewContent = document.getElementById('export-preview-content');
+        
+        try {
+            previewContent.textContent = '正在加载数据预览...';
+            previewDiv.style.display = 'block';
+            
+            const response = await fetch(`/api/analytics/export_data?type=${exportType}&days=${days}&format=json`);
+            
+            // 检查响应状态
+            if (!response.ok) {
+                if (response.status === 404) {
+                    throw new Error('预览API端点不存在，请检查服务器配置');
+                } else {
+                    throw new Error(`服务器响应错误: ${response.status} ${response.statusText}`);
+                }
+            }
+            
+            // 检查响应内容类型
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new Error('服务器返回了非JSON格式的响应，可能是错误页面');
+            }
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                // 格式化JSON用于预览（截取前1000个字符）
+                const jsonStr = JSON.stringify(result.data, null, 2);
+                const preview = jsonStr.length > 2000 ? 
+                    jsonStr.substring(0, 2000) + '\n\n... (数据已截断，完整数据请使用导出功能)' : 
+                    jsonStr;
+                
+                previewContent.textContent = preview;
+            } else {
+                previewContent.textContent = `预览失败: ${result.message}`;
+            }
+            
+        } catch (error) {
+            console.error('预览数据失败:', error);
+            previewContent.textContent = `预览失败: ${error.message}`;
+        }
+    }
+    
+    // 格式化时长显示
+    function formatDuration(seconds) {
+        if (!seconds || seconds <= 0) return '0秒';
+        
+        const days = Math.floor(seconds / 86400);
+        const hours = Math.floor((seconds % 86400) / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const secs = Math.floor(seconds % 60);
+        
+        if (days > 0) {
+            if (hours > 0) {
+                return `${days}天${hours}小时${minutes}分钟`;
+            } else {
+                return `${days}天${minutes}分钟`;
+            }
+        } else if (hours > 0) {
+            return `${hours}小时${minutes}分钟`;
+        } else if (minutes > 0) {
+            return `${minutes}分钟${secs}秒`;
+        } else {
+            return `${secs}秒`;
+        }
+    }
+    
+    // 创建全局访客记录API - 供前端页面调用
+    window.recordPageVisit = async function(pageUrl, pageTitle = '') {
+        try {
+            // 实现访客记录规则：同一用户1小时内重复访问不重复计数
+            const lastVisitKey = `last_visit_${pageUrl}`;
+            const lastVisitTime = localStorage.getItem(lastVisitKey);
+            const currentTime = Date.now();
+            const oneHour = 60 * 60 * 1000; // 1小时的毫秒数
+            
+            // 检查是否在1小时内访问过
+            if (lastVisitTime && (currentTime - parseInt(lastVisitTime)) < oneHour) {
+                console.log(`页面 ${pageUrl} 在1小时内已访问，跳过记录`);
+                return;
+            }
+            
+            // 获取访客信息
+            const visitorInfo = {
+                page_url: pageUrl,
+                page_title: pageTitle || document.title,
+                user_agent: navigator.userAgent,
+                referrer: document.referrer,
+                screen_resolution: `${screen.width}x${screen.height}`,
+                viewport_size: `${window.innerWidth}x${window.innerHeight}`,
+                language: navigator.language,
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                visit_time: new Date().toISOString()
+            };
+            
+            // 发送访问记录到后端
+            const response = await fetch('/api/analytics/record_visit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(visitorInfo)
+            });
+            
+            if (response.ok) {
+                const result = await response.json();
+                if (result.success) {
+                    // 记录成功，更新本地存储
+                    localStorage.setItem(lastVisitKey, currentTime.toString());
+                    console.log(`页面访问已记录: ${pageUrl}`);
+                } else {
+                    console.warn('访问记录失败:', result.message);
+                }
+            } else {
+                console.warn('访问记录请求失败:', response.status, response.statusText);
+            }
+            
+        } catch (error) {
+            console.error('记录页面访问失败:', error);
+        }
+    };
+    
+    // 自动记录当前页面访问（如果是前端页面）
+    if (!window.location.pathname.startsWith('/admin/')) {
+        document.addEventListener('DOMContentLoaded', function() {
+            const pageUrl = window.location.pathname;
+            const pageTitle = document.title;
+            window.recordPageVisit(pageUrl, pageTitle);
+        });
+    }
+    
+    // 批量删除相关功能
+    // 
+    // 需要后端实现以下API端点：
+    // POST /api/analytics/batch_delete_sessions - 批量删除运行会话
+    //   请求体: { "session_ids": ["id1", "id2", ...] }
+    //   响应: { "success": true, "data": { "deleted_count": 2 }, "message": "删除成功" }
+    // 
+    // POST /api/analytics/batch_delete_daily - 批量删除日统计
+    //   请求体: { "dates": ["2024-01-01", "2024-01-02", ...] }
+    //   响应: { "success": true, "data": { "deleted_count": 2 }, "message": "删除成功" }
+    
+    // 全选/取消全选 - 运行会话
+    function toggleAllSessions(checkbox) {
+        const sessionCheckboxes = document.querySelectorAll('.session-checkbox:not(:disabled)');
+        sessionCheckboxes.forEach(cb => {
+            cb.checked = checkbox.checked;
+            if (checkbox.checked) {
+                cb.closest('tr').classList.add('selected');
+            } else {
+                cb.closest('tr').classList.remove('selected');
+            }
+        });
+        updateSessionsSelection();
+    }
+    
+    // 全选/取消全选 - 日统计
+    function toggleAllDaily(checkbox) {
+        const dailyCheckboxes = document.querySelectorAll('.daily-checkbox:not(:disabled)');
+        dailyCheckboxes.forEach(cb => {
+            cb.checked = checkbox.checked;
+            if (checkbox.checked) {
+                cb.closest('tr').classList.add('selected');
+            } else {
+                cb.closest('tr').classList.remove('selected');
+            }
+        });
+        updateDailySelection();
+    }
+    
+    // 更新运行会话选择状态
+    function updateSessionsSelection() {
+        const sessionCheckboxes = document.querySelectorAll('.session-checkbox:not(:disabled)');
+        const checkedSessions = document.querySelectorAll('.session-checkbox:checked');
+        const selectAllCheckbox = document.getElementById('select-all-sessions');
+        const batchOperations = document.getElementById('batch-operations-sessions');
+        const selectedCount = document.getElementById('selected-sessions-count');
+        
+        // 更新选中行的样式
+        sessionCheckboxes.forEach(cb => {
+            const row = cb.closest('tr');
+            if (cb.checked) {
+                row.classList.add('selected');
+            } else {
+                row.classList.remove('selected');
+            }
+        });
+        
+        // 更新全选复选框状态
+        if (sessionCheckboxes.length === 0) {
+            selectAllCheckbox.indeterminate = false;
+            selectAllCheckbox.checked = false;
+        } else if (checkedSessions.length === 0) {
+            selectAllCheckbox.indeterminate = false;
+            selectAllCheckbox.checked = false;
+        } else if (checkedSessions.length === sessionCheckboxes.length) {
+            selectAllCheckbox.indeterminate = false;
+            selectAllCheckbox.checked = true;
+        } else {
+            selectAllCheckbox.indeterminate = true;
+            selectAllCheckbox.checked = false;
+        }
+        
+        // 显示/隐藏批量操作面板
+        if (checkedSessions.length > 0) {
+            batchOperations.classList.add('show');
+            selectedCount.textContent = checkedSessions.length;
+        } else {
+            batchOperations.classList.remove('show');
+        }
+    }
+    
+    // 更新日统计选择状态
+    function updateDailySelection() {
+        const dailyCheckboxes = document.querySelectorAll('.daily-checkbox:not(:disabled)');
+        const checkedDaily = document.querySelectorAll('.daily-checkbox:checked');
+        const selectAllCheckbox = document.getElementById('select-all-daily');
+        const batchOperations = document.getElementById('batch-operations-daily');
+        const selectedCount = document.getElementById('selected-daily-count');
+        
+        // 更新选中行的样式
+        dailyCheckboxes.forEach(cb => {
+            const row = cb.closest('tr');
+            if (cb.checked) {
+                row.classList.add('selected');
+            } else {
+                row.classList.remove('selected');
+            }
+        });
+        
+        // 更新全选复选框状态
+        if (dailyCheckboxes.length === 0) {
+            selectAllCheckbox.indeterminate = false;
+            selectAllCheckbox.checked = false;
+        } else if (checkedDaily.length === 0) {
+            selectAllCheckbox.indeterminate = false;
+            selectAllCheckbox.checked = false;
+        } else if (checkedDaily.length === dailyCheckboxes.length) {
+            selectAllCheckbox.indeterminate = false;
+            selectAllCheckbox.checked = true;
+        } else {
+            selectAllCheckbox.indeterminate = true;
+            selectAllCheckbox.checked = false;
+        }
+        
+        // 显示/隐藏批量操作面板
+        if (checkedDaily.length > 0) {
+            batchOperations.classList.add('show');
+            selectedCount.textContent = checkedDaily.length;
+        } else {
+            batchOperations.classList.remove('show');
+        }
+    }
+    
+    // 清除运行会话选择
+    function clearSessionsSelection() {
+        const sessionCheckboxes = document.querySelectorAll('.session-checkbox');
+        const selectAllCheckbox = document.getElementById('select-all-sessions');
+        
+        sessionCheckboxes.forEach(cb => {
+            cb.checked = false;
+            cb.closest('tr').classList.remove('selected');
+        });
+        
+        selectAllCheckbox.checked = false;
+        selectAllCheckbox.indeterminate = false;
+        
+        updateSessionsSelection();
+    }
+    
+    // 清除日统计选择
+    function clearDailySelection() {
+        const dailyCheckboxes = document.querySelectorAll('.daily-checkbox');
+        const selectAllCheckbox = document.getElementById('select-all-daily');
+        
+        dailyCheckboxes.forEach(cb => {
+            cb.checked = false;
+            cb.closest('tr').classList.remove('selected');
+        });
+        
+        selectAllCheckbox.checked = false;
+        selectAllCheckbox.indeterminate = false;
+        
+        updateDailySelection();
+    }
+    
+    // 批量删除运行会话
+    async function batchDeleteSessions() {
+        const checkedSessions = document.querySelectorAll('.session-checkbox:checked');
+        
+        if (checkedSessions.length === 0) {
+            alert('请选择要删除的运行会话');
+            return;
+        }
+        
+        const sessionIds = Array.from(checkedSessions).map(cb => cb.value);
+        const confirmMessage = `确定要删除这 ${sessionIds.length} 个运行会话吗？\n\n此操作将永久删除选中的会话数据，无法恢复。`;
+        
+        if (!confirm(confirmMessage)) {
+            return;
+        }
+        
+        // 获取按钮引用和原始文本（在try块外部）
+        const deleteBtn = document.querySelector('.batch-btn-danger[onclick="batchDeleteSessions()"]');
+        const originalText = deleteBtn ? deleteBtn.textContent : '批量删除';
+        
+        try {
+            // 显示加载状态
+            if (deleteBtn) {
+                deleteBtn.textContent = '删除中...';
+                deleteBtn.disabled = true;
+            }
+            
+            const response = await fetch('/api/analytics/batch_delete_sessions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    session_ids: sessionIds
+                })
+            });
+            
+            if (!response.ok) {
+                let errorMessage = '';
+                if (response.status === 404) {
+                    errorMessage = '批量删除运行会话API端点未实现，请联系开发者添加后端支持';
+                } else if (response.status === 400) {
+                    try {
+                        const errorData = await response.json();
+                        errorMessage = `请求格式错误: ${errorData.message || '参数不正确'}`;
+                    } catch {
+                        errorMessage = '请求格式错误，请检查选择的数据是否有效';
+                    }
+                } else if (response.status === 500) {
+                    errorMessage = '服务器内部错误，请稍后重试或联系管理员';
+                } else {
+                    errorMessage = `删除请求失败: ${response.status} ${response.statusText}`;
+                }
+                throw new Error(errorMessage);
+            }
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert(`成功删除 ${result.data.deleted_count} 个运行会话`);
+                
+                // 清除选择并重新加载数据
+                clearSessionsSelection();
+                loadHistorySessions();
+            } else {
+                throw new Error(result.message || '删除失败');
+            }
+            
+        } catch (error) {
+            console.error('批量删除运行会话失败:', error);
+            alert('删除失败: ' + error.message);
+        } finally {
+            // 恢复按钮状态
+            const deleteBtn = document.querySelector('.batch-btn-danger[onclick="batchDeleteSessions()"]');
+            if (deleteBtn) {
+                deleteBtn.textContent = originalText;
+                deleteBtn.disabled = false;
+            }
+        }
+    }
+    
+    // 同步历史数据到数据库
+    async function syncHistoricalData() {
+        const btn = document.querySelector('.chart-btn[onclick="syncHistoricalData()"]');
+        const originalText = btn.textContent;
+        
+        // 显示确认对话框
+        const rangeSelect = document.getElementById('daily-stats-range');
+        const days = parseInt(rangeSelect.value) || 30;
+        
+        if (!confirm(`确定要同步最近 ${days} 天的历史数据到数据库吗？\n\n此操作将：\n- 将内存中的统计数据保存到数据库\n- 使这些数据可以被批量删除\n- 不会影响现有的数据`)) {
+            return;
+        }
+        
+        try {
+            // 显示加载状态
+            btn.textContent = '同步中...';
+            btn.disabled = true;
+            btn.style.opacity = '0.6';
+            
+            const response = await fetch('/api/analytics/sync_historical_daily_stats', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    days: days
+                })
+            });
+            
+            if (!response.ok) {
+                if (response.status === 404) {
+                    throw new Error('历史数据同步API端点不存在，请检查服务器配置');
+                } else {
+                    throw new Error(`同步请求失败: ${response.status} ${response.statusText}`);
+                }
+            }
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                // 显示成功状态
+                btn.textContent = '同步成功';
+                btn.style.background = 'rgba(46, 204, 113, 0.3)';
+                
+                const message = `同步完成！\n\n${result.message}\n\n同步范围: ${result.data.date_range.start_date} 到 ${result.data.date_range.end_date}`;
+                alert(message);
+                
+                // 重新加载日统计数据
+                loadDailyStats();
+            } else {
+                throw new Error(result.message || '同步失败');
+            }
+            
+        } catch (error) {
+            console.error('同步历史数据失败:', error);
+            
+            // 显示失败状态
+            btn.textContent = '同步失败';
+            btn.style.background = 'rgba(255, 71, 87, 0.2)';
+            btn.style.borderColor = '#ff4757';
+            btn.style.color = '#ff4757';
+            
+            alert('同步失败: ' + error.message);
+        } finally {
+            // 恢复按钮状态
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.background = 'rgba(46, 204, 113, 0.2)';
+                btn.style.borderColor = '#2ecc71';
+                btn.style.color = '#2ecc71';
+            }, 2000);
+        }
+    }
+
+    // 批量删除日统计
+    async function batchDeleteDaily() {
+        const checkedDaily = document.querySelectorAll('.daily-checkbox:checked');
+        
+        if (checkedDaily.length === 0) {
+            alert('请选择要删除的日统计记录');
+            return;
+        }
+        
+        // 检查选中的记录是否都可以删除
+        const invalidSelections = [];
+        checkedDaily.forEach(cb => {
+            const row = cb.closest('tr');
+            const dateText = row.children[1].textContent;
+            const statusText = row.children[4].textContent;
+            
+            if (statusText.includes('需同步')) {
+                invalidSelections.push(`${dateText.split(' ')[0]} (需要先同步到数据库)`);
+            } else if (dateText.includes('今日')) {
+                invalidSelections.push(`${dateText.split(' ')[0]} (今日数据无法删除)`);
+            }
+        });
+        
+        if (invalidSelections.length > 0) {
+            alert(`以下记录无法删除：\n\n${invalidSelections.join('\n')}\n\n请取消选择这些记录，或先同步历史数据到数据库。`);
+            return;
+        }
+        
+        const dates = Array.from(checkedDaily).map(cb => cb.value);
+        const confirmMessage = `确定要删除这 ${dates.length} 个日统计记录吗？\n\n此操作将永久删除选中日期的统计数据，无法恢复。\n\n删除的日期：\n${dates.join('\n')}`;
+        
+        if (!confirm(confirmMessage)) {
+            return;
+        }
+        
+        // 获取按钮引用和原始文本（在try块外部）
+        const deleteBtn = document.querySelector('.batch-btn-danger[onclick="batchDeleteDaily()"]');
+        const originalText = deleteBtn ? deleteBtn.textContent : '批量删除';
+        
+        try {
+            // 显示加载状态
+            if (deleteBtn) {
+                deleteBtn.textContent = '删除中...';
+                deleteBtn.disabled = true;
+            }
+            
+            const response = await fetch('/api/analytics/batch_delete_daily', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    dates: dates
+                })
+            });
+            
+            if (!response.ok) {
+                let errorMessage = '';
+                if (response.status === 404) {
+                    errorMessage = '批量删除日统计API端点未实现，请联系开发者添加后端支持';
+                } else if (response.status === 400) {
+                    try {
+                        const errorData = await response.json();
+                        errorMessage = `请求格式错误: ${errorData.message || '参数不正确'}`;
+                    } catch {
+                        errorMessage = '请求格式错误，请检查选择的数据是否有效';
+                    }
+                } else if (response.status === 500) {
+                    errorMessage = '服务器内部错误，请稍后重试或联系管理员';
+                } else {
+                    errorMessage = `删除请求失败: ${response.status} ${response.statusText}`;
+                }
+                throw new Error(errorMessage);
+            }
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert(`成功删除 ${result.data.deleted_count} 个日统计记录`);
+                
+                // 清除选择并重新加载数据
+                clearDailySelection();
+                loadDailyStats();
+            } else {
+                throw new Error(result.message || '删除失败');
+            }
+            
+        } catch (error) {
+            console.error('批量删除日统计失败:', error);
+            alert('删除失败: ' + error.message);
+        } finally {
+            // 恢复按钮状态
+            const deleteBtn = document.querySelector('.batch-btn-danger[onclick="batchDeleteDaily()"]');
+            if (deleteBtn) {
+                deleteBtn.textContent = originalText;
+                deleteBtn.disabled = false;
+            }
+        }
+    }
+    
+    // 新增：统计数据验证函数
+    function validateStatisticsData(data) {
+        try {
+            const issues = [];
+            
+            // 检查基本逻辑关系
+            if (data.unique_visitors < 0) {
+                issues.push(`独立访客数为负数(${data.unique_visitors})`);
+            }
+            
+            // 如果有问题，记录警告
+            if (issues.length > 0) {
+                console.warn('⚠️ 统计数据逻辑异常:', issues.join(', '));
+                
+                // 在调试模式下显示详细警告
+                if (LOG_CONFIG.DEBUG_MODE) {
+                    const warningDiv = document.createElement('div');
+                    warningDiv.style.cssText = `
+                        position: fixed;
+                        top: 20px;
+                        left: 20px;
+                        background: rgba(255, 193, 7, 0.9);
+                        color: #000;
+                        padding: 15px 20px;
+                        border-radius: 8px;
+                        box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+                        z-index: 9999;
+                        font-size: 14px;
+                        font-weight: 500;
+                        max-width: 400px;
+                        border: 1px solid #ffc107;
+                    `;
+                    
+                    warningDiv.innerHTML = `
+                        <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                            <i class="fas fa-exclamation-triangle" style="margin-right: 8px; color: #ff8c00;"></i>
+                            <strong>统计数据异常</strong>
+                        </div>
+                        <div style="font-size: 13px; line-height: 1.4;">
+                            ${issues.map(issue => `• ${issue}`).join('<br>')}
+                        </div>
+                        <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                            请检查后端统计逻辑或联系管理员
+                        </div>
+                        <button onclick="this.parentElement.remove()" style="position: absolute; top: 5px; right: 5px; background: none; border: none; color: #666; cursor: pointer; font-size: 16px;">×</button>
+                    `;
+                    
+                    document.body.appendChild(warningDiv);
+                    
+                    // 10秒后自动隐藏
+                    setTimeout(() => {
+                        if (warningDiv.parentNode) {
+                            warningDiv.remove();
+                        }
+                    }, 10000);
+                }
+            }
+            
+        } catch (error) {
+            console.error('数据验证失败:', error);
+        }
+    }
+    
+    // 修正数据逻辑
+    async function fixDataLogic() {
+        const btn = document.querySelector('.chart-btn[onclick="fixDataLogic()"]');
+        const originalText = btn.textContent;
+        
+        // 显示加载状态
+        btn.textContent = '修正中...';
+        btn.disabled = true;
+        btn.style.background = 'rgba(52, 152, 219, 0.3)';
+        btn.style.borderColor = '#3498db';
+        btn.style.color = '#3498db';
+        
+        try {
+            // 首先检查API状态
+            const apiAvailable = await checkApiStatus();
+            
+            if (!apiAvailable) {
+                btn.textContent = '服务不可用';
+                btn.style.background = 'rgba(255, 71, 87, 0.2)';
+                btn.style.borderColor = '#ff4757';
+                btn.style.color = '#ff4757';
+                return;
+            }
+            
+            // 清除缓存，强制获取最新数据
+            dataCache.clear();
+            
+            // 获取统计数据（这会触发后端的自动修正逻辑）
+            const data = await fetchAnalyticsData(false);
+            
+            if (data) {
+                // 验证数据逻辑
+                validateStatisticsData(data);
+                
+                // 更新显示
+                await updateStats();
+                
+                // 显示成功状态
+                btn.textContent = '修正成功';
+                btn.style.background = 'rgba(46, 204, 113, 0.2)';
+                btn.style.borderColor = '#2ecc71';
+                btn.style.color = '#2ecc71';
+                
+                // 检查数据是否正常
+                if (data.unique_visitors >= 0) {
+                    alert('✅ 数据逻辑已修正！\n\n独立访客数据正常。');
+                } else {
+                    alert('⚠️ 独立访客数据仍有问题，请检查后端统计逻辑或联系管理员。');
+                }
+            } else {
+                throw new Error('无法获取统计数据');
+            }
+            
+        } catch (error) {
+            console.error('修正数据失败:', error);
+            btn.textContent = '修正失败';
+            btn.style.background = 'rgba(255, 71, 87, 0.2)';
+            btn.style.borderColor = '#ff4757';
+            btn.style.color = '#ff4757';
+            
+            alert('修正失败: ' + error.message);
+        }
+        
+        // 恢复原状态
+        setTimeout(() => {
+            btn.textContent = originalText;
+            btn.disabled = false;
+            btn.style.background = 'rgba(52, 152, 219, 0.2)';
+            btn.style.borderColor = '#3498db';
+            btn.style.color = '#3498db';
+        }, 2000);
+    }
+    
+    // 修复历史会话运行时长
+    async function fixSessionDurations() {
+        const btn = document.querySelector('.chart-btn[onclick="fixSessionDurations()"]');
+        const originalText = btn.textContent;
+        
+        // 显示确认对话框
+        if (!confirm('确定要修复历史运行会话的时长数据吗？\n\n此操作将：\n- 重新计算已停止会话的运行时长\n- 修正僵尸运行记录\n- 估算缺失的时长数据\n\n这是一个安全操作，不会删除任何数据。')) {
+            return;
+        }
+        
+        try {
+            // 显示加载状态
+            btn.textContent = '修复中...';
+            btn.disabled = true;
+            btn.style.background = 'rgba(255, 193, 7, 0.2)';
+            btn.style.borderColor = '#ffc107';
+            btn.style.color = '#ffc107';
+            
+            const response = await fetch('/api/analytics/fix_session_durations', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (!response.ok) {
+                if (response.status === 404) {
+                    throw new Error('修复API端点不存在，请检查服务器配置');
+                } else {
+                    throw new Error(`修复请求失败: ${response.status} ${response.statusText}`);
+                }
+            }
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                // 显示成功状态
+                btn.textContent = '修复成功';
+                btn.style.background = 'rgba(46, 204, 113, 0.2)';
+                btn.style.borderColor = '#2ecc71';
+                btn.style.color = '#2ecc71';
+                
+                const message = `修复完成！\n\n${result.message}\n\n检查了 ${result.data.total_checked} 个会话记录\n修复了 ${result.data.fixed_count} 个会话的运行时长`;
+                alert(message);
+                
+                // 重新加载运行会话数据
+                loadHistorySessions();
+            } else {
+                throw new Error(result.message || '修复失败');
+            }
+            
+        } catch (error) {
+            console.error('修复运行时长失败:', error);
+            
+            // 显示失败状态
+            btn.textContent = '修复失败';
+            btn.style.background = 'rgba(255, 71, 87, 0.2)';
+            btn.style.borderColor = '#ff4757';
+            btn.style.color = '#ff4757';
+            
+            alert('修复失败: ' + error.message);
+        } finally {
+            // 恢复按钮状态
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.disabled = false;
+                btn.style.background = 'rgba(52, 152, 219, 0.2)';
+                btn.style.borderColor = '#3498db';
+                btn.style.color = '#3498db';
+            }, 2000);
+        }
+    }
+    
+    // 生成测试访问记录
+    async function generateTestVisit() {
+        const btn = document.querySelector('.chart-btn[onclick="generateTestVisit()"]');
+        const originalText = btn.textContent;
+        
+        try {
+            // 显示加载状态
+            btn.textContent = '生成中...';
+            btn.disabled = true;
+            btn.style.opacity = '0.6';
+            
+            // 模拟访问不同的页面
+            const testPages = [
+                '/frontend/introduction',
+                '/frontend/team', 
+                '/frontend/projects',
+                '/frontend/papers',
+                '/frontend/algorithm',
+                '/',
+                '/about',
+                '/contact'
+            ];
+            
+            const randomPage = testPages[Math.floor(Math.random() * testPages.length)];
+            
+            // 发送测试访问记录
+            const response = await fetch('/api/analytics/record_visit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    page_url: randomPage,
+                    page_title: `测试页面 - ${randomPage}`,
+                    user_agent: navigator.userAgent + ' [测试访问]',
+                    referrer: window.location.href,
+                    screen_resolution: `${screen.width}x${screen.height}`,
+                    viewport_size: `${window.innerWidth}x${window.innerHeight}`,
+                    language: navigator.language,
+                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                    visit_time: new Date().toISOString()
+                })
+            });
+            
+            if (response.ok) {
+                const result = await response.json();
+                if (result.success) {
+                    // 显示成功状态
+                    btn.textContent = '生成成功';
+                    btn.style.background = 'rgba(46, 204, 113, 0.2)';
+                    btn.style.borderColor = '#2ecc71';
+                    btn.style.color = '#2ecc71';
+                    
+                    // 立即更新统计数据和访问记录
+                    setTimeout(async () => {
+                        await updateStats();
+                        await updateRecentVisits();
+                    }, 500);
+                    
+                    if (LOG_CONFIG.DEBUG_MODE) {
+                        console.log(`✅ 生成测试访问成功: ${randomPage}`);
+                    }
+                } else {
+                    throw new Error(result.message || '生成测试访问失败');
+                }
+            } else {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+        } catch (error) {
+            console.error('生成测试访问失败:', error);
+            
+            // 显示失败状态
+            btn.textContent = '生成失败';
+            btn.style.background = 'rgba(255, 71, 87, 0.2)';
+            btn.style.borderColor = '#ff4757';
+            btn.style.color = '#ff4757';
+            
+            alert('生成测试访问失败: ' + error.message);
+        } finally {
+            // 恢复按钮状态
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.background = 'rgba(155, 89, 182, 0.2)';
+                btn.style.borderColor = '#9b59b6';
+                btn.style.color = '#9b59b6';
+            }, 2000);
+        }
+    }
+    
+    // 新增：测试前端页面访问，验证独立访客数统计
+    async function testFrontendAccess() {
+        const btn = document.querySelector('.chart-btn[onclick="testFrontendAccess()"]');
+        const originalText = btn.textContent;
+        
+        try {
+            // 显示加载状态
+            btn.textContent = '测试中...';
+            btn.disabled = true;
+            btn.style.opacity = '0.6';
+            
+            // 测试访问前端页面
+            const testPages = [
+                '/',
+                '/introduction',
+                '/team',
+                '/paper',
+                '/algorithm'
+            ];
+            
+            let successCount = 0;
+            const totalPages = testPages.length;
+            
+            // 依次访问每个页面
+            for (const page of testPages) {
+                try {
+                    const response = await fetch('/api/analytics/record_visit', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            page_url: page,
+                            page_title: `测试访问 - ${page}`,
+                            user_agent: navigator.userAgent + ' [前端访问测试]',
+                            referrer: window.location.href,
+                            screen_resolution: `${screen.width}x${screen.height}`,
+                            viewport_size: `${window.innerWidth}x${window.innerHeight}`,
+                            language: navigator.language,
+                            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                            visit_time: new Date().toISOString()
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.success) {
+                            successCount++;
+                            if (LOG_CONFIG.DEBUG_MODE) {
+                                console.log(`✅ 成功访问页面: ${page}`);
+                            }
+                        }
+                    }
+                } catch (error) {
+                    if (LOG_CONFIG.DEBUG_MODE) {
+                        console.warn(`⚠️ 访问页面失败: ${page}`, error);
+                    }
+                }
+                
+                // 短暂延迟，避免请求过于频繁
+                await new Promise(resolve => setTimeout(resolve, 200));
+            }
+            
+            // 显示测试结果
+            if (successCount > 0) {
+                btn.textContent = `测试完成(${successCount}/${totalPages})`;
+                btn.style.background = 'rgba(46, 204, 113, 0.2)';
+                btn.style.borderColor = '#2ecc71';
+                btn.style.color = '#2ecc71';
+                
+                // 立即更新统计数据
+                setTimeout(async () => {
+                    await updateStats();
+                    await updateRecentVisits();
+                    
+                    // 检查独立访客数是否增加
+                    const uniqueVisitorsElement = document.getElementById('unique-visitors');
+                    if (uniqueVisitorsElement) {
+                        const currentValue = parseInt(uniqueVisitorsElement.textContent.replace(/,/g, '')) || 0;
+                        if (currentValue > 0) {
+                            alert(`✅ 前端访问测试完成！\n\n成功访问了 ${successCount}/${totalPages} 个页面\n独立访客数: ${currentValue}\n\n现在独立访客数应该正确显示为1（您的访问）`);
+                        } else {
+                            alert(`⚠️ 前端访问测试完成，但独立访客数仍为0\n\n成功访问了 ${successCount}/${totalPages} 个页面\n请检查后端统计逻辑或刷新页面`);
+                        }
+                    }
+                }, 1000);
+                
+            } else {
+                throw new Error('所有页面访问都失败了');
+            }
+            
+        } catch (error) {
+            console.error('前端访问测试失败:', error);
+            
+            // 显示失败状态
+            btn.textContent = '测试失败';
+            btn.style.background = 'rgba(255, 71, 87, 0.2)';
+            btn.style.borderColor = '#ff4757';
+            btn.style.color = '#ff4757';
+            
+            alert('前端访问测试失败: ' + error.message);
+        } finally {
+            // 恢复按钮状态
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.background = 'rgba(46, 204, 113, 0.2)';
+                btn.style.borderColor = '#2ecc71';
+                btn.style.color = '#2ecc71';
+            }, 3000);
+        }
+    }
+    
+    // 确保时间范围筛选框事件监听器正确绑定
+    function ensureDailyStatsRangeBinding() {
+        const dailyStatsRange = document.getElementById('daily-stats-range');
+        if (!dailyStatsRange) {
+            if (LOG_CONFIG.DEBUG_MODE) {
+                console.warn('⚠️ 时间范围筛选框元素不存在，跳过事件绑定');
+            }
+            return false;
+        }
+        
+        // 检查元素是否可见和可交互
+        const isVisible = dailyStatsRange.offsetParent !== null;
+        const isEnabled = !dailyStatsRange.disabled;
+        
+        if (LOG_CONFIG.DEBUG_MODE) {
+            console.log(`🔍 时间范围筛选框状态检查: 可见=${isVisible}, 启用=${isEnabled}`);
+        }
+        
+        // 移除现有的事件监听器（如果存在）
+        dailyStatsRange.removeEventListener('change', loadDailyStats);
+        
+        // 重新添加事件监听器
+        dailyStatsRange.addEventListener('change', function(event) {
+            if (LOG_CONFIG.DEBUG_MODE) {
+                console.log(`🔄 时间范围已更改为: ${event.target.value} 天`);
+            }
+            loadDailyStats();
+        });
+        
+        // 添加其他调试事件（仅在调试模式下）
+        if (LOG_CONFIG.DEBUG_MODE) {
+            dailyStatsRange.addEventListener('click', function() {
+                console.log('🖱️ 时间范围筛选框被点击');
+            });
+            
+            dailyStatsRange.addEventListener('mousedown', function() {
+                console.log('⬇️ 时间范围筛选框鼠标按下');
+            });
+        }
+        
+        return true;
+    }
+    
+    // 延迟重试绑定事件监听器（用于处理DOM延迟加载）
+    function retryBindingWithDelay(maxRetries = 3, delay = 1000) {
+        let retryCount = 0;
+        
+        const attemptBinding = () => {
+            const success = ensureDailyStatsRangeBinding();
+            
+            if (!success && retryCount < maxRetries) {
+                retryCount++;
+                if (LOG_CONFIG.DEBUG_MODE) {
+                    console.log(`🔄 第${retryCount}次重试绑定时间范围筛选框事件监听器...`);
+                }
+                setTimeout(attemptBinding, delay);
+            } else if (success && LOG_CONFIG.DEBUG_MODE) {
+                console.log(`✅ 时间范围筛选框事件监听器绑定成功${retryCount > 0 ? `（第${retryCount + 1}次尝试）` : ''}`);
+            } else if (!success && LOG_CONFIG.DEBUG_MODE) {
+                console.warn(`❌ 时间范围筛选框事件监听器绑定失败（已重试${maxRetries}次）`);
+            }
+        };
+        
+        attemptBinding();
+    }
+    </script>
+{% endblock %}

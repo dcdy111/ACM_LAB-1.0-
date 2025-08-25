@@ -4,12 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ACM算法研究实验室</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Exo+2:wght@300;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/v4-shims.min.css">
-    <link rel="stylesheet" href="assets/highlight.css">
-    <script defer src="assets/highlight.js"></script>
+    
+    <!-- 关键CSS预加载 -->
+    <link rel="preload" href="https://cdn.tailwindcss.com" as="script">
+    <link rel="preload" href="/static/highlight.css" as="style">
+    
+    <!-- 关键样式表 -->
+    <link rel="stylesheet" href="/static/highlight.css">
+    
+    <!-- Tailwind CSS - 关键渲染路径 -->
     <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 非关键资源异步加载 -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Exo+2:wght@300;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/v4-shims.min.css" media="print" onload="this.media='all'">
+    <script defer src="/static/highlight.js"></script>
     <script>
       tailwind.config = {
         theme: {
@@ -79,6 +89,43 @@
             --dark: #0a0a1a;
             --darker: #050510;
             --light: #e0e0ff;
+            --card-bg: rgba(20, 20, 20, 0.7);
+        }
+        
+        /* 消息提示系统 */
+        .message-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            max-width: 400px;
+        }
+
+        .message {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-left: 4px solid;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(450px);
+            transition: transform 0.3s ease;
+        }
+
+        .message.show {
+            transform: translateX(0);
+        }
+
+        .message.success { border-left-color: #22c55e; color: #166534; }
+        .message.error { border-left-color: #ef4444; color: #dc2626; }
+        .message.info { border-left-color: #3b82f6; color: #1d4ed8; }
+
+        .message-icon {
+            font-size: 18px;
+            font-weight: bold;
         }
         
         * {
@@ -87,12 +134,21 @@
             box-sizing: border-box;
         }
         
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+        
         body {
             font-family: 'Exo 2', sans-serif;
             color: var(--text-light);
             background: var(--dark-bg);
             min-height: 100vh;
             overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
         }
         
         /* 粒子背景 */
@@ -1215,30 +1271,39 @@
             color: rgba(224, 224, 255, 0.8);
         }
         
-        /* 页脚（迁移自 9/9.html） */
+        /* 页脚（与其他页面保持一致） */
         .footer {
-            background: var(--dark-bg);
-            padding: 3rem 10%;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 3rem 0 0 0;
             text-align: center;
-            border-top: 1px solid rgba(0, 240, 255, 0.2);
+            margin-top: auto;
+            margin-bottom: 0;
+            position: relative;
+            width: 100vw;
+            margin-left: calc(-50vw + 50%);
+            padding-bottom: 0;
+        }
+        
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
         }
 
         .footer-logo {
-            font-size: 1.8rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
             font-weight: 700;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            background: linear-gradient(to right, var(--primary), var(--secondary));
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            text-decoration: none;
             margin-bottom: 1.5rem;
             display: inline-block;
-            transition: all 0.3s ease;
-        }
-        
-        .footer-logo.active {
-            text-shadow: 0 0 15px rgba(58, 134, 255, 0.6);
-            transform: scale(1.05);
         }
 
         .footer-links {
@@ -1247,23 +1312,18 @@
             gap: 2rem;
             margin-bottom: 2rem;
             flex-wrap: wrap;
+            padding: 0 5%;
         }
 
-        .footer-link {
-            color: var(--light);
-            text-decoration: none;
-            transition: all 0.2s ease;
-        }
-
-        .footer-link:hover {
-            color: var(--primary);
-        }
+        .footer-link { color: var(--text-light); text-decoration: none; transition: color 0.3s; }
+        .footer-link:hover { color: var(--primary); }
 
         .footer-social {
             display: flex;
             justify-content: center;
             gap: 1.5rem;
             margin-bottom: 2rem;
+            padding: 0 5%;
         }
 
         .social-icon {
@@ -1283,12 +1343,14 @@
             color: var(--dark);
             transform: translateY(-3px);
         }
+        
         .social-icon i {
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
         }
+        
         .social-icon:hover i {
             background: none;
             -webkit-background-clip: initial;
@@ -1296,9 +1358,11 @@
             color: var(--dark);
         }
 
-        .copyright {
-            opacity: 0.7;
-            font-size: 0.9rem;
+        .copyright { 
+            font-size: 0.9rem; 
+            color: rgba(224, 224, 255, 0.6);
+            padding: 1rem 5% 0.8rem 5%;
+            margin: 0;
         }
         
         /* 动画 */
@@ -1367,6 +1431,17 @@
             .papers-grid {
                 grid-template-columns: 1fr;
             }
+            
+            .carousel-3d {
+                width: 100%;
+                height: 300px;
+            }
+            
+            .carousel-3d-item {
+                width: 200px;
+                height: 200px;
+                transform-origin: center center -300px;
+            }
         }
         
         /* 算法演示（从 18/18.html 移植的样式，作用于 #achievement-algorithms 区域） */
@@ -1414,6 +1489,111 @@
         #achievement-algorithms .glitch-btn:hover {
             transform: translateY(-3px);
             box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+        
+        /* 3D旋转轮柱样式（从 test.html 迁移） */
+        .carousel-3d {
+            perspective: 1000px;
+            height: 400px;
+            position: relative;
+            margin: 0 auto;
+            width: 80%;
+        }
+        
+        .carousel-3d-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s;
+        }
+        
+        .carousel-3d-item {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            left: 50%;
+            top: 50%;
+            transform-origin: center center -400px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            transition: all 0.5s;
+        }
+        
+        .carousel-3d-item i {
+            font-size: 50px;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .carousel-3d-item h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: var(--text-light);
+        }
+        
+        .carousel-3d-item p {
+            opacity: 0.8;
+        }
+        
+        .carousel-3d-nav {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 20px;
+            position: relative;
+            z-index: 100;
+        }
+        
+        .carousel-3d-nav button {
+            background: rgba(0, 242, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: var(--primary);
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 101;
+            pointer-events: auto;
+            outline: none;
+        }
+        
+        .carousel-3d-nav button:hover {
+            background: rgba(0, 242, 255, 0.5);
+            transform: scale(1.1);
+        }
+        
+        /* 成果展示标签样式 */
+        .achievement-tab {
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .achievement-tab.active {
+            background: var(--primary) !important;
+            color: white !important;
+            box-shadow: 0 0 15px rgba(108, 99, 255, 0.5);
+            transform: translateY(-2px);
+            border: 1px solid var(--primary);
+        }
+        
+        .achievement-tab:hover:not(.active) {
+            background: rgba(108, 99, 255, 0.3) !important;
+            transform: translateY(-1px);
         }
         
         /* 动态部分（从 11/新建 文本文档.html 迁移） */
@@ -1571,9 +1751,8 @@
                 0 0 50px rgba(0, 255, 65, 0.3);
         }
         
-        /* 导航栏和页脚高亮样式 */
-        .nav-link.active,
-        .footer-link.active {
+        /* 导航栏高亮样式 */
+        .nav-link.active {
             color: var(--primary) !important;
             font-weight: 600;
         }
@@ -1588,23 +1767,238 @@
             padding-left: 1.5rem !important;
             font-weight: 500;
         }
-        
-        .footer-link.active {
-            position: relative;
+
+        /* ========================= 统一滚动条美化样式 ========================= */
+        /* 全局滚动条 - 竖直方向 */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
         }
         
-        .footer-link.active::after {
-            content: '';
-            position: absolute;
-            width: 100%;
-            height: 2px;
-            bottom: -3px;
-            left: 0;
-            background: var(--primary);
+        /* 滚动条轨道 */
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            border: 1px solid rgba(58, 134, 255, 0.1);
         }
+        
+        /* 滚动条滑块 */
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent2) 100%);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(58, 134, 255, 0.2);
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 50%, var(--primary) 100%);
+            box-shadow: 0 4px 15px rgba(58, 134, 255, 0.4);
+            transform: scale(1.05);
+        }
+        
+        /* 滚动条箭头按钮 */
+        ::-webkit-scrollbar-button {
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        /* 竖直滚动条上箭头 */
+        ::-webkit-scrollbar-button:vertical:start:decrement {
+            background: linear-gradient(45deg, var(--primary), var(--secondary)),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M7 14l5-5 5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 竖直滚动条下箭头 */
+        ::-webkit-scrollbar-button:vertical:end:increment {
+            background: linear-gradient(45deg, var(--primary), var(--secondary)),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M7 10l5 5 5-5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 水平滚动条左箭头 */
+        ::-webkit-scrollbar-button:horizontal:start:decrement {
+            background: linear-gradient(45deg, var(--primary), var(--secondary)),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M14 7l-5 5 5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 水平滚动条右箭头 */
+        ::-webkit-scrollbar-button:horizontal:end:increment {
+            background: linear-gradient(45deg, var(--primary), var(--secondary)),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M10 7l5 5-5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 箭头按钮悬停效果 */
+        ::-webkit-scrollbar-button:hover {
+            background: linear-gradient(45deg, var(--accent), var(--accent2)) !important;
+            box-shadow: 0 0 10px rgba(58, 134, 255, 0.6);
+            transform: scale(1.1);
+        }
+        
+        /* 箭头按钮点击效果 */
+        ::-webkit-scrollbar-button:active {
+            background: linear-gradient(45deg, var(--secondary), var(--primary)) !important;
+            transform: scale(0.95);
+        }
+        
+        /* 滚动条角落 */
+        ::-webkit-scrollbar-corner {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            border: 1px solid rgba(58, 134, 255, 0.1);
+        }
+        
+        /* 代码块滚动条样式 */
+        .code-block::-webkit-scrollbar,
+        .highlight::-webkit-scrollbar,
+        pre::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        .code-block::-webkit-scrollbar-track,
+        .highlight::-webkit-scrollbar-track,
+        pre::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+        }
+        
+        .code-block::-webkit-scrollbar-thumb,
+        .highlight::-webkit-scrollbar-thumb,
+        pre::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .code-block::-webkit-scrollbar-thumb:hover,
+        .highlight::-webkit-scrollbar-thumb:hover,
+        pre::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(45deg, var(--accent), var(--accent2));
+            box-shadow: 0 0 8px rgba(185, 103, 255, 0.5);
+            transform: scale(1.05);
+        }
+        
+        /* 代码块滚动条箭头 */
+        .code-block::-webkit-scrollbar-button,
+        .highlight::-webkit-scrollbar-button,
+        pre::-webkit-scrollbar-button {
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+        }
+        
+        /* 表格滚动条样式 */
+        table::-webkit-scrollbar,
+        .table-wrapper::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        table::-webkit-scrollbar-track,
+        .table-wrapper::-webkit-scrollbar-track {
+            background: rgba(58, 134, 255, 0.1);
+            border-radius: 3px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+        }
+        
+        table::-webkit-scrollbar-thumb,
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        table::-webkit-scrollbar-thumb:hover,
+        .table-wrapper::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            box-shadow: 0 0 6px rgba(0, 255, 204, 0.6);
+            transform: scale(1.1);
+        }
+        
+        /* 特殊容器滚动条 */
+        .content-container::-webkit-scrollbar,
+        .modal-content::-webkit-scrollbar,
+        .sidebar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        .content-container::-webkit-scrollbar-track,
+        .modal-content::-webkit-scrollbar-track,
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+        
+        .content-container::-webkit-scrollbar-thumb,
+        .modal-content::-webkit-scrollbar-thumb,
+        .sidebar::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .content-container::-webkit-scrollbar-thumb:hover,
+        .modal-content::-webkit-scrollbar-thumb:hover,
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            box-shadow: 0 0 8px rgba(58, 134, 255, 0.4);
+        }
+        
+        /* Firefox滚动条样式 */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) rgba(255, 255, 255, 0.08);
+        }
+        
+        .code-block,
+        .highlight,
+        pre {
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) rgba(0, 0, 0, 0.3);
+        }
+        
+        table,
+        .table-wrapper {
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) rgba(58, 134, 255, 0.1);
+        }
+        
+        /* 移动端滚动条优化 */
+        @media (max-width: 768px) {
+            ::-webkit-scrollbar {
+                width: 6px;
+                height: 6px;
+            }
+            
+            .code-block::-webkit-scrollbar,
+            .highlight::-webkit-scrollbar,
+            pre::-webkit-scrollbar {
+                width: 4px;
+                height: 4px;
+            }
+            
+            table::-webkit-scrollbar,
+            .table-wrapper::-webkit-scrollbar {
+                width: 3px;
+                height: 3px;
+            }
+        }
+        /* ========================= 滚动条样式结束 ========================= */
        </style>
 </head>
 <body>
+    <!-- 消息提示容器 -->
+    <div class="message-container" id="messageContainer"></div>
+    
     <!-- 粒子背景 -->
     <div id="particles-js"></div>
     
@@ -1616,40 +2010,44 @@
     
     <!-- 导航栏 -->
     <nav class="navbar">
-        <a href="index.html" class="logo">ACM LAB</a>
+        <a href="/" class="logo">ACM LAB</a>
         <div class="nav-links">
             <div class="dropdown">
-                <a href="Introduction to the Laboratory.html" class="nav-link">实验室概况</a>
+                <a href="/introduction" class="nav-link">实验室概况</a>
                 <div class="dropdown-content">
-                    <a href="Introduction to the Laboratory.html" class="dropdown-link">实验室简介</a>
-                    <a href="Laboratory Charter.html" class="dropdown-link">实验室章程</a>
+                    <a href="/introduction" class="dropdown-link">实验室简介</a>
+                        <a href="/charter" class="dropdown-link">实验室章程</a>
                 </div>
             </div>
             
-            <a href="team.html" class="nav-link">团队</a>
+            <a href="/team" class="nav-link">团队</a>
             
             <div class="dropdown">
-                <a href="paper.html" class="nav-link">成果性展示</a>
+                <a href="/paper" class="nav-link">成果性展示</a>
                 <div class="dropdown-content">
-                    <a href="paper.html" class="dropdown-link">论文</a>
-                    <a href="algorithm.html" class="dropdown-link">算法</a>
-                    <a href="science and technology innovation.html" class="dropdown-link">科创</a>
-                    <a href="enterprise.html" class="dropdown-link">企业</a>
+                    <a href="/paper" class="dropdown-link">论文</a>
+                        <a href="/algorithm" class="dropdown-link">算法</a>
+                        <a href="/innovation" class="dropdown-link">科创</a>
                 </div>
             </div>
             
-            <a href="dynamic.html" class="nav-link">动态</a>
+            <a href="/dynamic" class="nav-link">动态</a>
             
             <div class="dropdown">
                 <a href="#join" class="nav-link">加入我们</a>
                 <div class="dropdown-content">
-                    <a href="Recruitment for the Algorithm Group.html" class="dropdown-link">算法组招生</a>
-                    <a href="Project team recruitment.html" class="dropdown-link">项目组招生</a>
+                    <a href="/algorithm-recruitment" class="dropdown-link">算法组招生</a>
+                        <a href="/project-recruitment" class="dropdown-link">项目组招生</a>
                 </div>
             </div>
+            
+            <a href="/admin" class="nav-link">管理员登录</a>
         </div>
         <div class="menu-toggle">☰</div>
         </nav>
+    
+    <!-- 主要内容包装器 -->
+    <main style="flex: 1;">
     
     
     
@@ -1677,7 +2075,7 @@
                 <div class="card-content">
                     <h3>实验室简介</h3>
                     <p>ACM实验室致力于解决计算科学领域的核心挑战，特别关注高效算法设计、分布式系统优化和人工智能前沿技术研究。</p>
-                    <a href="Introduction to the Laboratory.html" class="card-btn">了解更多</a>
+                    <a href="/introduction" class="card-btn">了解更多</a>
                 </div>
             </div>
             
@@ -1688,7 +2086,7 @@
                 <div class="card-content">
                     <h3>实验室章程</h3>
                     <p>我们的章程详细规定了实验室的使命、组织结构、研究方向和成员职责，确保实验室高效运作和持续创新。</p>
-                    <a href="Laboratory Charter.html" class="card-btn">查看章程</a>
+                    <a href="/charter" class="card-btn">查看章程</a>
                 </div>
             </div>
             
@@ -1709,158 +2107,30 @@
             
             <!-- 团队领导 -->
             <h3 class="text-2xl font-bold mb-8 text-center">核心领导</h3>
-            <div class="grid md:grid-cols-3 gap-8 mb-16 core-leaders">
-                <!-- 团队成员1 -->
-                <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
-                    <div class="flex justify-center mb-6">
-                        <div class="w-40 h-40 rounded-full overflow-hidden border-4 border-transparent group-hover:border-primary transition-colors">
-                            <img src="https://picsum.photos/300/300?random=10" alt="Α，实验室主任" class="w-full h-full object-cover">
-                        </div>
-                    </div>
-                    <h4 class="text-xl font-bold text-center mb-1">Α</h4>
-                    <p class="text-secondary text-center mb-4">实验室主任</p>
-                    <p class="text-gray-400 text-center text-sm">
-                        前知名科技公司AI研究员，知名大学博士，在顶级会议发表论文50余篇，主要研究方向为深度学习与自然语言处理。
-                    </p>
-                    <div class="flex justify-center mt-6 space-x-4">
-                        <a href="#" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-primary transition-colors">
-                            <i class="fa fa-envelope-o"></i>
-                        </a>
-                        <a href="#" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-primary transition-colors">
-                            <i class="fa fa-google"></i>
-                        </a>
-                        <a href="#" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-primary transition-colors">
-                            <i class="fa fa-github"></i>
-                        </a>
-                    </div>
-                </div>
-                
-                <!-- 团队成员2 -->
-                <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
-                    <div class="flex justify-center mb-6">
-                        <div class="w-40 h-40 rounded-full overflow-hidden border-4 border-transparent group-hover:border-secondary transition-colors">
-                            <img src="https://picsum.photos/300/300?random=11" alt="Β，副主任" class="w-full h-full object-cover">
-                        </div>
-                    </div>
-                    <h4 class="text-xl font-bold text-center mb-1">Β</h4>
-                    <p class="text-secondary text-center mb-4">副主任</p>
-                    <p class="text-gray-400 text-center text-sm">
-                        知名理工学院博士后，主要研究方向为算法设计与分析、分布式计算，曾获国家自然科学奖。
-                    </p>
-                    <div class="flex justify-center mt-6 space-x-4">
-                        <a href="#" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-secondary transition-colors">
-                            <i class="fa fa-envelope-o"></i>
-                        </a>
-                        <a href="#" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-secondary transition-colors">
-                            <i class="fa fa-google"></i>
-                        </a>
-                        <a href="#" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-secondary transition-colors">
-                            <i class="fa fa-github"></i>
-                        </a>
-                    </div>
-                </div>
-                
-                <!-- 团队成员3 -->
-                <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
-                    <div class="flex justify-center mb-6">
-                        <div class="w-40 h-40 rounded-full overflow-hidden border-4 border-transparent group-hover:border-accent transition-colors">
-                            <img src="https://picsum.photos/300/300?random=12" alt="Γ，学术委员会主席" class="w-full h-full object-cover">
-                        </div>
-                    </div>
-                    <h4 class="text-xl font-bold text-center mb-1">Γ</h4>
-                    <p class="text-secondary text-center mb-4">学术委员会主席</p>
-                    <p class="text-gray-400 text-center text-sm">
-                        知名大学博士，主要研究方向为计算机视觉与模式识别，主持多项国家级科研项目。
-                    </p>
-                    <div class="flex justify-center mt-6 space-x-4">
-                        <a href="#" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-accent transition-colors">
-                            <i class="fa fa-envelope-o"></i>
-                        </a>
-                        <a href="#" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-accent transition-colors">
-                            <i class="fa fa-google"></i>
-                        </a>
-                        <a href="#" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-accent transition-colors">
-                            <i class="fa fa-github"></i>
-                        </a>
-                    </div>
+            <div class="grid md:grid-cols-3 gap-8 mb-16 core-leaders" id="teamLeadersContainer">
+                <!-- 动态加载团队核心领导数据 -->
+                <div class="text-center py-8 col-span-3">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                    <p class="mt-2 text-gray-400">加载中...</p>
                 </div>
             </div>
             
             <!-- 研究团队 -->
             <h3 class="text-2xl font-bold mb-8 text-center">团队</h3>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- 团队成员4-12 -->
-                <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
-                    <div class="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 border-2 border-transparent group-hover:border-primary transition-colors">
-                        <img src="https://picsum.photos/200/200?random=20" alt="Δ 研究员" class="w-full h-full object-cover">
-                    </div>
-                    <h5 class="font-semibold">Δ</h5>
-                    <p class="text-sm text-secondary">研究员</p>
-                </div>
-                
-                <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
-                    <div class="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 border-2 border-transparent group-hover:border-primary transition-colors">
-                        <img src="https://picsum.photos/200/200?random=21" alt="Ε 研究员" class="w-full h-full object-cover">
-                    </div>
-                    <h5 class="font-semibold">Ε</h5>
-                    <p class="text-sm text-secondary">研究员</p>
-                </div>
-                
-                <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
-                    <div class="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 border-2 border-transparent group-hover:border-primary transition-colors">
-                        <img src="https://picsum.photos/200/200?random=22" alt="Ζ 博士后" class="w-full h-full object-cover">
-                    </div>
-                    <h5 class="font-semibold">Ζ</h5>
-                    <p class="text-sm text-secondary">博士后</p>
-                </div>
-                
-                <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
-                    <div class="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 border-2 border-transparent group-hover:border-primary transition-colors">
-                        <img src="https://picsum.photos/200/200?random=23" alt="Η 博士生" class="w-full h-full object-cover">
-                    </div>
-                    <h5 class="font-semibold">Η</h5>
-                    <p class="text-sm text-secondary">博士生</p>
-                </div>
-                
-                <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
-                    <div class="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 border-2 border-transparent group-hover:border-primary transition-colors">
-                        <img src="https://picsum.photos/200/200?random=24" alt="Θ 博士生" class="w-full h-full object-cover">
-                    </div>
-                    <h5 class="font-semibold">Θ</h5>
-                    <p class="text-sm text-secondary">博士生</p>
-                </div>
-                
-                <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
-                    <div class="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 border-2 border-transparent group-hover:border-primary transition-colors">
-                        <img src="https://picsum.photos/200/200?random=25" alt="Ι 硕士生" class="w-full h-full object-cover">
-                    </div>
-                    <h5 class="font-semibold">Ι</h5>
-                    <p class="text-sm text-secondary">硕士生</p>
-                </div>
-                
-                <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
-                    <div class="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 border-2 border-transparent group-hover:border-primary transition-colors">
-                        <img src="https://picsum.photos/200/200?random=26" alt="Κ 硕士生" class="w-full h-full object-cover">
-                    </div>
-                    <h5 class="font-semibold">Κ</h5>
-                    <p class="text-sm text-secondary">硕士生</p>
-                </div>
-                
-                <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
-                    <div class="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 border-2 border-transparent group-hover:border-primary transition-colors">
-                        <img src="https://picsum.photos/200/200?random=27" alt="Λ 本科生" class="w-full h-full object-cover">
-                    </div>
-                    <h5 class="font-semibold">Λ</h5>
-                    <p class="text-sm text-secondary">本科生</p>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" id="teamMembersContainer">
+                <!-- 动态加载团队成员数据 -->
+                <div class="text-center py-8 col-span-4">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                    <p class="mt-2 text-gray-400">加载中...</p>
                 </div>
             </div>
             
-            <div class="text-center mt-12">
-                <a href="team.html" class="inline-flex items-center px-6 py-3 bg-gray-custom rounded-full hover:bg-primary transition-colors">
-                    查看全部成员
-                    <i class="fa fa-arrow-right ml-2"></i>
-                </a>
-            </div>
+                                <div class="text-center mt-12">
+                        <a href="/team" class="inline-flex items-center px-6 py-3 bg-gray-custom rounded-full hover:bg-primary transition-colors">
+                            查看全部成员
+                            <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
         </div>
     </section>
     
@@ -1879,249 +2149,97 @@
             <!-- 成果分类标签 -->
             <div class="flex flex-wrap justify-center gap-4 mb-12">
                 <button class="achievement-tab px-6 py-2 rounded-full bg-gray-custom text-white font-medium hover:bg-primary/80 transition-colors">论文</button>
-                <button class="achievement-tab px-6 py-2 rounded-full bg-gray-custom text-white font-medium hover:bg-primary/80 transition-colors">算法</button>
+                <button class="achievement-tab active bg-primary px-6 py-2 rounded-full text-white font-medium hover:bg-primary/80 transition-colors">算法</button>
                 <button class="achievement-tab px-6 py-2 rounded-full bg-gray-custom text-white font-medium hover:bg-primary/80 transition-colors">科创</button>
-                <button class="achievement-tab px-6 py-2 rounded-full bg-gray-custom text-white font-medium hover:bg-primary/80 transition-colors">企业合作</button>
             </div>
             
             <!-- 论文成果 -->
-            <div class="achievement-content" id="achievement-papers">
+            <div class="achievement-content hidden" id="achievement-papers">
                 <h3 class="text-2xl font-bold mb-8 text-center">学术论文</h3>
-                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <!-- 论文1 -->
-                    <div class="bg-dark rounded-xl overflow-hidden group hover:shadow-lg hover:shadow-primary/20 transition-all">
-                        <div class="h-48 bg-gray-custom flex items-center justify-center p-6">
-                            <div class="text-center">
-                                <i class="fa fa-file-text-o text-6xl text-primary/70 group-hover:text-primary transition-colors"></i>
-                                <p class="mt-4 text-gray-400">IEEE Transactions on Pattern Analysis and Machine Intelligence</p>
-                            </div>
-                        </div>
-                        <div class="p-6">
-                            <span class="inline-block px-3 py-1 bg-primary/20 text-primary text-xs rounded-full mb-3">2023</span>
-                            <h4 class="text-xl font-semibold mb-3 group-hover:text-primary transition-colors">基于注意力机制的深度学习图像分割算法研究</h4>
-                            <p class="text-gray-400 text-sm mb-4">提出了一种新型注意力机制，显著提升了复杂场景下图像分割的精度和效率。</p>
-                            <div class="flex justify-between items-center">
-                                <p class="text-sm text-gray-500">Μ, Ν, Ξ</p>
-                                <a href="paper.html" class="text-secondary hover:text-white transition-colors">查看详情</a>
-                            </div>
-                        </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="papersContainer">
+                    <!-- 动态加载论文数据 -->
+                    <div class="text-center py-8 col-span-3">
+                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                        <p class="mt-2 text-gray-400">加载中...</p>
                     </div>
-                    
-                    <!-- 论文2 -->
-                    <div class="bg-dark rounded-xl overflow-hidden group hover:shadow-lg hover:shadow-primary/20 transition-all">
-                        <div class="h-48 bg-gray-custom flex items-center justify-center p-6">
-                            <div class="text-center">
-                                <i class="fa fa-file-text-o text-6xl text-primary/70 group-hover:text-primary transition-colors"></i>
-                                <p class="mt-4 text-gray-400">NeurIPS</p>
+                </div>
+                
+                <div class="text-center mt-10">
+                                            <a href="/paper" class="inline-flex items-center px-6 py-3 border border-primary text-primary rounded-full hover:bg-primary hover:text-white transition-colors">
+                            查看更多论文
+                            <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                </div>
+            </div>
+            
+            <!-- 算法成果 -->
+            <div class="achievement-content" id="achievement-algorithms">
+                <h3 class="text-2xl font-bold mb-0 text-center">算法成果</h3>
+                <!-- 算法模块：3D旋转轮柱展示（从 test.html 迁移） -->
+                <div class="section" style="margin-top: -50px;">
+                    <div class="container">
+                        <div class="carousel-3d">
+                            <div class="carousel-3d-container" id="carousel3d">
+                                <div class="carousel-3d-item">
+                                    <i class="fas fa-atom"></i>
+                                    <h3>科技感设计</h3>
+                                    <p>融合未来科技元素，创造独特的视觉语言</p>
+                                </div>
+                                <div class="carousel-3d-item">
+                                    <i class="fas fa-code"></i>
+                                    <h3>代码实现</h3>
+                                    <p>前沿的Web技术，实现流畅的3D效果</p>
+                                </div>
+                                <div class="carousel-3d-item">
+                                    <i class="fas fa-eye"></i>
+                                    <h3>视觉冲击</h3>
+                                    <p>强烈的视觉表现力，吸引用户注意力</p>
+                                </div>
+                                <div class="carousel-3d-item">
+                                    <i class="fas fa-mobile-alt"></i>
+                                    <h3>响应式设计</h3>
+                                    <p>完美适配各种设备屏幕尺寸</p>
+                                </div>
+                                <div class="carousel-3d-item">
+                                    <i class="fas fa-rocket"></i>
+                                    <h3>性能优化</h3>
+                                    <p>高效的渲染性能，确保流畅体验</p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="p-6">
-                            <span class="inline-block px-3 py-1 bg-primary/20 text-primary text-xs rounded-full mb-3">2022</span>
-                            <h4 class="text-xl font-semibold mb-3 group-hover:text-primary transition-colors">大规模图神经网络的高效训练方法</h4>
-                            <p class="text-gray-400 text-sm mb-4">针对大规模图数据，提出了一种分布式训练框架，将训练效率提升了3倍以上。</p>
-                            <div class="flex justify-between items-center">
-                                <p class="text-sm text-gray-500">Ο, Π, Μ</p>
-                                <a href="paper.html" class="text-secondary hover:text-white transition-colors">查看详情</a>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- 论文3 -->
-                    <div class="bg-dark rounded-xl overflow-hidden group hover:shadow-lg hover:shadow-primary/20 transition-all">
-                        <div class="h-48 bg-gray-custom flex items-center justify-center p-6">
-                            <div class="text-center">
-                                <i class="fa fa-file-text-o text-6xl text-primary/70 group-hover:text-primary transition-colors"></i>
-                                <p class="mt-4 text-gray-400">ICML</p>
-                            </div>
-                        </div>
-                        <div class="p-6">
-                            <span class="inline-block px-3 py-1 bg-primary/20 text-primary text-xs rounded-full mb-3">2022</span>
-                            <h4 class="text-xl font-semibold mb-3 group-hover:text-primary transition-colors">联邦学习中的隐私保护与通信优化</h4>
-                            <p class="text-gray-400 text-sm mb-4">设计了一种新的联邦学习框架，在保证隐私的同时，降低了50%的通信开销。</p>
-                            <div class="flex justify-between items-center">
-                                <p class="text-sm text-gray-500">Ρ, Ξ, Ν</p>
-                                <a href="paper.html" class="text-secondary hover:text-white transition-colors">查看详情</a>
+                            <div class="carousel-3d-nav">
+                                <button id="prev3d"><i class="fas fa-chevron-left"></i></button>
+                                <button id="next3d"><i class="fas fa-chevron-right"></i></button>
                             </div>
                         </div>
                     </div>
                 </div>
                 
-                <div class="text-center mt-10">
-                    <a href="paper.html" class="inline-flex items-center px-6 py-3 border border-primary text-primary rounded-full hover:bg-primary hover:text-white transition-colors">
-                        查看更多论文
-                        <i class="fa fa-arrow-right ml-2"></i>
-                    </a>
-                </div>
-            </div>
-            
-            <!-- 算法成果 -->
-            <div class="achievement-content hidden" id="achievement-algorithms">
-                <h3 class="text-2xl font-bold mb-8 text-center">算法成果</h3>
-                <!-- 算法模块：交互演示器（从 18/18.html 移植） -->
-                <div class="algo-demo">
-                    <label>数组长度：</label>
-                    <input type="range" min="5" max="50" id="array-length" value="15" />
-                    <div id="sort-result"></div>
-                    <div style="margin-top: 1rem; display: flex; gap: 1rem;">
-                        <button class="glitch-btn" style="padding: 0.5rem 1rem; font-size: 0.9rem;" id="bubble-sort">冒泡排序</button>
-                        <button class="glitch-btn" style="padding: 0.5rem 1rem; font-size: 0.9rem;" id="quick-sort">快速排序</button>
-                        <button class="glitch-btn" style="padding: 0.5rem 1rem; font-size: 0.9rem;" id="reset-array">重置数组</button>
-                    </div>
-                </div>
             </div>
             
             <!-- 科创成果 -->
             <div class="achievement-content hidden" id="achievement-innovation">
                 <h3 class="text-2xl font-bold mb-8 text-center">科创项目</h3>
                 <!-- 科创项目内容 -->
-                <div class="grid md:grid-cols-2 gap-8 mb-12">
-                    <div class="rounded-xl overflow-hidden">
-                        <img src="https://picsum.photos/600/400?random=30" alt="智能推荐系统平台" class="w-full h-auto">
-                    </div>
-                    <div>
-                        <span class="inline-block px-3 py-1 bg-accent/20 text-accent text-xs rounded-full mb-3">国家级创新创业项目</span>
-                        <h4 class="text-2xl font-semibold mb-4">智能推荐系统平台</h4>
-                        <p class="text-gray-300 mb-6">
-                            基于自研的深度推荐算法，开发了一套适用于电商、内容平台的智能推荐系统，能够根据用户行为和偏好精准推荐内容，提升转化率35%以上。
-                        </p>
-                        <div class="flex flex-wrap gap-2 mb-6">
-                            <span class="px-3 py-1 bg-gray-custom rounded-full text-sm">推荐算法</span>
-                            <span class="px-3 py-1 bg-gray-custom rounded-full text-sm">用户画像</span>
-                            <span class="px-3 py-1 bg-gray-custom rounded-full text-sm">实时计算</span>
-                            <span class="px-3 py-1 bg-gray-custom rounded-full text-sm">A/B测试</span>
-                        </div>
-                                                    <a href="science and technology innovation.html" class="inline-flex items-center px-6 py-3 bg-accent text-white rounded-full hover:bg-accent/80 transition-colors">
-                            了解项目详情
-                            <i class="fa fa-arrow-right ml-2"></i>
-                        </a>
-                    </div>
-                </div>
-                
-                <div class="grid md:grid-cols-3 gap-6">
-                    <div class="bg-dark rounded-xl overflow-hidden group">
-                        <div class="h-40 overflow-hidden">
-                            <img src="https://picsum.photos/400/300?random=31" alt="自动驾驶决策系统" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
-                        </div>
-                        <div class="p-5">
-                            <h5 class="text-lg font-semibold mb-2">自动驾驶决策系统</h5>
-                            <p class="text-gray-400 text-sm mb-3">基于强化学习的自动驾驶决策系统，能够应对复杂交通场景。</p>
-                            <a href="#" class="text-sm text-secondary hover:text-white transition-colors">查看详情 →</a>
-                        </div>
-                    </div>
-                    
-                    <div class="bg-dark rounded-xl overflow-hidden group">
-                        <div class="h-40 overflow-hidden">
-                            <img src="https://picsum.photos/400/300?random=32" alt="智能风控平台" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
-                        </div>
-                        <div class="p-5">
-                            <h5 class="text-lg font-semibold mb-2">智能风控平台</h5>
-                            <p class="text-gray-400 text-sm mb-3">利用图神经网络和异常检测算法构建的智能风控系统。</p>
-                            <a href="#" class="text-sm text-secondary hover:text-white transition-colors">查看详情 →</a>
-                        </div>
-                    </div>
-                    
-                    <div class="bg-dark rounded-xl overflow-hidden group">
-                        <div class="h-40 overflow-hidden">
-                            <img src="https://picsum.photos/400/300?random=33" alt="医疗影像分析系统" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
-                        </div>
-                        <div class="p-5">
-                            <h5 class="text-lg font-semibold mb-2">医疗影像分析系统</h5>
-                            <p class="text-gray-400 text-sm mb-3">基于深度学习的医疗影像分析系统，辅助医生进行疾病诊断。</p>
-                            <a href="#" class="text-sm text-secondary hover:text-white transition-colors">查看详情 →</a>
-                        </div>
+                <div id="innovationProjectsContainer">
+                    <!-- 动态加载科创成果数据 -->
+                    <div class="text-center py-8">
+                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                        <p class="mt-2 text-gray-400">加载中...</p>
                     </div>
                 </div>
             </div>
             
-            <!-- 企业合作 -->
-            <div class="achievement-content hidden" id="achievement-enterprise">
-                <h3 class="text-2xl font-bold mb-8 text-center">企业合作</h3>
-                <!-- 合作企业展示 -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
-                    <div class="bg-dark p-6 rounded-xl flex items-center justify-center h-32 hover:shadow-lg hover:shadow-primary/20 transition-all">
-                        <img src="https://picsum.photos/200/80?random=40" alt="合作企业A" class="max-h-16 max-w-full opacity-70 hover:opacity-100 transition-opacity">
-                    </div>
-                    <div class="bg-dark p-6 rounded-xl flex items-center justify-center h-32 hover:shadow-lg hover:shadow-primary/20 transition-all">
-                        <img src="https://picsum.photos/200/80?random=41" alt="合作企业B" class="max-h-16 max-w-full opacity-70 hover:opacity-100 transition-opacity">
-                    </div>
-                    <div class="bg-dark p-6 rounded-xl flex items-center justify-center h-32 hover:shadow-lg hover:shadow-primary/20 transition-all">
-                        <img src="https://picsum.photos/200/80?random=42" alt="合作企业C" class="max-h-16 max-w-full opacity-70 hover:opacity-100 transition-opacity">
-                    </div>
-                    <div class="bg-dark p-6 rounded-xl flex items-center justify-center h-32 hover:shadow-lg hover:shadow-primary/20 transition-all">
-                        <img src="https://picsum.photos/200/80?random=43" alt="合作企业D" class="max-h-16 max-w-full opacity-70 hover:opacity-100 transition-opacity">
-                    </div>
-                </div>
-                
-                <!-- 重点合作项目 -->
-                <div class="bg-dark rounded-2xl p-8 border border-white/10 mb-12">
-                    <div class="grid md:grid-cols-5 gap-8">
-                        <div class="md:col-span-2">
-                            <span class="inline-block px-3 py-1 bg-primary/20 text-primary text-xs rounded-full mb-3">战略合作项目</span>
-                            <h4 class="text-2xl font-semibold mb-4">智能城市交通流量预测系统</h4>
-                            <p class="text-gray-300 mb-6">
-                                与智慧城市科技有限公司合作开发的交通流量预测系统，采用时空图神经网络算法，实现了城市道路网络交通流量的精准预测，准确率达到92%。
-                            </p>
-                            <div class="space-y-3 mb-6">
-                                <div>
-                                    <div class="flex justify-between text-sm mb-1">
-                                        <span>项目完成度</span>
-                                        <span>95%</span>
-                                    </div>
-                                    <div class="w-full h-2 bg-gray-custom rounded-full overflow-hidden">
-                                        <div class="h-full bg-primary rounded-full" style="width: 95%"></div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-sm mb-1">
-                                        <span>客户满意度</span>
-                                        <span>98%</span>
-                                    </div>
-                                    <div class="w-full h-2 bg-gray-custom rounded-full overflow-hidden">
-                                        <div class="h-full bg-secondary rounded-full" style="width: 98%"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <a href="enterprise.html" class="inline-flex items-center text-primary hover:text-white transition-colors">
-                                查看合作案例
-                                <i class="fa fa-arrow-right ml-2"></i>
-                            </a>
-                        </div>
-                        <div class="md:col-span-3">
-                            <img src="https://picsum.photos/800/400?random=44" alt="智能城市交通流量预测系统展示" class="w-full h-full object-cover rounded-xl">
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="text-center">
-                    <a href="enterprise.html" class="inline-flex items-center px-6 py-3 bg-gray-custom rounded-full hover:bg-primary transition-colors">
-                        了解更多合作项目
-                        <i class="fa fa-arrow-right ml-2"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
     
 
     <!-- 动态部分（从 11/新建 文本文档.html 迁移） -->
     <section class="news-section" id="news">
         <div class="section">
             <h2 class="section-title">实验室动态</h2>
-            <div class="news-timeline">
-                <div class="timeline-item">
-                    <div class="timeline-date">2023.06.15</div>
-                    <h3 class="timeline-title">Σ教授团队在NeurIPS发表最新研究成果</h3>
-                    <p class="timeline-desc">Σ教授团队在神经信息处理系统大会(NeurIPS)上发表关于多模态学习的最新研究，提出了一种创新的跨模态表示学习方法。</p>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-date">2023.04.22</div>
-                    <h3 class="timeline-title">实验室与DeepMind建立合作关系</h3>
-                    <p class="timeline-desc">ACM实验室与DeepMind签署战略合作协议，将在强化学习和多智能体系统领域开展深度合作。</p>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-date">2023.02.10</div>
-                    <h3 class="timeline-title">年度学术研讨会成功举办</h3>
-                    <p class="timeline-desc">实验室成功举办2023年度学术研讨会，邀请了来自MIT、Stanford等高校的知名学者做主题报告。</p>
+            <div class="news-timeline" id="activitiesContainer">
+                <!-- 动态加载活动数据 -->
+                <div class="text-center py-8">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                    <p class="mt-2 text-gray-400">加载中...</p>
                 </div>
             </div>
         </div>
@@ -2171,7 +2289,7 @@
                                 <span>具备良好的英文阅读能力和学术写作能力</span>
                             </li>
                         </ul>
-                        <a href="Recruitment for the Algorithm Group.html" class="inline-block px-8 py-3 bg-primary text-white font-medium rounded-full hover:bg-primary/80 transition-colors animate-glow">
+                        <a href="/algorithm-recruitment" class="inline-block px-8 py-3 bg-primary text-white font-medium rounded-full hover:bg-primary/80 transition-colors animate-glow">
                             申请加入
                         </a>
                     </div>
@@ -2207,7 +2325,7 @@
                                 <span>具备良好的团队协作能力和问题解决能力</span>
                             </li>
                         </ul>
-                        <a href="Project team recruitment.html" class="inline-block px-8 py-3 bg-secondary text-dark font-medium rounded-full hover:bg-secondary/80 transition-colors animate-glow">
+                        <a href="/project-recruitment" class="inline-block px-8 py-3 bg-secondary text-dark font-medium rounded-full hover:bg-secondary/80 transition-colors animate-glow">
                             申请加入
                         </a>
                     </div>
@@ -2269,30 +2387,31 @@
             </div>
         </div>
     </section>
+    </main>
     
     <!-- 页脚 -->
     <footer id="footer" class="footer">
-        <a href="index.html" class="footer-logo">ACM实验室</a>
+        <a href="/" class="footer-logo">ACM实验室</a>
         
         <div class="footer-links">
-            <a href="Introduction to the Laboratory.html" class="footer-link">实验室简介</a>
-            <a href="Laboratory Charter.html" class="footer-link">实验室章程</a>
-            <a href="team.html" class="footer-link">团队</a>
-            <a href="paper.html" class="footer-link">论文</a>
-            <a href="algorithm.html" class="footer-link">算法</a>
-            <a href="science and technology innovation.html" class="footer-link">科创</a>
-            <a href="enterprise.html" class="footer-link">企业</a>
-            <a href="dynamic.html" class="footer-link">动态</a>
-            <a href="Recruitment for the Algorithm Group.html" class="footer-link">算法组招生</a>
-            <a href="Project team recruitment.html" class="footer-link">项目组招生</a>
+            <a href="/introduction" class="footer-link">实验室简介</a>
+            <a href="/charter" class="footer-link">实验室章程</a>
+            <a href="/team" class="footer-link">团队</a>
+            <a href="/paper" class="footer-link">论文</a>
+            <a href="/algorithm" class="footer-link">算法</a>
+            <a href="/innovation" class="footer-link">科创</a>
+            <a href="/dynamic" class="footer-link">动态</a>
+            <a href="/algorithm-recruitment" class="footer-link">算法组招生</a>
+            <a href="/project-recruitment" class="footer-link">项目组招生</a>
         </div>
         
         <div class="footer-social">
             <a href="#" class="social-icon" title="微信"><i class="fab fa-weixin"></i></a>
-            <a href="#" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
+            <a href="https://s1.imagehub.cc/images/2025/08/22/9315640750c8f60ec4617fdb9c250c51.jpg" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
+            <a href="https://s1.imagehub.cc/images/2025/08/22/45dc27e11b83feb736e0567c91bc4488.jpg" class="social-icon" title="小红书"><i class="fab fa-heart"></i></a>
             <a href="#" class="social-icon" title="GitHub"><i class="fab fa-github"></i></a>
             <a href="https://mp.weixin.qq.com/s/your-wechat-official-account" class="social-icon" title="微信公众号"><i class="fas fa-newspaper"></i></a>
-            <a href="https://space.bilibili.com/your-bilibili-id" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
+            <a href="https://space.bilibili.com/1599858052?spm_id_from=333.788.upinfo.head.click" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
             <a href="#" class="social-icon" title="邮箱"><i class="fas fa-envelope"></i></a>
         </div>
         
@@ -2301,6 +2420,7 @@
     
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="/static/js/analytics.js"></script>
     <script>
         // 全屏导航切换（元素存在时才绑定，兼容已删除全屏菜单的情况）
         const menuToggle = document.querySelector('.menu-toggle');
@@ -2477,31 +2597,52 @@
              }
          });
          
-         // 成果展示：标签切换与图表初始化
-         document.addEventListener('DOMContentLoaded', function() {
-             const achievementTabs = document.querySelectorAll('.achievement-tab');
-             const sections = {
-                 '全部成果': document.getElementById('achievement-papers'),
-                 '论文': document.getElementById('achievement-papers'),
-                 '算法': document.getElementById('achievement-algorithms'),
-                 '科创': document.getElementById('achievement-innovation'),
-                 '企业合作': document.getElementById('achievement-enterprise'),
-             };
-             if (achievementTabs.length) {
-                 achievementTabs.forEach(tab => {
-                     tab.addEventListener('click', function() {
-                         achievementTabs.forEach(t => {
-                             t.classList.remove('active', 'bg-primary');
-                             t.classList.add('bg-gray-custom');
-                         });
-                         this.classList.add('active', 'bg-primary');
-                         this.classList.remove('bg-gray-custom');
-                         Object.values(sections).forEach(el => el && el.classList.add('hidden'));
-                         const target = sections[this.textContent.trim()];
-                         if (target) target.classList.remove('hidden');
-                     });
-                 });
-             }
+                 // 成果展示：标签切换与图表初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const achievementTabs = document.querySelectorAll('.achievement-tab');
+            const sections = {
+                '论文': document.getElementById('achievement-papers'),
+                '算法': document.getElementById('achievement-algorithms'),
+                '科创': document.getElementById('achievement-innovation'),
+            };
+            
+            if (achievementTabs.length) {
+                // 初始化：确保算法标签为激活状态，其他为非激活状态
+                achievementTabs.forEach((tab, index) => {
+                    const tabText = tab.textContent.trim();
+                    if (tabText === '算法') {
+                        tab.classList.add('active', 'bg-primary');
+                        tab.classList.remove('bg-gray-custom');
+                    } else {
+                        tab.classList.remove('active', 'bg-primary');
+                        tab.classList.add('bg-gray-custom');
+                    }
+                });
+                
+                achievementTabs.forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        achievementTabs.forEach(t => {
+                            t.classList.remove('active', 'bg-primary');
+                            t.classList.add('bg-gray-custom');
+                        });
+                        this.classList.add('active', 'bg-primary');
+                        this.classList.remove('bg-gray-custom');
+                        Object.values(sections).forEach(el => el && el.classList.add('hidden'));
+                        const target = sections[this.textContent.trim()];
+                        if (target) {
+                            target.classList.remove('hidden');
+                            // 当切换到论文标签时，确保数据已加载
+                            if (this.textContent.trim() === '论文') {
+                                loadPapers();
+                            }
+                            // 当切换到科创标签时，确保数据已加载
+                            if (this.textContent.trim() === '科创') {
+                                loadInnovationProjects();
+                            }
+                        }
+                    });
+                });
+            }
              const chartCanvas = document.getElementById('algorithmChart');
              if (chartCanvas && window.Chart) {
                  const ctx = chartCanvas.getContext('2d');
@@ -2707,10 +2848,10 @@
                     // 添加音效（如果需要）
                     // 可以在这里添加点击音效
                     
-                    // 延迟跳转，让过渡动画完成
-                    setTimeout(() => {
-                        window.location.href = '满屏文字.html';
-                    }, 1500); // 1.5秒后跳转
+                                    // 延迟跳转，让过渡动画完成
+                setTimeout(() => {
+                    window.location.href = '/matrix';
+                }, 1500); // 1.5秒后跳转
                 });
                 
                 // 增强hover效果
@@ -2730,62 +2871,47 @@
         (function() {
             // 页面加载完成后执行
             document.addEventListener('DOMContentLoaded', function() {
-                // 获取当前页面文件名
-                const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+                // 获取当前页面路径
+                const currentPage = window.location.pathname || '/';
                 
                 // 页面映射关系
                 const pageMapping = {
-                    'index.html': {
-                        navSelector: '.logo', // 首页高亮logo
-                        footerText: 'ACM实验室'
+                    '/': {
+                        navSelector: '.logo' // 首页高亮logo
                     },
-                    'Introduction to the Laboratory.html': {
+                    '/introduction': {
                         navText: '实验室概况',
-                        dropdownText: '实验室简介',
-                        footerText: '实验室简介'
+                        dropdownText: '实验室简介'
                     },
-                    'Laboratory Charter.html': {
+                    '/charter': {
                         navText: '实验室概况', 
-                        dropdownText: '实验室章程',
-                        footerText: '实验室章程'
+                        dropdownText: '实验室章程'
                     },
-                    'team.html': {
-                        navText: '团队',
-                        footerText: '团队'
+                    '/team': {
+                        navText: '团队'
                     },
-                    'paper.html': {
+                    '/paper': {
                         navText: '成果性展示',
-                        dropdownText: '论文',
-                        footerText: '论文'
+                        dropdownText: '论文'
                     },
-                    'algorithm.html': {
+                    '/algorithm': {
                         navText: '成果性展示',
-                        dropdownText: '算法', 
-                        footerText: '算法'
+                        dropdownText: '算法'
                     },
-                    'science and technology innovation.html': {
+                    '/innovation': {
                         navText: '成果性展示',
-                        dropdownText: '科创',
-                        footerText: '科创'
+                        dropdownText: '科创'
                     },
-                    'enterprise.html': {
-                        navText: '成果性展示',
-                        dropdownText: '企业',
-                        footerText: '企业'
+                    '/dynamic': {
+                        navText: '动态'
                     },
-                    'dynamic.html': {
-                        navText: '动态',
-                        footerText: '动态'
-                    },
-                    'Recruitment for the Algorithm Group.html': {
+                    '/algorithm-recruitment': {
                         navText: '加入我们',
-                        dropdownText: '算法组招生',
-                        footerText: '算法组招生'
+                        dropdownText: '算法组招生'
                     },
-                    'Project team recruitment.html': {
+                    '/project-recruitment': {
                         navText: '加入我们',
-                        dropdownText: '项目组招生',
-                        footerText: '项目组招生'
+                        dropdownText: '项目组招生'
                     }
                 };
                 
@@ -2819,25 +2945,660 @@
                     }
                 }
                 
-                // 处理页脚高亮
-                if (currentPageInfo.footerText) {
-                    const footerLinks = document.querySelectorAll('.footer-link');
-                    footerLinks.forEach(link => {
-                        if (link.textContent.trim() === currentPageInfo.footerText) {
-                            link.classList.add('active');
-                        }
-                    });
-                }
-                
-                // 特殊处理：如果是首页，高亮页脚的ACM实验室logo
-                if (currentPage === 'index.html') {
-                    const footerLogo = document.querySelector('.footer-logo');
-                    if (footerLogo) {
-                        footerLogo.classList.add('active');
-                    }
-                }
+
             });
         })();
+    </script>
+    
+    <!-- 3D轮柱功能（从 test.html 迁移） -->
+    <script>
+        (function() {
+            // 3D轮柱功能
+            const carousel3d = document.getElementById('carousel3d');
+            const items3d = document.querySelectorAll('.carousel-3d-item');
+            const prev3d = document.getElementById('prev3d');
+            const next3d = document.getElementById('next3d');
+            
+            console.log('3D Carousel elements:', { carousel3d, items3d: items3d.length, prev3d, next3d });
+            
+            if (!carousel3d || !items3d.length || !prev3d || !next3d) {
+                console.error('Missing 3D carousel elements');
+                return;
+            }
+            
+            let currentAngle = 0;
+            const itemCount3d = items3d.length;
+            const angleStep = 360 / itemCount3d;
+            let autoRotateInterval;
+            let isUserInteracting = false;
+            
+            function update3dCarousel() {
+                items3d.forEach((item, index) => {
+                    const angle = currentAngle + index * angleStep;
+                    item.style.transform = `rotateY(${angle}deg) translateZ(400px)`;
+                    item.style.opacity = angle % 360 === 0 ? '1' : '0.6';
+                });
+            }
+            
+            function startAutoRotate() {
+                if (autoRotateInterval) clearInterval(autoRotateInterval);
+                autoRotateInterval = setInterval(() => {
+                    if (!isUserInteracting) {
+                        currentAngle -= angleStep;
+                        update3dCarousel();
+                    }
+                }, 3000); // 每3秒自动旋转一次
+            }
+            
+            function stopAutoRotate() {
+                if (autoRotateInterval) {
+                    clearInterval(autoRotateInterval);
+                    autoRotateInterval = null;
+                }
+            }
+            
+            next3d.addEventListener('click', (e) => {
+                console.log('Next button clicked!');
+                e.preventDefault();
+                e.stopPropagation();
+                isUserInteracting = true;
+                currentAngle -= angleStep;
+                update3dCarousel();
+                stopAutoRotate();
+                setTimeout(() => {
+                    isUserInteracting = false;
+                    startAutoRotate();
+                }, 5000); // 用户操作后5秒重新开始自动旋转
+            });
+            
+            prev3d.addEventListener('click', (e) => {
+                console.log('Prev button clicked!');
+                e.preventDefault();
+                e.stopPropagation();
+                isUserInteracting = true;
+                currentAngle += angleStep;
+                update3dCarousel();
+                stopAutoRotate();
+                setTimeout(() => {
+                    isUserInteracting = false;
+                    startAutoRotate();
+                }, 5000); // 用户操作后5秒重新开始自动旋转
+            });
+            
+            // 鼠标悬停时暂停自动旋转
+            carousel3d.addEventListener('mouseenter', () => {
+                isUserInteracting = true;
+            });
+            
+            carousel3d.addEventListener('mouseleave', () => {
+                isUserInteracting = false;
+            });
+            
+            // 初始化3D轮柱
+            update3dCarousel();
+            startAutoRotate();
+        })();
+    </script>
+    
+    <!-- 动态数据加载功能 -->
+    <script>
+        // 消息提示系统
+        function showMessage(text, type = 'info') {
+            const container = document.getElementById('messageContainer');
+            const message = document.createElement('div');
+            message.className = `message ${type}`;
+            
+            const iconMap = {
+                success: '✓',
+                error: '✕',
+                info: 'ⓘ'
+            };
+            
+            message.innerHTML = `
+                <span class="message-icon">${iconMap[type] || 'ⓘ'}</span>
+                <span>${text}</span>
+            `;
+            
+            container.appendChild(message);
+            
+            // 触发显示动画
+            setTimeout(() => message.classList.add('show'), 100);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                message.classList.remove('show');
+                setTimeout(() => {
+                    if (message.parentNode) {
+                        message.parentNode.removeChild(message);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // 加载团队核心领导数据
+        window.loadTeamLeaders = async function() {
+            try {
+                const response = await fetch('/api/frontend/team-leaders');
+                const leaders = await response.json();
+                
+                const container = document.getElementById('teamLeadersContainer');
+                if (leaders.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-8 col-span-3">
+                            <p class="text-gray-400">暂无团队核心领导数据</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = leaders.map(leader => `
+                    <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
+                        <div class="flex justify-center mb-6">
+                            <div class="w-40 h-40 rounded-full overflow-hidden border-4 border-transparent group-hover:border-${leader.border_color || 'primary'} transition-colors">
+                                <img src="${leader.image_url || 'https://picsum.photos/300/300?random=' + Math.floor(Math.random() * 100)}" alt="${leader.name}，${leader.position}" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                        <h4 class="text-xl font-bold text-center mb-1">${leader.name}</h4>
+                        <p class="text-secondary text-center mb-4">${leader.position}</p>
+                        <p class="text-gray-400 text-center text-sm">
+                            ${leader.description || '暂无个人简介'}
+                        </p>
+                        <div class="flex justify-center mt-6 space-x-4">
+                            ${leader.email ? `<a href="mailto:${leader.email}" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-primary transition-colors" title="发送邮件">
+                                <i class="fa fa-envelope-o"></i>
+                            </a>` : ''}
+                            ${leader.google_scholar ? `<a href="${leader.google_scholar}" target="_blank" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-primary transition-colors" title="Google Scholar">
+                                <i class="fa fa-google"></i>
+                            </a>` : ''}
+                            ${leader.github ? `<a href="${leader.github}" target="_blank" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-primary transition-colors" title="GitHub">
+                                <i class="fa fa-github"></i>
+                            </a>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('加载团队核心领导数据失败:', error);
+                const container = document.getElementById('teamLeadersContainer');
+                container.innerHTML = `
+                    <div class="text-center py-8 col-span-3">
+                        <p class="text-red-400">加载团队核心领导数据失败</p>
+                    </div>
+                `;
+            }
+        };
+
+        // 加载团队成员数据（前8个）
+        window.loadTeamMembers = async function() {
+            try {
+                const response = await fetch('/api/team');
+                const members = await response.json();
+                
+                // 只取前8个成员，保持与管理页面的顺序一致
+                const topMembers = members.slice(0, 8);
+                
+                const container = document.getElementById('teamMembersContainer');
+                if (topMembers.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-8 col-span-4">
+                            <p class="text-gray-400">暂无团队成员数据</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = topMembers.map(member => `
+                    <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
+                        <div class="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 border-2 border-transparent group-hover:border-primary transition-colors">
+                            <img src="${member.img || member.image_url || 'https://picsum.photos/200/200?random=' + Math.floor(Math.random() * 100)}" alt="${member.name || '未知成员'}" class="w-full h-full object-cover">
+                        </div>
+                        <h5 class="font-semibold">${member.name || '未知成员'}</h5>
+                        <p class="text-sm text-secondary">${member.position || member.role || '成员'}</p>
+                        ${member.desc ? `<p class="text-xs text-gray-400 mt-2">${member.desc}</p>` : ''}
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('加载团队成员数据失败:', error);
+                const container = document.getElementById('teamMembersContainer');
+                container.innerHTML = `
+                    <div class="text-center py-8 col-span-4">
+                        <p class="text-red-400">加载团队成员数据失败</p>
+                    </div>
+                `;
+            }
+        };
+
+        // 加载论文数据
+        window.loadPapers = async function() {
+            try {
+                const response = await fetch('/api/frontend/papers');
+                const papers = await response.json();
+                
+                const container = document.getElementById('papersContainer');
+                if (papers.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-8 col-span-3">
+                            <p class="text-gray-400">暂无论文数据</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const papersHtml = papers.map(paper => `
+                    <div class="bg-dark rounded-xl overflow-hidden group hover:shadow-lg hover:shadow-primary/20 transition-all">
+                        <div class="h-48 bg-gray-custom flex items-center justify-center p-6">
+                            <div class="text-center">
+                                <i class="fa fa-file-text-o text-6xl text-primary/70 group-hover:text-primary transition-colors"></i>
+                                <p class="mt-4 text-gray-400">${paper.journal || '暂无期刊信息'}</p>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <span class="inline-block px-3 py-1 bg-primary/20 text-primary text-xs rounded-full mb-3">${paper.year || '未知年份'}</span>
+                            <h4 class="text-xl font-semibold mb-3 group-hover:text-primary transition-colors">${paper.title || '未命名论文'}</h4>
+                            <p class="text-gray-400 text-sm mb-4">${paper.abstract || '暂无摘要'}</p>
+                            <div class="flex justify-between items-center">
+                                <p class="text-sm text-gray-500">${(paper.authors || []).join(', ') || '未知作者'}</p>
+                                <a href="/paper" class="text-secondary hover:text-white transition-colors">查看详情</a>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                container.innerHTML = papersHtml;
+            } catch (error) {
+                console.error('加载论文数据失败:', error);
+                const container = document.getElementById('papersContainer');
+                container.innerHTML = `
+                    <div class="text-center py-8 col-span-3">
+                        <p class="text-red-400">加载论文数据失败</p>
+                    </div>
+                `;
+            }
+        };
+
+        // 加载科创成果数据
+        window.loadInnovationProjects = async function() {
+            try {
+                const response = await fetch('/api/frontend/innovation-projects');
+                const projects = await response.json();
+                
+                const container = document.getElementById('innovationProjectsContainer');
+                if (projects.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-8">
+                            <p class="text-gray-400">暂无科创成果数据</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // 显示第一个项目作为主要项目
+                const mainProject = projects[0];
+                const otherProjects = projects.slice(1);
+                
+                let html = `
+                    <div class="grid md:grid-cols-2 gap-8 mb-12">
+                        <div class="rounded-xl overflow-hidden">
+                            <img src="${mainProject.image_url || 'https://picsum.photos/600/400?random=30'}" alt="${mainProject.title}" class="w-full h-auto">
+                        </div>
+                        <div>
+                            <span class="inline-block px-3 py-1 bg-accent/20 text-accent text-xs rounded-full mb-3">${mainProject.category}</span>
+                            <h4 class="text-2xl font-semibold mb-4">${mainProject.title}</h4>
+                            <p class="text-gray-300 mb-6">
+                                ${mainProject.description}
+                            </p>
+                            ${mainProject.tags ? `
+                                <div class="flex flex-wrap gap-2 mb-6">
+                                    ${mainProject.tags.split(',').map(tag => `<span class="px-3 py-1 bg-gray-custom rounded-full text-sm">${tag.trim()}</span>`).join('')}
+                                </div>
+                            ` : ''}
+                            ${mainProject.detail_url ? `
+                                <a href="${mainProject.detail_url}" class="inline-flex items-center px-6 py-3 bg-accent text-white rounded-full hover:bg-accent/80 transition-colors">
+                                    了解项目详情
+                                    <i class="fa fa-arrow-right ml-2"></i>
+                                </a>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                
+                // 显示其他项目
+                if (otherProjects.length > 0) {
+                    html += `
+                        <div class="grid md:grid-cols-3 gap-6">
+                            ${otherProjects.map(project => `
+                                <div class="bg-dark rounded-xl overflow-hidden group">
+                                    <div class="h-40 overflow-hidden">
+                                        <img src="${project.image_url || 'https://picsum.photos/400/300?random=' + Math.floor(Math.random() * 100)}" alt="${project.title}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                    </div>
+                                    <div class="p-5">
+                                        <h5 class="text-lg font-semibold mb-2">${project.title}</h5>
+                                        <p class="text-gray-400 text-sm mb-3">${project.description}</p>
+                                        ${project.detail_url ? `<a href="${project.detail_url}" class="text-sm text-secondary hover:text-white transition-colors">查看详情 →</a>` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('加载科创成果数据失败:', error);
+                const container = document.getElementById('innovationProjectsContainer');
+                container.innerHTML = `
+                    <div class="text-center py-8">
+                        <p class="text-red-400">加载科创成果数据失败</p>
+                    </div>
+                `;
+            }
+        };
+
+        // 加载活动数据
+        window.loadActivities = async function() {
+            try {
+                const response = await fetch('/api/frontend/activities');
+                const activities = await response.json();
+                
+                const container = document.getElementById('activitiesContainer');
+                if (activities.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-8">
+                            <p class="text-gray-400">暂无实验室动态数据</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const activitiesHtml = activities.map(activity => `
+                    <div class="timeline-item">
+                        <div class="timeline-date">${activity.formatted_date || '未知日期'}</div>
+                        <h3 class="timeline-title">${activity.title || '未命名活动'}</h3>
+                        <p class="timeline-desc">${activity.excerpt || '暂无描述'}</p>
+                    </div>
+                `).join('');
+                
+                container.innerHTML = activitiesHtml;
+            } catch (error) {
+                console.error('加载活动数据失败:', error);
+                const container = document.getElementById('activitiesContainer');
+                container.innerHTML = `
+                    <div class="text-center py-8">
+                        <p class="text-red-400">加载活动数据失败</p>
+                    </div>
+                `;
+            }
+        };
+
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载动态数据
+            loadTeamLeaders();
+            loadTeamMembers(); // 加载团队成员数据
+            loadActivities(); // 加载活动数据
+            // 初始化时也加载论文和科创数据，确保数据已准备好
+            loadPapers();
+            loadInnovationProjects();
+            
+            // 延迟设置页面类型，确保Socket.IO已经初始化
+            setTimeout(function() {
+                if (typeof setCurrentPage === 'function') {
+                    setCurrentPage('home');
+                }
+            }, 1500);
+            
+            // 设置实时更新系统
+            setTimeout(function() {
+                setupRealtimeUpdates();
+            }, 2000); // 等待Socket.IO加载完成
+            
+            // 通知管理后台页面已准备就绪
+            try {
+                if (window.opener && !window.opener.closed) {
+                    window.opener.postMessage({
+                        type: 'FRONTEND_READY',
+                        timestamp: Date.now()
+                    }, '*');
+                }
+            } catch (e) {
+                console.log('无法通知管理后台页面');
+            }
+        });
+        
+        // 监听来自管理后台的更新消息
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'INNOVATION_PROJECTS_UPDATED') {
+                console.log('收到管理后台更新通知，刷新科创成果数据');
+                loadInnovationProjects();
+            }
+            if (event.data && event.data.type === 'PAPERS_UPDATED') {
+                console.log('收到管理后台更新通知，刷新论文数据');
+                loadPapers();
+            }
+            if (event.data && event.data.type === 'TEAM_LEADERS_UPDATED') {
+                console.log('收到管理后台更新通知，刷新团队核心领导数据');
+                loadTeamLeaders();
+            }
+            if (event.data && event.data.type === 'TEAM_MEMBERS_UPDATED') {
+                console.log('收到管理后台更新通知，刷新团队成员数据');
+                loadTeamMembers();
+            }
+            if (event.data && event.data.type === 'ACTIVITIES_UPDATED') {
+                console.log('收到管理后台更新通知，刷新活动数据');
+                loadActivities();
+            }
+        });
+        
+        // 实时更新系统 - 新增
+        function setupRealtimeUpdates() {
+            let lastUpdateTime = 0;
+            const updateCooldown = 500; // 500毫秒冷却时间
+            
+            // 防抖函数
+            function debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+                }
+            
+            // 即时更新函数
+            function immediateUpdate(type, operation) {
+                console.log(`🚀 首页执行即时更新: ${type}, 操作: ${operation}`);
+                
+                const startTime = Date.now();
+                
+                if (type === 'team_leaders') {
+                    loadTeamLeaders().then(() => {
+                        const duration = Date.now() - startTime;
+                        console.log(`团队核心领导数据更新完成，耗时: ${duration}ms`);
+                        showMessage(`团队核心领导数据已更新 (${operation})`, 'info');
+                    });
+                } else if (type === 'team_members') {
+                    loadTeamMembers().then(() => {
+                        const duration = Date.now() - startTime;
+                        console.log(`团队成员数据更新完成，耗时: ${duration}ms`);
+                        showMessage(`团队成员数据已更新 (${operation})`, 'info');
+                    });
+                } else if (type === 'papers') {
+                    loadPapers().then(() => {
+                        const duration = Date.now() - startTime;
+                        console.log(`论文数据更新完成，耗时: ${duration}ms`);
+                        showMessage(`论文数据已更新 (${operation})`, 'info');
+                    });
+                } else if (type === 'innovation') {
+                    loadInnovationProjects().then(() => {
+                        const duration = Date.now() - startTime;
+                        console.log(`科创成果数据更新完成，耗时: ${duration}ms`);
+                        showMessage(`科创成果数据已更新 (${operation})`, 'info');
+                    });
+                } else if (type === 'activities') {
+                    loadActivities().then(() => {
+                        const duration = Date.now() - startTime;
+                        console.log(`活动数据更新完成，耗时: ${duration}ms`);
+                        showMessage(`活动数据已更新 (${operation})`, 'info');
+                    });
+                }
+            }
+            
+            // Socket.IO实时刷新
+            if (typeof socket !== 'undefined' && socket) {
+                socket.on('page_refresh', function(data) {
+                    const now = Date.now();
+                    if (now - lastUpdateTime < updateCooldown) {
+                        console.log('⏱️ Socket.IO更新过于频繁，跳过此次更新');
+                        return;
+                    }
+                    lastUpdateTime = now;
+                    
+                    console.log('首页收到数据更新通知:', data);
+                    
+                    if (data.page === 'home' || data.page === 'all') {
+                        console.log('刷新首页数据...');
+                        
+                        // 根据操作类型决定更新策略
+                        if (data.isReorder || data.type === 'reordered') {
+                            setTimeout(() => {
+                                immediateUpdate('team_members', 'reordered');
+                                immediateUpdate('papers', 'reordered');
+                                immediateUpdate('innovation', 'reordered');
+                            }, 800);
+                        } else {
+                            // 其他操作立即更新
+                            immediateUpdate('team_members', data.operation || 'updated');
+                            immediateUpdate('papers', data.operation || 'updated');
+                            immediateUpdate('innovation', data.operation || 'updated');
+                        }
+                    }
+                });
+                
+                // 监听连接状态
+                socket.on('connect', function() {
+                    console.log('首页Socket.IO连接成功，实时更新已启用');
+                    showMessage('实时数据同步已连接', 'success');
+                });
+                
+                socket.on('disconnect', function() {
+                    console.log('首页Socket.IO连接断开');
+                });
+            }
+            
+            // 监听存储变化事件（多标签页同步）
+            window.addEventListener('storage', (e) => {
+                const now = Date.now();
+                if (now - lastUpdateTime < updateCooldown) {
+                    console.log('⏱️ 存储事件更新过于频繁，跳过此次更新');
+                    return;
+                }
+                lastUpdateTime = now;
+                
+                if (e.key === 'team_data_updated') {
+                    console.log('检测到其他标签页团队成员数据更新，刷新首页团队数据');
+                    immediateUpdate('team_members', 'cross-tab-update');
+                }
+                
+                if (e.key === 'papers_data_updated') {
+                    console.log('检测到其他标签页论文数据更新，刷新首页论文数据');
+                    immediateUpdate('papers', 'cross-tab-update');
+                }
+                
+                if (e.key === 'innovation_data_updated') {
+                    console.log('检测到其他标签页科创数据更新，刷新首页科创数据');
+                    immediateUpdate('innovation', 'cross-tab-update');
+                }
+            });
+            
+            // 定期检查数据更新（备用方案）
+            let lastCheckTime = 0;
+            const checkInterval = 30000; // 30秒检查一次
+            
+            setInterval(async () => {
+                const now = Date.now();
+                if (now - lastCheckTime < checkInterval) {
+                    return;
+                }
+                lastCheckTime = now;
+                
+                // 只在页面可见时进行检查
+                if (document.hidden) {
+                    console.log('⏱️ 首页不可见，跳过定期检查');
+                    return;
+                }
+                
+                try {
+                    // 并行检查数据更新
+                    const [teamRes, papersRes, innovationRes] = await Promise.all([
+                        fetch('/api/team'),
+                        fetch('/api/frontend/papers'),
+                        fetch('/api/frontend/innovation-projects')
+                    ]);
+                    
+                    // 检查团队成员数据
+                    if (teamRes.ok) {
+                        const newTeamData = await teamRes.json();
+                        if (window.lastTeamData && JSON.stringify(window.lastTeamData) !== JSON.stringify(newTeamData)) {
+                            console.log('首页检测到团队成员数据变化，自动更新...');
+                            window.lastTeamData = newTeamData;
+                            loadTeamMembers();
+                        } else if (!window.lastTeamData) {
+                            window.lastTeamData = newTeamData;
+                        }
+                    }
+                    
+                    // 检查论文数据
+                    if (papersRes.ok) {
+                        const newPapersData = await papersRes.json();
+                        if (window.lastPapersData && JSON.stringify(window.lastPapersData) !== JSON.stringify(newPapersData)) {
+                            console.log('首页检测到论文数据变化，自动更新...');
+                            window.lastPapersData = newPapersData;
+                            loadPapers();
+                        } else if (!window.lastPapersData) {
+                            window.lastPapersData = newPapersData;
+                        }
+                    }
+                    
+                    // 检查科创数据
+                    if (innovationRes.ok) {
+                        const newInnovationData = await innovationRes.json();
+                        if (window.lastInnovationData && JSON.stringify(window.lastInnovationData) !== JSON.stringify(newInnovationData)) {
+                            console.log('首页检测到科创数据变化，自动更新...');
+                            window.lastInnovationData = newInnovationData;
+                            loadInnovationProjects();
+                        } else if (!window.lastInnovationData) {
+                            window.lastInnovationData = newInnovationData;
+                        }
+                    }
+                } catch (err) {
+                    console.error('首页定期检查数据更新失败:', err);
+                }
+            }, checkInterval);
+        }
+        
+        // 使用统一的访问统计追踪系统
+        // 追踪系统已在 /static/js/analytics.js 中自动初始化
+        
+        // 延迟加载Socket.IO
+        setTimeout(() => {
+            const socketScript = document.createElement('script');
+            socketScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js';
+            socketScript.onload = () => {
+                const clientScript = document.createElement('script');
+                clientScript.src = '/static/socket-client.js';
+                document.head.appendChild(clientScript);
+            };
+            document.head.appendChild(socketScript);
+        }, 2000); // 页面加载完成2秒后加载WebSocket
+        
+        // 加载性能监控器（开发环境）
+        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+            const perfScript = document.createElement('script');
+            perfScript.src = '/static/js/performance-monitor.js';
+            document.head.appendChild(perfScript);
+        }
     </script>
        </body>
    </html>

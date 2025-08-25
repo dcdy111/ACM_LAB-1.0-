@@ -7,8 +7,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Exo+2:wght@300;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/v4-shims.min.css">
-<link rel="stylesheet" href="assets/highlight.css">
-<script defer src="assets/highlight.js"></script>
+<link rel="stylesheet" href="/static/highlight.css">
+<script defer src="/static/highlight.js"></script>
 
     <style>
         :root {
@@ -643,6 +643,104 @@
             50% { opacity: 1; }
             100% { opacity: 0.6; }
         }
+
+        /* ========================= 统一滚动条美化样式 ========================= */
+        /* 全局滚动条 - 竖直方向 */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        
+        /* 滚动条轨道 */
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            border: 1px solid rgba(58, 134, 255, 0.1);
+        }
+        
+        /* 滚动条滑块 */
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #3a86ff 0%, #00ffcc 50%, #b967ff 100%);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(58, 134, 255, 0.2);
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #00ffcc 0%, #ff2d75 50%, #3a86ff 100%);
+            box-shadow: 0 4px 15px rgba(58, 134, 255, 0.4);
+            transform: scale(1.05);
+        }
+        
+        /* 滚动条箭头按钮 */
+        ::-webkit-scrollbar-button {
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(45deg, #3a86ff, #00ffcc);
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        /* 竖直滚动条上箭头 */
+        ::-webkit-scrollbar-button:vertical:start:decrement {
+            background: linear-gradient(45deg, #3a86ff, #00ffcc),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M7 14l5-5 5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 竖直滚动条下箭头 */
+        ::-webkit-scrollbar-button:vertical:end:increment {
+            background: linear-gradient(45deg, #3a86ff, #00ffcc),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M7 10l5 5 5-5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 水平滚动条左箭头 */
+        ::-webkit-scrollbar-button:horizontal:start:decrement {
+            background: linear-gradient(45deg, #3a86ff, #00ffcc),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M14 7l-5 5 5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 水平滚动条右箭头 */
+        ::-webkit-scrollbar-button:horizontal:end:increment {
+            background: linear-gradient(45deg, #3a86ff, #00ffcc),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M10 7l5 5-5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 箭头按钮悬停效果 */
+        ::-webkit-scrollbar-button:hover {
+            background: linear-gradient(45deg, #ff2d75, #b967ff) !important;
+            box-shadow: 0 0 10px rgba(58, 134, 255, 0.6);
+            transform: scale(1.1);
+        }
+        
+        /* 箭头按钮点击效果 */
+        ::-webkit-scrollbar-button:active {
+            background: linear-gradient(45deg, #00ffcc, #3a86ff) !important;
+            transform: scale(0.95);
+        }
+        
+        /* 滚动条角落 */
+        ::-webkit-scrollbar-corner {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            border: 1px solid rgba(58, 134, 255, 0.1);
+        }
+        
+        /* Firefox滚动条样式 */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #3a86ff rgba(255, 255, 255, 0.08);
+        }
+        
+        /* 移动端滚动条优化 */
+        @media (max-width: 768px) {
+            ::-webkit-scrollbar {
+                width: 6px;
+                height: 6px;
+            }
+        }
+        /* ========================= 滚动条样式结束 ========================= */
     </style>
 </head>
 <body>
@@ -651,37 +749,38 @@
     
     <!-- 导航栏 -->
     <nav class="navbar">
-        <a href="index.html" class="logo">ACM LAB</a>
+        <a href="/" class="logo">ACM LAB</a>
         <div class="nav-links">
             <div class="dropdown">
-                <a href="Introduction to the Laboratory.html" class="nav-link">实验室概况</a>
+                <a href="/introduction" class="nav-link">实验室概况</a>
                 <div class="dropdown-content">
-                    <a href="Introduction to the Laboratory.html" class="dropdown-link">实验室简介</a>
-                    <a href="Laboratory Charter.html" class="dropdown-link">实验室章程</a>
+                    <a href="/introduction" class="dropdown-link">实验室简介</a>
+					<a href="/charter" class="dropdown-link">实验室章程</a>
                 </div>
             </div>
             
-            <a href="team.html" class="nav-link">团队</a>
+            <a href="/team" class="nav-link">团队</a>
             
             <div class="dropdown">
-                <a href="paper.html" class="nav-link">成果性展示</a>
+                <a href="/paper" class="nav-link">成果性展示</a>
                 <div class="dropdown-content">
-                    <a href="paper.html" class="dropdown-link">论文</a>
-                    <a href="algorithm.html" class="dropdown-link">算法</a>
-                    <a href="science and technology innovation.html" class="dropdown-link">科创</a>
-                    <a href="enterprise.html" class="dropdown-link">企业</a>
+                    <a href="/paper" class="dropdown-link">论文</a>
+					<a href="/algorithm" class="dropdown-link">算法</a>
+					<a href="/innovation" class="dropdown-link">科创</a>
                 </div>
             </div>
             
-            <a href="dynamic.html" class="nav-link">动态</a>
+            <a href="/dynamic" class="nav-link">动态</a>
             
             <div class="dropdown">
                 <a href="#footer" class="nav-link">加入我们</a>
                 <div class="dropdown-content">
-                    <a href="Recruitment for the Algorithm Group.html" class="dropdown-link">算法组招生</a>
-                    <a href="Project team recruitment.html" class="dropdown-link">项目组招生</a>
+                    <a href="/algorithm-recruitment" class="dropdown-link">算法组招生</a>
+                    <a href="/project-recruitment" class="dropdown-link">项目组招生</a>
                 </div>
             </div>
+            
+            <a href="/admin" class="nav-link">管理员登录</a>
         </div>
         <div class="menu-toggle">☰</div>
         </nav>
@@ -784,27 +883,27 @@
     
    <!-- 页脚 -->
    <footer id="footer" class="footer">
-    <a href="index.html" class="footer-logo">ACM实验室</a>
+    <a href="/" class="footer-logo">ACM实验室</a>
     
     <div class="footer-links">
-        <a href="Introduction to the Laboratory.html" class="footer-link">实验室简介</a>
-        <a href="Laboratory Charter.html" class="footer-link">实验室章程</a>
-        <a href="team.html" class="footer-link">团队</a>
-        <a href="paper.html" class="footer-link">论文</a>
-        <a href="algorithm.html" class="footer-link">算法</a>
-        <a href="science and technology innovation.html" class="footer-link">科创</a>
-        <a href="enterprise.html" class="footer-link">企业</a>
-        <a href="dynamic.html" class="footer-link">动态</a>
-        <a href="Recruitment for the Algorithm Group.html" class="footer-link">算法组招生</a>
-        <a href="Project team recruitment.html" class="footer-link">项目组招生</a>
+        <a href="/introduction" class="footer-link">实验室简介</a>
+			<a href="/charter" class="footer-link">实验室章程</a>
+			<a href="/team" class="footer-link">团队</a>
+			<a href="/paper" class="footer-link">论文</a>
+			<a href="/algorithm" class="footer-link">算法</a>
+			<a href="/innovation" class="footer-link">科创</a>
+			<a href="/dynamic" class="footer-link">动态</a>
+        <a href="/algorithm-recruitment" class="footer-link">算法组招生</a>
+			<a href="/project-recruitment" class="footer-link">项目组招生</a>
     </div>
     
     <div class="footer-social">
         <a href="#" class="social-icon" title="微信"><i class="fab fa-weixin"></i></a>
-        <a href="#" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
+        <a href="https://s1.imagehub.cc/images/2025/08/22/9315640750c8f60ec4617fdb9c250c51.jpg" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
+        <a href="https://s1.imagehub.cc/images/2025/08/22/45dc27e11b83feb736e0567c91bc4488.jpg" class="social-icon" title="小红书"><i class="fab fa-heart"></i></a>
         <a href="#" class="social-icon" title="GitHub"><i class="fab fa-github"></i></a>
         <a href="https://mp.weixin.qq.com/s/your-wechat-official-account" class="social-icon" title="微信公众号"><i class="fas fa-newspaper"></i></a>
-        <a href="https://space.bilibili.com/your-bilibili-id" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
+        <a href="https://space.bilibili.com/1599858052?spm_id_from=333.788.upinfo.head.click" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
         <a href="#" class="social-icon" title="邮箱"><i class="fas fa-envelope"></i></a>
     </div>
     

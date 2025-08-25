@@ -7,8 +7,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Exo+2:wght@300;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/v4-shims.min.css">
-<link rel="stylesheet" href="assets/highlight.css">
-<script defer src="assets/highlight.js"></script>
+<link rel="stylesheet" href="/static/highlight.css">
+<script defer src="/static/highlight.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+<script src="/static/socket-client.js"></script>
     
     <!-- 引入Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -719,6 +721,42 @@
             50% { background-position: 100% 50%; }
         }
 
+        /* 消息提示系统 */
+        .message-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            max-width: 400px;
+        }
+
+        .message {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-left: 4px solid;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(450px);
+            transition: transform 0.3s ease;
+        }
+
+        .message.show {
+            transform: translateX(0);
+        }
+
+        .message.success { border-left-color: #22c55e; color: #166534; }
+        .message.error { border-left-color: #ef4444; color: #dc2626; }
+        .message.info { border-left-color: #3b82f6; color: #1d4ed8; }
+
+        .message-icon {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
         /* 响应式设计 */
         @media (max-width: 768px) {
             .hero h1 {
@@ -738,6 +776,179 @@
                 right: 1rem;
             }
         }
+
+        /* ========================= 统一滚动条美化样式 ========================= */
+        /* 全局滚动条 - 竖直方向 */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        
+        /* 滚动条轨道 */
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            border: 1px solid rgba(58, 134, 255, 0.1);
+        }
+        
+        /* 滚动条滑块 */
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent2) 100%);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(58, 134, 255, 0.2);
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 50%, var(--primary) 100%);
+            box-shadow: 0 4px 15px rgba(58, 134, 255, 0.4);
+            transform: scale(1.05);
+        }
+        
+        /* 滚动条箭头按钮 */
+        ::-webkit-scrollbar-button {
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        /* 竖直滚动条上箭头 */
+        ::-webkit-scrollbar-button:vertical:start:decrement {
+            background: linear-gradient(45deg, var(--primary), var(--secondary)),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M7 14l5-5 5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 竖直滚动条下箭头 */
+        ::-webkit-scrollbar-button:vertical:end:increment {
+            background: linear-gradient(45deg, var(--primary), var(--secondary)),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M7 10l5 5 5-5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 水平滚动条左箭头 */
+        ::-webkit-scrollbar-button:horizontal:start:decrement {
+            background: linear-gradient(45deg, var(--primary), var(--secondary)),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M14 7l-5 5 5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 水平滚动条右箭头 */
+        ::-webkit-scrollbar-button:horizontal:end:increment {
+            background: linear-gradient(45deg, var(--primary), var(--secondary)),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M10 7l5 5-5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 箭头按钮悬停效果 */
+        ::-webkit-scrollbar-button:hover {
+            background: linear-gradient(45deg, var(--accent), var(--accent2)) !important;
+            box-shadow: 0 0 10px rgba(58, 134, 255, 0.6);
+            transform: scale(1.1);
+        }
+        
+        /* 箭头按钮点击效果 */
+        ::-webkit-scrollbar-button:active {
+            background: linear-gradient(45deg, var(--secondary), var(--primary)) !important;
+            transform: scale(0.95);
+        }
+        
+        /* 滚动条角落 */
+        ::-webkit-scrollbar-corner {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            border: 1px solid rgba(58, 134, 255, 0.1);
+        }
+        
+        /* 代码块滚动条样式 */
+        .code-block::-webkit-scrollbar,
+        .highlight::-webkit-scrollbar,
+        pre::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        .code-block::-webkit-scrollbar-track,
+        .highlight::-webkit-scrollbar-track,
+        pre::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+        }
+        
+        .code-block::-webkit-scrollbar-thumb,
+        .highlight::-webkit-scrollbar-thumb,
+        pre::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .code-block::-webkit-scrollbar-thumb:hover,
+        .highlight::-webkit-scrollbar-thumb:hover,
+        pre::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(45deg, var(--accent), var(--accent2));
+            box-shadow: 0 0 8px rgba(185, 103, 255, 0.5);
+            transform: scale(1.05);
+        }
+        
+        /* 表格滚动条样式 */
+        table::-webkit-scrollbar,
+        .table-wrapper::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        table::-webkit-scrollbar-track,
+        .table-wrapper::-webkit-scrollbar-track {
+            background: rgba(58, 134, 255, 0.1);
+            border-radius: 3px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+        }
+        
+        table::-webkit-scrollbar-thumb,
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        table::-webkit-scrollbar-thumb:hover,
+        .table-wrapper::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            box-shadow: 0 0 6px rgba(0, 255, 204, 0.6);
+            transform: scale(1.1);
+        }
+        
+        /* Firefox滚动条样式 */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) rgba(255, 255, 255, 0.08);
+        }
+        
+        /* 移动端滚动条优化 */
+        @media (max-width: 768px) {
+            ::-webkit-scrollbar {
+                width: 6px;
+                height: 6px;
+            }
+            
+            .code-block::-webkit-scrollbar,
+            .highlight::-webkit-scrollbar,
+            pre::-webkit-scrollbar {
+                width: 4px;
+                height: 4px;
+            }
+            
+            table::-webkit-scrollbar,
+            .table-wrapper::-webkit-scrollbar {
+                width: 3px;
+                height: 3px;
+            }
+        }
+        /* ========================= 滚动条样式结束 ========================= */
     </style>
 </head>
 <body>
@@ -746,285 +957,46 @@
     
     <!-- 导航栏 -->
     <nav class="navbar">
-        <a href="index.html" class="logo">ACM LAB</a>
+        <a href="/" class="logo">ACM LAB</a>
         <div class="nav-links">
             <div class="dropdown">
-                <a href="Introduction to the Laboratory.html" class="nav-link">实验室概况</a>
+                <a href="/introduction" class="nav-link">实验室概况</a>
                 <div class="dropdown-content">
-                    <a href="Introduction to the Laboratory.html" class="dropdown-link">实验室简介</a>
-                    <a href="Laboratory Charter.html" class="dropdown-link">实验室章程</a>
+                    <a href="/introduction" class="dropdown-link">实验室简介</a>
+                    <a href="/charter" class="dropdown-link">实验室章程</a>
                 </div>
             </div>
             
-            <a href="team.html" class="nav-link">团队</a>
+            <a href="/team" class="nav-link">团队</a>
             
             <div class="dropdown">
-                <a href="paper.html" class="nav-link">成果性展示</a>
+                <a href="/paper" class="nav-link">成果性展示</a>
                 <div class="dropdown-content">
-                    <a href="paper.html" class="dropdown-link">论文</a>
-                    <a href="algorithm.html" class="dropdown-link">算法</a>
-                    <a href="science and technology innovation.html" class="dropdown-link">科创</a>
-                    <a href="enterprise.html" class="dropdown-link">企业</a>
+                    <a href="/paper" class="dropdown-link">论文</a>
+                    <a href="/algorithm" class="dropdown-link">算法</a>
+                    <a href="/innovation" class="dropdown-link">科创</a>
                 </div>
             </div>
             
-            <a href="dynamic.html" class="nav-link">动态</a>
+            <a href="/dynamic" class="nav-link">动态</a>
             
             <div class="dropdown">
                 <a href="#footer" class="nav-link">加入我们</a>
                 <div class="dropdown-content">
-                    <a href="Recruitment for the Algorithm Group.html" class="dropdown-link">算法组招生</a>
-                    <a href="Project team recruitment.html" class="dropdown-link">项目组招生</a>
+                    <a href="/algorithm-recruitment" class="dropdown-link">算法组招生</a>
+                    <a href="/project-recruitment" class="dropdown-link">项目组招生</a>
                 </div>
             </div>
+            
+            <a href="/admin" class="nav-link">管理员登录</a>
         </div>
         <div class="menu-toggle">☰</div>
         </nav>
-    
-    <!-- 新增：现代风格论文发表部分 -->
-    <section id="modern-publications" class="py-20 relative">
-        <div class="container mx-auto px-4">
-            <div class="text-center mb-16">
-                <h2 class="text-[clamp(1.8rem,5vw,3rem)] font-bold mb-4 text-glow gradient-text">前沿论文发表</h2>
-                <div class="w-32 h-1 bg-gradient-to-r from-cyber-cyan to-transparent mx-auto"></div>
-                <p class="mt-6 text-cyber-silver/70 max-w-2xl mx-auto">
-                    实验室成员在国际顶级期刊和会议上发表多篇论文，推动算法研究和应用的发展
-                </p>
-            </div>
-            
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <!-- 左侧：最新论文列表 -->
-                <div class="glass-effect rounded-lg p-6 neon-border">
-                    <h3 class="text-2xl font-bold mb-6 text-cyber-cyan">最新发表论文</h3>
-                    
-                    <div class="space-y-6">
-                        <!-- 论文1 -->
-                        <div class="publication-item p-4 border border-cyber-cyan/20 rounded-lg hover:border-cyber-cyan transition-colors group cursor-pointer">
-                            <div class="flex justify-between items-start mb-3">
-                                <h4 class="text-lg font-semibold group-hover:text-cyber-cyan transition-colors">基于深度学习的动态规划优化算法研究</h4>
-                                <span class="text-xs bg-cyber-purple/20 text-cyber-purple px-2 py-1 rounded">2023</span>
-                            </div>
-                            
-                            <p class="text-sm text-cyber-silver/70 mb-4 line-clamp-2">
-                                提出了一种结合深度学习和动态规划的新型优化算法，在多个测试集上表现出比传统算法更高的效率和精度。
-                            </p>
-                            
-                            <div class="flex flex-wrap gap-2 mb-4">
-                                <span class="text-xs bg-cyber-blue/50 text-cyber-silver/80 px-2 py-0.5 rounded">深度学习</span>
-                                <span class="text-xs bg-cyber-blue/50 text-cyber-silver/80 px-2 py-0.5 rounded">动态规划</span>
-                                <span class="text-xs bg-cyber-blue/50 text-cyber-silver/80 px-2 py-0.5 rounded">优化算法</span>
-                            </div>
-                            
-                            <div class="flex justify-between items-center">
-                                <div class="text-sm text-cyber-silver/60">
-                                    <span>α, β, γ</span>
-                                </div>
-                                <span class="text-xs text-cyber-cyan">
-                                    <i class="fa fa-file-pdf-o mr-1"></i> 查看PDF
-                                </span>
-                            </div>
-                        </div>
-                        
-                        <!-- 论文2 -->
-                        <div class="publication-item p-4 border border-cyber-cyan/20 rounded-lg hover:border-cyber-cyan transition-colors group cursor-pointer">
-                            <div class="flex justify-between items-start mb-3">
-                                <h4 class="text-lg font-semibold group-hover:text-cyber-cyan transition-colors">图神经网络在组合优化问题中的应用</h4>
-                                <span class="text-xs bg-cyber-purple/20 text-cyber-purple px-2 py-1 rounded">2023</span>
-                            </div>
-                            
-                            <p class="text-sm text-cyber-silver/70 mb-4 line-clamp-2">
-                                探索了图神经网络在解决NP难组合优化问题中的潜力，提出了一种端到端的学习框架，在TSP等问题上取得突破性进展。
-                            </p>
-                            
-                            <div class="flex flex-wrap gap-2 mb-4">
-                                <span class="text-xs bg-cyber-blue/50 text-cyber-silver/80 px-2 py-0.5 rounded">图神经网络</span>
-                                <span class="text-xs bg-cyber-blue/50 text-cyber-silver/80 px-2 py-0.5 rounded">组合优化</span>
-                                <span class="text-xs bg-cyber-blue/50 text-cyber-silver/80 px-2 py-0.5 rounded">TSP</span>
-                            </div>
-                            
-                            <div class="flex justify-between items-center">
-                                <div class="text-sm text-cyber-silver/60">
-                                    <span>δ, ε, ζ</span>
-                                </div>
-                                <span class="text-xs text-cyber-cyan">
-                                    <i class="fa fa-file-pdf-o mr-1"></i> 查看PDF
-                                </span>
-                            </div>
-                        </div>
-                        
-                        <!-- 论文3 -->
-                        <div class="publication-item p-4 border border-cyber-cyan/20 rounded-lg hover:border-cyber-cyan transition-colors group cursor-pointer">
-                            <div class="flex justify-between items-start mb-3">
-                                <h4 class="text-lg font-semibold group-hover:text-cyber-cyan transition-colors">大规模数据下的近似算法设计与分析</h4>
-                                <span class="text-xs bg-cyber-purple/20 text-cyber-purple px-2 py-1 rounded">2022</span>
-                            </div>
-                            
-                            <p class="text-sm text-cyber-silver/70 mb-4 line-clamp-2">
-                                针对大规模数据场景，设计了一系列高效的近似算法，并通过理论分析和实验验证了算法的性能保证和实际效果。
-                            </p>
-                            
-                            <div class="flex flex-wrap gap-2 mb-4">
-                                <span class="text-xs bg-cyber-blue/50 text-cyber-silver/80 px-2 py-0.5 rounded">近似算法</span>
-                                <span class="text-xs bg-cyber-blue/50 text-cyber-silver/80 px-2 py-0.5 rounded">大数据</span>
-                                <span class="text-xs bg-cyber-blue/50 text-cyber-silver/80 px-2 py-0.5 rounded">算法分析</span>
-                            </div>
-                            
-                            <div class="flex justify-between items-center">
-                                <div class="text-sm text-cyber-silver/60">
-                                    <span>η, θ, ι</span>
-                                </div>
-                                <span class="text-xs text-cyber-cyan">
-                                    <i class="fa fa-file-pdf-o mr-1"></i> 查看PDF
-                                </span>
-                            </div>
-                        </div>
-                        
-                        <!-- 论文4 -->
-                        <div class="publication-item p-4 border border-cyber-cyan/20 rounded-lg hover:border-cyber-cyan transition-colors group cursor-pointer">
-                            <div class="flex justify-between items-start mb-3">
-                                <h4 class="text-lg font-semibold group-hover:text-cyber-cyan transition-colors">量子启发式算法在机器学习中的应用研究</h4>
-                                <span class="text-xs bg-cyber-purple/20 text-cyber-purple px-2 py-1 rounded">2022</span>
-                            </div>
-                            
-                            <p class="text-sm text-cyber-silver/70 mb-4 line-clamp-2">
-                                将量子计算的思想引入传统机器学习算法，提出了一系列量子启发式优化方法，显著提升了模型训练速度和泛化能力。
-                            </p>
-                            
-                            <div class="flex flex-wrap gap-2 mb-4">
-                                <span class="text-xs bg-cyber-blue/50 text-cyber-silver/80 px-2 py-0.5 rounded">量子计算</span>
-                                <span class="text-xs bg-cyber-blue/50 text-cyber-silver/80 px-2 py-0.5 rounded">机器学习</span>
-                                <span class="text-xs bg-cyber-blue/50 text-cyber-silver/80 px-2 py-0.5 rounded">启发式算法</span>
-                            </div>
-                            
-                            <div class="flex justify-between items-center">
-                                <div class="text-sm text-cyber-silver/60">
-                                    <span>κ, λ, μ</span>
-                                </div>
-                                <span class="text-xs text-cyber-cyan">
-                                    <i class="fa fa-file-pdf-o mr-1"></i> 查看PDF
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <button id="view-more-papers" class="mt-8 w-full py-2 border border-cyber-cyan text-cyber-cyan hover:bg-cyber-cyan hover:text-cyber-dark transition-all rounded">
-                        查看更多论文
-                    </button>
-                </div>
-                
-                <!-- 右侧：论文发表统计和状态 -->
-                <div class="flex flex-col gap-8">
-                    <!-- 论文统计 -->
-                    <div class="glass-effect rounded-lg p-6 neon-border">
-                        <h3 class="text-xl font-bold mb-6 text-cyber-cyan">论文发表统计</h3>
-                        
-                        <div class="space-y-6">
-                            <div>
-                                <div class="flex justify-between mb-2">
-                                    <span class="text-sm">按期刊分类</span>
-                                    <span class="text-sm text-cyber-cyan">总计: 128篇</span>
-                                </div>
-                                <div class="space-y-3">
-                                    <div>
-                                        <div class="flex justify-between text-xs mb-1">
-                                            <span>ACM Transactions系列</span>
-                                            <span>32篇</span>
-                                        </div>
-                                        <div class="w-full h-2 bg-cyber-gray/30 rounded-full overflow-hidden">
-                                            <div class="h-full bg-cyber-cyan rounded-full" style="width: 25%"></div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div>
-                                        <div class="flex justify-between text-xs mb-1">
-                                            <span>IEEE Transactions系列</span>
-                                            <span>45篇</span>
-                                        </div>
-                                        <div class="w-full h-2 bg-cyber-gray/30 rounded-full overflow-hidden">
-                                            <div class="h-full bg-cyber-purple rounded-full" style="width: 35%"></div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div>
-                                        <div class="flex justify-between text-xs mb-1">
-                                            <span>其他SCI期刊</span>
-                                            <span>51篇</span>
-                                        </div>
-                                        <div class="w-full h-2 bg-cyber-gray/30 rounded-full overflow-hidden">
-                                            <div class="h-full bg-cyber-pink rounded-full" style="width: 40%"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div>
-                                <div class="flex justify-between mb-2">
-                                    <span class="text-sm">按年份分布</span>
-                                    <span class="text-sm text-cyber-cyan">近5年</span>
-                                </div>
-                                <div class="h-40">
-                                    <canvas id="publicationsChart"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- 论文收录状态 -->
-                    <div class="glass-effect rounded-lg p-6 neon-border">
-                        <h3 class="text-xl font-bold mb-6 text-cyber-cyan">论文收录状态</h3>
-                        
-                        <div class="space-y-6">
-                            <!-- 论文状态1 -->
-                            <div>
-                                <div class="flex justify-between mb-2">
-                                    <h4 class="text-sm font-medium">基于注意力机制的自适应算法设计</h4>
-                                    <span class="text-xs bg-cyber-cyan/20 text-cyber-cyan px-2 py-0.5 rounded">审稿中</span>
-                                </div>
-                                <div class="w-full h-2 bg-cyber-gray/30 rounded-full overflow-hidden">
-                                    <div class="h-full bg-gradient-to-r from-cyber-cyan to-cyber-purple rounded-full" style="width: 65%"></div>
-                                </div>
-                                <div class="flex justify-between text-xs text-cyber-silver/60 mt-1">
-                                    <span>Submitted to: NeurIPS 2023</span>
-                                    <span>65%</span>
-                                </div>
-                            </div>
-                            
-                            <!-- 论文状态2 -->
-                            <div>
-                                <div class="flex justify-between mb-2">
-                                    <h4 class="text-sm font-medium">分布式环境下的并行优化算法研究</h4>
-                                    <span class="text-xs bg-cyber-purple/20 text-cyber-purple px-2 py-0.5 rounded">修改中</span>
-                                </div>
-                                <div class="w-full h-2 bg-cyber-gray/30 rounded-full overflow-hidden">
-                                    <div class="h-full bg-gradient-to-r from-cyber-purple to-cyber-pink rounded-full" style="width: 40%"></div>
-                                </div>
-                                <div class="flex justify-between text-xs text-cyber-silver/60 mt-1">
-                                    <span>Submitted to: IEEE TPDS</span>
-                                    <span>40%</span>
-                                </div>
-                            </div>
-                            
-                            <!-- 论文状态3 -->
-                            <div>
-                                <div class="flex justify-between mb-2">
-                                    <h4 class="text-sm font-medium">强化学习在组合优化中的新进展</h4>
-                                    <span class="text-xs bg-cyber-pink/20 text-cyber-pink px-2 py-0.5 rounded">准备投稿</span>
-                                </div>
-                                <div class="w-full h-2 bg-cyber-gray/30 rounded-full overflow-hidden">
-                                    <div class="h-full bg-gradient-to-r from-cyber-pink to-cyber-cyan rounded-full" style="width: 20%"></div>
-                                </div>
-                                <div class="flex justify-between text-xs text-cyber-silver/60 mt-1">
-                                    <span>Target: ICML 2024</span>
-                                    <span>20%</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+   
 
+    <!-- 消息提示容器 -->
+    <div class="message-container" id="messageContainer"></div>
+    
     <section id="papers-section" class="hero">
         <h1>学术论文发表</h1>
         <p>探索我们实验室在量子计算、人工智能和密码学等领域的前沿研究成果，所有论文均发表在顶级期刊和会议上。</p>
@@ -1038,179 +1010,11 @@
     </section>
     
     <div class="papers-container">
-        <div class="paper-card quantum">
-            <div class="paper-header">
-                <h3 class="paper-title">量子神经网络在图像识别中的应用</h3>
-                <div class="authors">
-                    <div class="author">
-                        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="ν">
-                        <span>ν</span>
-                    </div>
-                    <div class="author">
-                        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="ξ">
-                        <span>ξ</span>
-                    </div>
-                    <div class="author">
-                        <img src="https://randomuser.me/api/portraits/men/55.jpg" alt="γ">
-                        <span>γ</span>
-                    </div>
-                </div>
-                <div class="meta">
-                    <div class="meta-item">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>2023年6月</span>
-                    </div>
-                    <div class="meta-item">
-                        <i class="fas fa-book"></i>
-                        <span>Nature Quantum Information</span>
-                    </div>
-                    <div class="meta-item">
-                        <i class="fas fa-quote-right"></i>
-                        <span>引用: 128</span>
-                    </div>
-                </div>
-                <div class="paper-badge badge-quantum">量子计算</div>
-            </div>
-            <div class="paper-content">
-                <div class="abstract">
-                    <p>本研究提出了一种新型量子神经网络架构，能够在中等规模量子处理器上实现高效的图像识别任务。与传统神经网络相比，我们的方法在特定数据集上实现了2.3倍的准确率提升，同时减少了90%的计算资源消耗。实验在IBM Quantum Experience平台上验证了该方法的有效性。</p>
-                </div>
-                <div class="links">
-                    <a href="#" class="link"><i class="fas fa-file-pdf"></i> PDF全文</a>
-                    <a href="#" class="link"><i class="fas fa-code"></i> 代码仓库</a>
-                    <a href="#" class="link"><i class="fas fa-video"></i> 视频讲解</a>
-                </div>
-            </div>
-        </div>
-        
-        <div class="paper-card ai">
-            <div class="paper-header">
-                <h3 class="paper-title">基于量子启发的深度强化学习算法</h3>
-                <div class="authors">
-                    <div class="author">
-                        <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="γ">
-                        <span>γ</span>
-                    </div>
-                    <div class="author">
-                        <img src="https://randomuser.me/api/portraits/men/63.jpg" alt="μ">
-                        <span>μ</span>
-                    </div>
-                    <div class="author">
-                        <img src="https://randomuser.me/api/portraits/men/45.jpg" alt="ν">
-                        <span>ν</span>
-                    </div>
-                </div>
-                <div class="meta">
-                    <div class="meta-item">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>2022年12月</span>
-                    </div>
-                    <div class="meta-item">
-                        <i class="fas fa-book"></i>
-                        <span>NeurIPS 2022</span>
-                    </div>
-                    <div class="meta-item">
-                        <i class="fas fa-quote-right"></i>
-                        <span>引用: 87</span>
-                    </div>
-                </div>
-                <div class="paper-badge badge-ai">人工智能</div>
-            </div>
-            <div class="paper-content">
-                <div class="abstract">
-                    <p>本文提出了一种受量子叠加原理启发的深度强化学习算法Q-DRL，通过引入概率叠加状态表示和量子并行策略评估机制，显著提高了算法在复杂环境中的探索效率和策略优化速度。在Atari游戏基准测试中，Q-DRL相比传统DQN算法平均得分提高了45%，训练时间减少了30%。</p>
-                </div>
-                <div class="links">
-                    <a href="#" class="link"><i class="fas fa-file-pdf"></i> PDF全文</a>
-                    <a href="#" class="link"><i class="fas fa-code"></i> 代码仓库</a>
-                </div>
-            </div>
-        </div>
-        
-        <div class="paper-card crypto">
-            <div class="paper-header">
-                <h3 class="paper-title">抗量子计算攻击的新型格密码系统</h3>
-                <div class="authors">
-                    <div class="author">
-                        <img src="https://randomuser.me/api/portraits/women/33.jpg" alt="ξ">
-                        <span>ξ</span>
-                    </div>
-                    <div class="author">
-                        <img src="https://randomuser.me/api/portraits/men/28.jpg" alt="ο">
-                        <span>ο</span>
-                    </div>
-                    <div class="author">
-                        <img src="https://randomuser.me/api/portraits/men/72.jpg" alt="γ">
-                        <span>γ</span>
-                    </div>
-                </div>
-                <div class="meta">
-                    <div class="meta-item">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>2023年8月</span>
-                    </div>
-                    <div class="meta-item">
-                        <i class="fas fa-book"></i>
-                        <span>CRYPTO 2023</span>
-                    </div>
-                    <div class="meta-item">
-                        <i class="fas fa-quote-right"></i>
-                        <span>引用: 42</span>
-                    </div>
-                </div>
-                <div class="paper-badge badge-crypto">密码学</div>
-            </div>
-            <div class="paper-content">
-                <div class="abstract">
-                    <p>针对未来量子计算机对现有公钥密码系统的威胁，我们设计了一种基于理想格的新型密码系统QLattice。该系统在保持与RSA相当的计算效率的同时，提供了可证明的后量子安全性。实验表明，QLattice在标准硬件上的加密速度比NIST后量子密码标准候选方案快2-5倍，特别适合物联网设备应用。</p>
-                </div>
-                <div class="links">
-                    <a href="#" class="link"><i class="fas fa-file-pdf"></i> PDF全文</a>
-                    <a href="#" class="link"><i class="fas fa-lock"></i> 安全分析</a>
-                </div>
-            </div>
-        </div>
-        
-        <div class="paper-card theory">
-            <div class="paper-header">
-                <h3 class="paper-title">量子计算复杂性理论的新进展</h3>
-                <div class="authors">
-                    <div class="author">
-                        <img src="https://randomuser.me/api/portraits/men/41.jpg" alt="μ">
-                        <span>μ</span>
-                    </div>
-                    <div class="author">
-                        <img src="https://randomuser.me/api/portraits/men/67.jpg" alt="ν">
-                        <span>ν</span>
-                    </div>
-                    <div class="author">
-                        <img src="https://randomuser.me/api/portraits/women/29.jpg" alt="ξ">
-                        <span>ξ</span>
-                    </div>
-                </div>
-                <div class="meta">
-                    <div class="meta-item">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>2023年5月</span>
-                    </div>
-                    <div class="meta-item">
-                        <i class="fas fa-book"></i>
-                        <span>STOC 2023</span>
-                    </div>
-                    <div class="meta-item">
-                        <i class="fas fa-quote-right"></i>
-                        <span>引用: 56</span>
-                    </div>
-                </div>
-                <div class="paper-badge badge-theory">理论计算机</div>
-            </div>
-            <div class="paper-content">
-                <div class="abstract">
-                    <p>本论文解决了量子计算复杂性理论中长期存在的两个开放性问题：1) 证明了QMA(2) = QMA(k)对于所有k ≥ 2，统一了多证明者量子交互证明系统的复杂性分类；2) 构造了第一个具有超多项式量子加速的天然问题，为量子优势理论提供了新的理论基础。这些结果对理解量子计算的本质极限具有重要意义。</p>
-                </div>
-                <div class="links">
-                    <a href="#" class="link"><i class="fas fa-file-pdf"></i> PDF全文</a>
-                    <a href="#" class="link"><i class="fas fa-chalkboard-teacher"></i> 讲座幻灯片</a>
+        <div id="papers-list">
+            <!-- 论文列表将通过JavaScript动态加载 -->
+            <div class="paper-card">
+                <div class="paper-content" style="text-align: center; padding: 3rem;">
+                    <p style="color: rgba(224, 224, 255, 0.7);">正在加载论文数据...</p>
                 </div>
             </div>
         </div>
@@ -1218,27 +1022,27 @@
     
  <!-- 页脚 -->
  <footer id="footer" class="footer">
-    <a href="index.html" class="footer-logo">ACM实验室</a>
+    <a href="/" class="footer-logo">ACM实验室</a>
     
     <div class="footer-links">
-        <a href="Introduction to the Laboratory.html" class="footer-link">实验室简介</a>
-        <a href="Laboratory Charter.html" class="footer-link">实验室章程</a>
-        <a href="team.html" class="footer-link">团队</a>
-        <a href="paper.html" class="footer-link">论文</a>
-        <a href="algorithm.html" class="footer-link">算法</a>
-        <a href="science and technology innovation.html" class="footer-link">科创</a>
-        <a href="enterprise.html" class="footer-link">企业</a>
-        <a href="dynamic.html" class="footer-link">动态</a>
-        <a href="Recruitment for the Algorithm Group.html" class="footer-link">算法组招生</a>
-        <a href="Project team recruitment.html" class="footer-link">项目组招生</a>
+        <a href="/introduction" class="footer-link">实验室简介</a>
+            <a href="/charter" class="footer-link">实验室章程</a>
+            <a href="/team" class="footer-link">团队</a>
+            <a href="/paper" class="footer-link">论文</a>
+            <a href="/algorithm" class="footer-link">算法</a>
+            <a href="/innovation" class="footer-link">科创</a>
+            <a href="/dynamic" class="footer-link">动态</a>
+        <a href="/algorithm-recruitment" class="footer-link">算法组招生</a>
+          <a href="/project-recruitment" class="footer-link">项目组招生</a>
     </div>
     
     <div class="footer-social">
         <a href="#" class="social-icon" title="微信"><i class="fab fa-weixin"></i></a>
-        <a href="#" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
+        <a href="https://s1.imagehub.cc/images/2025/08/22/9315640750c8f60ec4617fdb9c250c51.jpg" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
+        <a href="https://s1.imagehub.cc/images/2025/08/22/45dc27e11b83feb736e0567c91bc4488.jpg" class="social-icon" title="小红书"><i class="fab fa-heart"></i></a>
         <a href="#" class="social-icon" title="GitHub"><i class="fab fa-github"></i></a>
         <a href="https://mp.weixin.qq.com/s/your-wechat-official-account" class="social-icon" title="微信公众号"><i class="fas fa-newspaper"></i></a>
-        <a href="https://space.bilibili.com/your-bilibili-id" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
+        <a href="https://space.bilibili.com/1599858052?spm_id_from=333.788.upinfo.head.click" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
         <a href="#" class="social-icon" title="邮箱"><i class="fas fa-envelope"></i></a>
     </div>
     
@@ -1256,6 +1060,10 @@
     </div>
     
     <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <!-- 错误处理工具 -->
+    <script src="{{ url_for('static', filename='js/error-handler.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/extension-error-filter.js') }}"></script>
+    
     <script>
         // 粒子背景初始化（仅保留展示相关）
         particlesJS('particles-js', {
@@ -1284,7 +1092,207 @@
         
         // 论文筛选功能
         const filterButtons = document.querySelectorAll('.filter-btn');
-        const paperCards = document.querySelectorAll('.paper-card');
+        let paperCards = [];
+        let allPapers = [];
+        
+        // 消息提示系统
+        function showMessage(text, type = 'info') {
+            const container = document.getElementById('messageContainer');
+            const message = document.createElement('div');
+            message.className = `message ${type}`;
+            
+            const iconMap = {
+                success: '✓',
+                error: '✕',
+                info: 'ⓘ'
+            };
+            
+            message.innerHTML = `
+                <span class="message-icon">${iconMap[type] || 'ⓘ'}</span>
+                <span>${text}</span>
+            `;
+            
+            container.appendChild(message);
+            
+            // 触发显示动画
+            setTimeout(() => message.classList.add('show'), 100);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                message.classList.remove('show');
+                setTimeout(() => {
+                    if (message.parentNode) {
+                        message.parentNode.removeChild(message);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // 获取论文数据
+        async function loadPapers() {
+            try {
+                const response = await fetch('/api/papers');
+                if (response.ok) {
+                    allPapers = await response.json();
+                    renderPapers(allPapers);
+                    updateFilterButtons();
+                    console.log('📚 论文数据加载成功，共', allPapers.length, '篇论文');
+                } else {
+                    console.error('Failed to load papers');
+                    if (window.ErrorHandler) {
+                        window.ErrorHandler.handleNetworkError(
+                            new Error(`HTTP ${response.status}`), 
+                            '加载论文数据', 
+                            showMessage
+                        );
+                    } else {
+                        showMessage('加载论文数据失败', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading papers:', error);
+                if (window.ErrorHandler) {
+                    window.ErrorHandler.handleNetworkError(error, '加载论文数据', showMessage);
+                } else {
+                    showMessage('加载论文数据时发生错误', 'error');
+                }
+            }
+        }
+        
+        // 暴露loadPapers函数到全局作用域
+        window.loadPapers = loadPapers;
+        
+        // 渲染论文卡片
+        function renderPapers(papers) {
+            const papersList = document.getElementById('papers-list');
+            
+            if (papers.length === 0) {
+                papersList.innerHTML = `
+                    <div class="paper-card">
+                        <div class="paper-content" style="text-align: center; padding: 3rem;">
+                            <p style="color: rgba(224, 224, 255, 0.7);">暂无论文数据</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            papersList.innerHTML = papers.map(paper => createPaperCard(paper)).join('');
+            
+            // 更新paperCards引用
+            paperCards = document.querySelectorAll('.paper-card');
+        }
+        
+        // 创建论文卡片HTML
+        function createPaperCard(paper) {
+            const categoryClass = paper.category || 'theory';
+            const categoryText = getCategoryText(paper.category);
+            const badgeClass = getBadgeClass(paper.category);
+            
+            // 处理作者列表
+            const authors = paper.authors || [];
+            const authorsHtml = authors.map((author, index) => `
+                <div class="author">
+                    <img src="https://randomuser.me/api/portraits/${getRandomGender()}/${getRandomPortrait()}.jpg" alt="${author}">
+                    <span>${author}</span>
+                </div>
+            `).join('');
+            
+            // 处理链接
+            const links = [];
+            if (paper.pdf_url) links.push(`<a href="${paper.pdf_url}" class="link"><i class="fas fa-file-pdf"></i> PDF全文</a>`);
+            if (paper.code_url) links.push(`<a href="${paper.code_url}" class="link"><i class="fas fa-code"></i> 代码仓库</a>`);
+            if (paper.video_url) links.push(`<a href="${paper.video_url}" class="link"><i class="fas fa-video"></i> 视频讲解</a>`);
+            if (paper.demo_url) links.push(`<a href="${paper.demo_url}" class="link"><i class="fas fa-external-link-alt"></i> 演示链接</a>`);
+            if (paper.doi) links.push(`<a href="https://doi.org/${paper.doi}" class="link"><i class="fas fa-bookmark"></i> DOI</a>`);
+            
+            return `
+                <div class="paper-card ${categoryClass}">
+                    <div class="paper-header">
+                        <h3 class="paper-title">${paper.title}</h3>
+                        <div class="authors">
+                            ${authorsHtml}
+                        </div>
+                        <div class="meta">
+                            <div class="meta-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>${paper.year}年</span>
+                            </div>
+                            ${paper.journal ? `
+                            <div class="meta-item">
+                                <i class="fas fa-book"></i>
+                                <span>${paper.journal}</span>
+                            </div>
+                            ` : ''}
+                            <div class="meta-item">
+                                <i class="fas fa-quote-right"></i>
+                                <span>引用: ${paper.citation_count || 0}</span>
+                            </div>
+                        </div>
+                        <div class="paper-badge ${badgeClass}">${categoryText}</div>
+                    </div>
+                    <div class="paper-content">
+                        <div class="abstract">
+                            <p>${paper.abstract || '暂无摘要'}</p>
+                        </div>
+                        ${links.length > 0 ? `
+                        <div class="links">
+                            ${links.join('')}
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 获取类别文本
+        function getCategoryText(category) {
+            const categoryMap = {
+                'quantum': '量子计算',
+                'ai': '人工智能',
+                'crypto': '密码学',
+                'theory': '理论计算机'
+            };
+            return categoryMap[category] || '理论计算机';
+        }
+        
+        // 获取徽章样式
+        function getBadgeClass(category) {
+            const badgeMap = {
+                'quantum': 'badge-quantum',
+                'ai': 'badge-ai',
+                'crypto': 'badge-crypto',
+                'theory': 'badge-theory'
+            };
+            return badgeMap[category] || 'badge-theory';
+        }
+        
+        // 获取随机头像
+        function getRandomGender() {
+            return Math.random() > 0.5 ? 'men' : 'women';
+        }
+        
+        function getRandomPortrait() {
+            return Math.floor(Math.random() * 99) + 1;
+        }
+        
+        // 显示错误信息
+        function showError(message) {
+            const papersList = document.getElementById('papers-list');
+            papersList.innerHTML = `
+                <div class="paper-card">
+                    <div class="paper-content" style="text-align: center; padding: 3rem;">
+                        <p style="color: #ff6b6b;">${message}</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 更新筛选按钮状态
+        function updateFilterButtons() {
+            const categories = [...new Set(allPapers.map(p => p.category))];
+            // 确保所有类别按钮都可见
+        }
         
         filterButtons.forEach(button => {
             button.addEventListener('click', () => {
@@ -1295,13 +1303,12 @@
                 const filter = button.dataset.filter;
                 
                 // 筛选论文
-                paperCards.forEach(card => {
-                    if (filter === 'all' || card.classList.contains(filter)) {
-                        card.style.display = 'block';
-                    } else {
-                        card.style.display = 'none';
-                    }
-                });
+                if (filter === 'all') {
+                    renderPapers(allPapers);
+                } else {
+                    const filtered = allPapers.filter(paper => paper.category === filter);
+                    renderPapers(filtered);
+                }
             });
         });
         
@@ -1314,9 +1321,7 @@
                 document.querySelector('.filter-btn[data-filter="all"]').classList.add('active');
                 
                 // 显示所有论文卡片
-                paperCards.forEach(card => {
-                    card.style.display = 'block';
-                });
+                renderPapers(allPapers);
                 
                 // 平滑滚动到论文发表部分
                 document.getElementById('papers-section').scrollIntoView({
@@ -1335,6 +1340,9 @@
                 });
             });
         });
+        
+        // 初始化：加载论文数据
+        loadPapers();
         
         // 新增：图表初始化代码
         // 论文发表统计图表
@@ -1508,6 +1516,231 @@
                 modalContent.querySelector('.close-modal').addEventListener('click', closeModal);
             });
         });
-    </script>
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置当前页面
+            setCurrentPage('papers');
+            
+            // 初始化Socket.IO连接
+            if (typeof initSocketIO === 'function') {
+                initSocketIO();
+            }
+            
+            // 添加实时数据更新监听
+            function setupRealtimeUpdates() {
+                let lastUpdateTime = 0;
+                const updateCooldown = 2000; // 2秒冷却时间，防止重复更新
+                
+                // 监听来自管理页面的postMessage通知
+                window.addEventListener('message', function(event) {
+                    console.log('🔔 收到postMessage消息:', event.data);
+                    
+                    if (event.data && event.data.type === 'PAPERS_UPDATED') {
+                        const now = Date.now();
+                        if (now - lastUpdateTime < updateCooldown) {
+                            console.log('⏱️ 更新过于频繁，跳过此次更新');
+                            return;
+                        }
+                        lastUpdateTime = now;
+                        
+                        console.log('✅ 收到论文数据更新通知，操作类型:', event.data.operation);
+                        
+                        // 检查是否是排序操作
+                        if (event.data.operation === 'papers_reordered') {
+                            console.log('🔄 检测到排序操作，延迟更新数据...');
+                            setTimeout(() => {
+                                loadPapers(); // 延迟重新加载论文数据
+                            }, 1500);
+                        } else {
+                            console.log('🔄 开始重新加载论文数据...');
+                            loadPapers(); // 立即重新加载论文数据
+                        }
+                        
+                        showMessage(`论文数据已更新 (${event.data.operation})`, 'info');
+                    }
+                });
+
+                // Socket.IO实时刷新
+                if (typeof socket !== 'undefined' && socket) {
+                    socket.on('page_refresh', function(data) {
+                        console.log('📡 收到论文数据更新通知:', data);
+                        
+                        const now = Date.now();
+                        if (now - lastUpdateTime < updateCooldown) {
+                            console.log('⏱️ 更新过于频繁，跳过此次更新');
+                            return;
+                        }
+                        lastUpdateTime = now;
+                        
+                        if (data.page === 'papers' || data.page === 'all') {
+                            // 检查是否是排序操作
+                            if (data.isReorder || data.type === 'papers_reordered') {
+                                console.log('🔄 检测到排序操作，延迟更新数据...');
+                                setTimeout(() => {
+                                    loadPapers(); // 延迟重新加载论文数据
+                                }, 1500);
+                            } else {
+                                console.log('🔄 刷新前端论文数据...');
+                                loadPapers(); // 立即重新加载论文数据
+                            }
+                            showMessage('论文数据实时更新中...', 'info');
+                        }
+                    });
+                    
+                    // 监听连接状态
+                    socket.on('connect', function() {
+                        console.log('✅ Socket.IO连接成功，论文页面实时更新已启用');
+                        showMessage('实时数据同步已连接', 'success');
+                    });
+                    
+                    socket.on('disconnect', function() {
+                        console.log('❌ Socket.IO连接断开');
+                        // 减少错误提示频率
+                        if (!window.socketDisconnectNotified) {
+                            showMessage('实时数据同步连接断开', 'error');
+                            window.socketDisconnectNotified = true;
+                            setTimeout(() => {
+                                window.socketDisconnectNotified = false;
+                            }, 10000); // 10秒内不重复提示
+                        }
+                    });
+                }
+                
+                // 监听存储变化事件（多标签页同步）
+                window.addEventListener('storage', (e) => {
+                    if (e.key === 'papers_data_updated') {
+                        const now = Date.now();
+                        if (now - lastUpdateTime < updateCooldown) {
+                            console.log('⏱️ 更新过于频繁，跳过此次更新');
+                            return;
+                        }
+                        lastUpdateTime = now;
+                        
+                        try {
+                            const storedData = JSON.parse(e.newValue);
+                            const isReorder = storedData.isReorder;
+                            const operation = storedData.operation;
+                            
+                            if (isReorder || operation === 'papers_reordered') {
+                                console.log('🔄 检测到排序操作，延迟更新数据...');
+                                setTimeout(() => {
+                                    loadPapers(); // 延迟重新加载论文数据
+                                }, 1500);
+                            } else {
+                                console.log('🔄 检测到其他标签页论文数据更新，刷新当前页面论文数据');
+                                loadPapers(); // 立即重新加载论文数据
+                            }
+                        } catch (error) {
+                            console.log('⚠️ 解析localStorage数据失败，使用默认处理');
+                            loadPapers(); // 立即重新加载论文数据
+                        }
+                        showMessage('检测到论文数据更新，正在同步...', 'info');
+                    }
+                });
+                
+                // 定期检查数据更新（备用方案）- 优化版本
+                let checkInterval = null;
+                let lastCheckTime = 0;
+                const checkCooldown = 60000; // 1分钟冷却时间
+                let consecutiveErrors = 0;
+                const maxConsecutiveErrors = 3;
+                
+                function startPeriodicCheck() {
+                    if (checkInterval) {
+                        clearInterval(checkInterval);
+                    }
+                    
+                    checkInterval = setInterval(async () => {
+                        const now = Date.now();
+                        if (now - lastCheckTime < checkCooldown) {
+                            return;
+                        }
+                        lastCheckTime = now;
+                        
+                        try {
+                            const res = await fetch('/api/papers', {
+                                method: 'GET',
+                                headers: {
+                                    'Cache-Control': 'no-cache',
+                                    'Pragma': 'no-cache'
+                                }
+                            });
+                            
+                            if (res.ok) {
+                                const newData = await res.json();
+                                consecutiveErrors = 0; // 重置错误计数
+                                
+                                if (window.lastPapersData && JSON.stringify(window.lastPapersData) !== JSON.stringify(newData)) {
+                                    console.log('🔄 检测到论文数据变化，自动更新...');
+                                    window.lastPapersData = newData;
+                                    allPapers = newData;
+                                    renderPapers(allPapers);
+                                    updateFilterButtons();
+                                    showMessage('论文数据已自动更新', 'info');
+                                } else if (!window.lastPapersData) {
+                                    window.lastPapersData = newData;
+                                }
+                            } else {
+                                consecutiveErrors++;
+                                if (consecutiveErrors <= maxConsecutiveErrors) {
+                                    console.warn(`⚠️ 定期检查论文数据更新失败 (${consecutiveErrors}/${maxConsecutiveErrors}): HTTP ${res.status}`);
+                                }
+                            }
+                        } catch (err) {
+                            consecutiveErrors++;
+                            if (consecutiveErrors <= maxConsecutiveErrors) {
+                                if (window.ErrorHandler) {
+                                    window.ErrorHandler.logError(err, `定期检查论文数据更新 (${consecutiveErrors}/${maxConsecutiveErrors})`);
+                                } else {
+                                    console.warn(`⚠️ 定期检查论文数据更新失败 (${consecutiveErrors}/${maxConsecutiveErrors}):`, err.message || err);
+                                }
+                            }
+                            
+                            // 如果连续错误过多，停止定期检查
+                            if (consecutiveErrors >= maxConsecutiveErrors) {
+                                console.log('❌ 连续错误过多，停止定期检查');
+                                if (checkInterval) {
+                                    clearInterval(checkInterval);
+                                    checkInterval = null;
+                                }
+                            }
+                        }
+                    }, 60000); // 每60秒检查一次（增加间隔）
+                }
+                
+                // 启动定期检查
+                startPeriodicCheck();
+                
+                // 页面可见性变化时处理定期检查
+                document.addEventListener('visibilitychange', function() {
+                    if (document.hidden) {
+                        // 页面隐藏时暂停定期检查
+                        if (checkInterval) {
+                            clearInterval(checkInterval);
+                            checkInterval = null;
+                        }
+                    } else {
+                        // 页面显示时恢复定期检查
+                        if (!checkInterval) {
+                            startPeriodicCheck();
+                        }
+                    }
+                });
+            }
+
+            // 设置实时更新
+            setupRealtimeUpdates();
+            
+            // 保存初始数据用于比较
+            window.lastPapersData = allPapers;
+            
+            // 暴露loadPapers函数供外部调用
+            window.refreshPapersData = loadPapers;
+        });
+</script>
+
+<!-- 访客统计追踪系统 -->
+<script src="/static/js/analytics.js"></script>
 </body>
 </html>

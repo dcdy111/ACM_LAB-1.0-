@@ -1,0 +1,1097 @@
+{% extends 'admin/base.html' %}
+{% block title %}ACM实验室 - 团队管理{% endblock %}
+{% block page_title %}团队管理{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<style>
+/* 整体页面美化 */
+body {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #ffffff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.main-content {
+    background: transparent;
+}
+
+/* 消息提示系统 */
+.message-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10000;
+    max-width: 400px;
+}
+
+.message {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    border-left: 4px solid;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transform: translateX(450px);
+    transition: transform 0.3s ease;
+}
+
+.message.show {
+    transform: translateX(0);
+}
+
+.message.success { border-left-color: #22c55e; color: #166534; }
+.message.error { border-left-color: #ef4444; color: #dc2626; }
+.message.info { border-left-color: #3b82f6; color: #1d4ed8; }
+
+.message-icon {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* 卡片美化 */
+.card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* 表格美化 */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.data-table th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 16px;
+    font-weight: 600;
+    text-align: left;
+    border: none;
+}
+
+.data-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transition: background-color 0.3s ease;
+}
+
+.sortable-item {
+    transition: all 0.3s ease;
+    cursor: move;
+}
+
+.sortable-item:hover {
+    background: linear-gradient(90deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+    transform: scale(1.01);
+}
+
+.sortable-chosen {
+    background: linear-gradient(90deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3)) !important;
+    transform: rotate(2deg) scale(1.05);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.sortable-ghost {
+    opacity: 0.4;
+    transform: scale(0.95);
+}
+
+/* 拖拽手柄美化 */
+.sort-handle {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 6px;
+    cursor: grab;
+    position: relative;
+    transition: all 0.3s ease;
+    margin-right: 8px;
+}
+
+.sort-handle:before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 12px;
+    height: 12px;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>') no-repeat center;
+    background-size: contain;
+}
+
+.sort-handle:hover {
+    transform: scale(1.1) rotate(15deg);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.sort-handle:active {
+    cursor: grabbing;
+    transform: scale(0.95);
+}
+
+/* 按钮美化 */
+.btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    color: white;
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+    color: #1f2937;
+}
+
+.btn-success:hover {
+    color: #1f2937;
+    box-shadow: 0 8px 25px rgba(132, 250, 176, 0.4);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+}
+
+.btn-danger:hover {
+    box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 14px;
+    border-radius: 8px;
+}
+
+/* 表单控件美化 */
+input, select, textarea {
+    background: rgba(26, 26, 46, 0.85);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: #ffffff;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+    background: rgba(102, 126, 234, 0.2);
+}
+
+input::placeholder, textarea::placeholder {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* 美化下拉选项 */
+select option {
+    background: #1a1a2e;
+    color: #ffffff;
+    padding: 8px;
+}
+
+/* 模态框美化 */
+.modal {
+    background: rgba(0, 0, 0, 0.8) !important;
+    backdrop-filter: blur(8px);
+}
+
+.modal-content {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05)) !important;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px !important;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    animation: modalSlideIn 0.3s ease;
+    color: #ffffff;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.modal h3 {
+    color: #ffffff;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.modal label {
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.modal label span {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* 状态徽章美化 */
+.status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-approved {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+}
+
+.status-pending {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+}
+
+.status-neutral {
+    background: linear-gradient(135deg, #6b7280, #4b5563);
+    color: white;
+}
+
+/* 搜索和筛选区域美化 */
+.table-actions {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-group {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* 表格响应式 */
+.table-responsive {
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+/* 动画增强 */
+.card, .btn, .sortable-item {
+    will-change: transform;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #764ba2, #667eea);
+}
+</style>
+{% endblock %}
+{% block content %}
+<!-- 消息提示容器 -->
+<div class="message-container" id="messageContainer"></div>
+
+<!-- 团队成员管理 -->
+<div class="card">
+    <h2 style="color: #ffffff; margin-bottom: 24px; font-size: 24px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">👥 团队成员管理</h2>
+    <div class="table-actions" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;align-items:center;">
+            <input id="searchInput" type="text" placeholder="搜索姓名/组别/角色..." style="padding:10px 14px;min-width:220px;">
+            <select id="groupFilter" style="padding:10px 14px;">
+                <option value="">全部组别</option>
+                <option value="算法组">算法组</option>
+                <option value="项目组">项目组</option>
+            </select>
+            <select id="statusFilter" style="padding:10px 14px;">
+                <option value="">全部状态</option>
+                <option value="在职">在职</option>
+                <option value="试用期">试用期</option>
+            </select>
+        </div>
+        <div class="btn-group">
+            <button id="addMemberBtn" class="btn btn-primary">➕ 新增成员</button>
+            <button id="saveOrderBtn" class="btn btn-success" style="display:none;">💾 保存排序</button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="teamTable">
+            <thead>
+                <tr>
+                    <th style="width:40px;">排序</th>
+                    <th>姓名</th>
+                    <th>组别</th>
+                    <th>角色/职位</th>
+                    <th>状态</th>
+                    <th style="width:160px;">操作</th>
+                </tr>
+            </thead>
+            <tbody id="teamTbody">
+                <!-- 动态渲染 -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 研究领域管理 -->
+<div class="card">
+    <h2 style="color: #ffffff; margin-bottom: 24px; font-size: 24px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">🔬 研究领域管理</h2>
+    <div class="table-actions" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;align-items:center;">
+            <input id="researchSearchInput" type="text" placeholder="搜索标题/描述..." style="padding:10px 14px;min-width:220px;">
+            <select id="categoryFilter" style="padding:10px 14px;">
+                <option value="">全部类别</option>
+                <option value="人工智能">人工智能</option>
+                <option value="系统">系统</option>
+                <option value="理论">理论</option>
+                <option value="应用">应用</option>
+            </select>
+        </div>
+        <div class="btn-group">
+            <button id="addResearchBtn" class="btn btn-primary">🔬 新增研究项目</button>
+            <button id="saveResearchOrderBtn" class="btn btn-success" style="display:none;">💾 保存排序</button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="researchTable">
+            <thead>
+                <tr>
+                    <th style="width:40px;">排序</th>
+                    <th>标题</th>
+                    <th>类别</th>
+                    <th>描述</th>
+                    <th style="width:160px;">操作</th>
+                </tr>
+            </thead>
+            <tbody id="researchTbody">
+                <!-- 动态渲染 -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 弹窗：新增/编辑成员 -->
+<div id="memberModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-content" style="background:#fff;border-radius:8px;min-width:340px;max-width:640px;width:92vw;padding:16px 16px 8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 id="modalTitle" style="margin:0;font-size:18px;">新增成员</h3>
+            <button id="modalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
+        </div>
+        <form id="memberForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <input type="hidden" id="memberId">
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>姓名</span>
+                <input id="nameInput" required>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>组别</span>
+                <select id="groupInput" required>
+                    <option value="算法组">算法组</option>
+                    <option value="项目组">项目组</option>
+                </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>角色/职位</span>
+                <input id="roleInput" placeholder="例如：高级研究员 | 自然语言处理" required>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>状态</span>
+                <select id="statusInput" required>
+                    <option value="在职">在职</option>
+                    <option value="试用期">试用期</option>
+                </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>个人简介</span>
+                <textarea id="descInput" rows="3" placeholder="简介（可选）"></textarea>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>头像图片URL</span>
+                <input id="imgInput" placeholder="https://...（可选）">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>QQ</span>
+                <input id="qqInput" placeholder="可选">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>微信</span>
+                <input id="wechatInput" placeholder="可选">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>邮箱</span>
+                <input id="emailInput" type="email" placeholder="可选">
+            </label>
+            <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                <button type="button" id="cancelBtn" class="btn">❌ 取消</button>
+                <button type="submit" class="btn btn-primary">💾 保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 弹窗：新增/编辑研究项目 -->
+<div id="researchModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-content" style="background:#fff;border-radius:8px;min-width:340px;max-width:720px;width:92vw;padding:16px 16px 8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 id="researchModalTitle" style="margin:0;font-size:18px;">新增研究项目</h3>
+            <button id="researchModalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
+        </div>
+        <form id="researchForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <input type="hidden" id="researchId">
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>标题</span>
+                <input id="titleInputR" required placeholder="例如：自然语言处理">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>类别</span>
+                <select id="categoryInputR" required>
+                    <option value="人工智能">人工智能</option>
+                    <option value="系统">系统</option>
+                    <option value="理论">理论</option>
+                    <option value="应用">应用</option>
+                </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>描述</span>
+                <textarea id="descInputR" rows="3" placeholder="简要描述研究方向" required></textarea>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>成员标签（可选，逗号分隔）</span>
+                <input id="membersInputR" placeholder="例如：α, β, γ">
+            </label>
+            <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                <button type="button" id="researchCancelBtn" class="btn">❌ 取消</button>
+                <button type="submit" class="btn btn-primary">💾 保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// 全局消息提示系统
+function showMessage(text, type = 'info') {
+    const container = document.getElementById('messageContainer');
+    const message = document.createElement('div');
+    message.className = `message ${type}`;
+    
+    const iconMap = {
+        success: '✓',
+        error: '✕',
+        info: 'ⓘ'
+    };
+    
+    message.innerHTML = `
+        <span class="message-icon">${iconMap[type] || 'ⓘ'}</span>
+        <span>${text}</span>
+    `;
+    
+    container.appendChild(message);
+    
+    // 触发显示动画
+    setTimeout(() => message.classList.add('show'), 100);
+    
+    // 3秒后自动移除
+    setTimeout(() => {
+        message.classList.remove('show');
+        setTimeout(() => {
+            if (message.parentNode) {
+                message.parentNode.removeChild(message);
+            }
+        }, 300);
+    }, 3000);
+}
+
+// ============ 团队成员管理 ============
+(function(){
+    const tbody = document.getElementById('teamTbody');
+    const addBtn = document.getElementById('addMemberBtn');
+    const modal = document.getElementById('memberModal');
+    const modalClose = document.getElementById('modalClose');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const form = document.getElementById('memberForm');
+    const modalTitle = document.getElementById('modalTitle');
+    const searchInput = document.getElementById('searchInput');
+    const groupFilter = document.getElementById('groupFilter');
+    const statusFilter = document.getElementById('statusFilter');
+
+    const idInput = document.getElementById('memberId');
+    const nameInput = document.getElementById('nameInput');
+    const groupInput = document.getElementById('groupInput');
+    const roleInput = document.getElementById('roleInput');
+    const statusInput = document.getElementById('statusInput');
+    const descInput = document.getElementById('descInput');
+    const imgInput = document.getElementById('imgInput');
+    const qqInput = document.getElementById('qqInput');
+    const wechatInput = document.getElementById('wechatInput');
+    const emailInput = document.getElementById('emailInput');
+
+    let rawData = [];
+    let sortableInstance = null;
+    let hasUnsavedChanges = false;
+
+    // 初始化拖拽排序
+    function initSortable() {
+        if (sortableInstance) {
+            sortableInstance.destroy();
+        }
+        
+        sortableInstance = new Sortable(tbody, {
+            handle: '.sort-handle',
+            animation: 150,
+            onUpdate: function (evt) {
+                hasUnsavedChanges = true;
+                document.getElementById('saveOrderBtn').style.display = 'inline-block';
+            }
+        });
+    }
+
+    // 保存排序
+    async function saveOrder() {
+        const rows = tbody.querySelectorAll('tr[data-id]');
+        const memberIds = Array.from(rows).map(row => parseInt(row.getAttribute('data-id')));
+        
+        try {
+            const res = await fetch('/api/team/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ member_ids: memberIds })
+            });
+            
+            if (res.ok) {
+                hasUnsavedChanges = false;
+                document.getElementById('saveOrderBtn').style.display = 'none';
+                showMessage('团队成员排序已保存', 'success');
+                await fetchData();
+                
+                // 立即通知前端页面更新
+                notifyFrontendUpdate('TEAM_MEMBERS_UPDATED', 'reordered');
+            } else {
+                const err = await res.json().catch(() => ({error: '保存失败'}));
+                showMessage(err.error || '保存失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，保存失败', 'error');
+        }
+    }
+
+    function statusBadge(text){
+        const map = { '在职': 'status-approved', '试用期': 'status-pending' };
+        const cls = map[text] || 'status-neutral';
+        return `<span class="status ${cls}">${text}</span>`;
+    }
+
+    function openModal(editData){
+        modal.style.display = 'flex';
+        if(editData){
+            modalTitle.textContent = '编辑成员';
+            idInput.value = editData.id;
+            nameInput.value = editData.name || '';
+            groupInput.value = editData.group || editData.group_name || '算法组';
+            roleInput.value = editData.position || editData.role || '';
+            statusInput.value = editData.status || '在职';
+            descInput.value = editData.desc || editData.description || '';
+            imgInput.value = editData.img || editData.image_url || '';
+            qqInput.value = editData.qq || '';
+            wechatInput.value = editData.wechat || '';
+            emailInput.value = editData.email || '';
+        }else{
+            modalTitle.textContent = '新增成员';
+            form.reset();
+            idInput.value = '';
+        }
+    }
+    function closeModal(){ modal.style.display = 'none'; }
+
+    function render(data){
+        tbody.innerHTML = data.map(m => `
+            <tr class="sortable-item" data-id="${m.id}">
+                <td><span class="sort-handle" title="拖拽排序"></span></td>
+                <td>${m.name || ''}</td>
+                <td>${m.group || m.group_name || ''}</td>
+                <td>${m.position || m.role || ''}</td>
+                <td>${statusBadge(m.status || '')}</td>
+                <td>
+                    <button class="btn btn-sm" data-action="edit" data-id="${m.id}">✏️ 编辑</button>
+                    <button class="btn btn-sm btn-danger" data-action="delete" data-id="${m.id}">🗑️ 删除</button>
+                </td>
+            </tr>
+        `).join('');
+        
+        initSortable();
+    }
+
+    async function fetchData(){
+        try {
+            console.log('🔄 开始加载团队成员数据...');
+            const res = await fetch('/api/team');
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+            }
+            rawData = await res.json();
+            console.log('✅ 团队成员数据加载成功:', rawData);
+            applyFilter();
+        } catch (error) {
+            console.error('❌ 加载团队成员数据失败:', error);
+            showMessage('加载团队成员数据失败', 'error');
+            rawData = [];
+            applyFilter();
+        }
+    }
+
+    function applyFilter(){
+        const kw = (searchInput.value || '').trim();
+        const g = groupFilter.value || '';
+        const s = statusFilter.value || '';
+        const filtered = rawData.filter(m => {
+            const hitKw = !kw || [m.name, m.group || m.group_name, m.position || m.role].some(v => (v||'').includes(kw));
+            const hitG = !g || (m.group || m.group_name) === g;
+            const hitS = !s || m.status === s;
+            return hitKw && hitG && hitS;
+        });
+        render(filtered);
+    }
+
+    tbody.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        if(!btn) return;
+        const id = Number(btn.getAttribute('data-id'));
+        const action = btn.getAttribute('data-action');
+        const current = rawData.find(x => x.id === id);
+        
+        if(action === 'edit'){
+            openModal(current);
+        }
+        
+        if(action === 'delete'){
+            if(!confirm('确认删除该成员？此操作不可恢复！')) return;
+            
+            try {
+                const res = await fetch(`/api/team/${id}`, { 
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if(res.ok){ 
+                    await fetchData();
+                    showMessage('成员删除成功', 'success');
+                    
+                    // 立即通知前端页面更新
+                    notifyFrontendUpdate('TEAM_MEMBERS_UPDATED', 'deleted');
+                } else {
+                    const err = await res.json().catch(() => ({error: '删除失败'}));
+                    showMessage(err.error || '删除失败', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                showMessage('网络错误，删除失败', 'error');
+            }
+        }
+    });
+
+    addBtn.addEventListener('click', () => openModal());
+    modalClose.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if (!nameInput.value.trim()) {
+            showMessage('请填写成员姓名', 'error');
+            nameInput.focus();
+            return;
+        }
+        
+        if (!roleInput.value.trim()) {
+            showMessage('请填写成员角色/职位', 'error');
+            roleInput.focus();
+            return;
+        }
+        
+        const payload = {
+            name: nameInput.value.trim(),
+            group: groupInput.value,
+            group_name: groupInput.value,
+            position: roleInput.value.trim(),
+            role: roleInput.value.trim(),
+            description: descInput.value.trim(),
+            desc: descInput.value.trim(),
+            image_url: imgInput.value.trim(),
+            img: imgInput.value.trim(),
+            qq: qqInput.value.trim(),
+            wechat: wechatInput.value.trim(),
+            email: emailInput.value.trim(),
+            status: statusInput.value
+        };
+        
+        const id = idInput.value;
+        const isEdit = !!id;
+        
+        try {
+            const res = await fetch(isEdit ? `/api/team/${id}` : '/api/team', {
+                method: isEdit ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            
+            if(res.ok){
+                closeModal();
+                await fetchData();
+                showMessage(isEdit ? '成员信息更新成功' : '成员添加成功', 'success');
+                
+                // 立即通知前端页面更新 - 优化版本
+                const operation = isEdit ? 'updated' : 'created';
+                notifyFrontendUpdate('TEAM_MEMBERS_UPDATED', operation);
+            }else{
+                const err = await res.json().catch(()=>({error:'提交失败'}));
+                showMessage(err.error || '提交失败', 'error');
+            }
+        } catch (error) {
+            console.error(error);
+            showMessage('网络错误，提交失败', 'error');
+        }
+    });
+
+    searchInput.addEventListener('input', applyFilter);
+    groupFilter.addEventListener('change', applyFilter);
+    statusFilter.addEventListener('change', applyFilter);
+    document.getElementById('saveOrderBtn').addEventListener('click', saveOrder);
+
+    fetchData();
+})();
+
+// ============ 研究领域管理 ============
+(function(){
+    const tbody = document.getElementById('researchTbody');
+    const addBtn = document.getElementById('addResearchBtn');
+    const modal = document.getElementById('researchModal');
+    const modalClose = document.getElementById('researchModalClose');
+    const cancelBtn = document.getElementById('researchCancelBtn');
+    const form = document.getElementById('researchForm');
+    const modalTitle = document.getElementById('researchModalTitle');
+    const searchInput = document.getElementById('researchSearchInput');
+    const categoryFilter = document.getElementById('categoryFilter');
+
+    const idInput = document.getElementById('researchId');
+    const titleInput = document.getElementById('titleInputR');
+    const categoryInput = document.getElementById('categoryInputR');
+    const descInput = document.getElementById('descInputR');
+    const membersInput = document.getElementById('membersInputR');
+
+    let rawData = [];
+    let sortableInstance = null;
+    let hasUnsavedChanges = false;
+
+    function initSortable() {
+        if (sortableInstance) {
+            sortableInstance.destroy();
+        }
+        
+        sortableInstance = new Sortable(tbody, {
+            handle: '.sort-handle',
+            animation: 150,
+            onUpdate: function (evt) {
+                hasUnsavedChanges = true;
+                document.getElementById('saveResearchOrderBtn').style.display = 'inline-block';
+            }
+        });
+    }
+
+    async function saveOrder() {
+        const rows = tbody.querySelectorAll('tr[data-id]');
+        const projectIds = Array.from(rows).map(row => parseInt(row.getAttribute('data-id')));
+        
+        try {
+            const res = await fetch('/api/research/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ project_ids: projectIds })
+            });
+            
+            if (res.ok) {
+                hasUnsavedChanges = false;
+                document.getElementById('saveResearchOrderBtn').style.display = 'none';
+                showMessage('研究项目排序已保存', 'success');
+                await fetchData();
+                
+                // 立即通知前端页面更新
+                notifyFrontendUpdate('RESEARCH_DATA_UPDATED', 'reordered');
+            } else {
+                const err = await res.json().catch(() => ({error: '保存失败'}));
+                showMessage(err.error || '保存失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，保存失败', 'error');
+        }
+    }
+
+    function openModal(editData){
+        modal.style.display = 'flex';
+        if(editData){
+            modalTitle.textContent = '编辑研究项目';
+            idInput.value = editData.id;
+            titleInput.value = editData.title || '';
+            categoryInput.value = editData.category || '人工智能';
+            descInput.value = editData.desc || editData.description || '';
+            membersInput.value = Array.isArray(editData.members) ? editData.members.join(', ') : (editData.members || '');
+        }else{
+            modalTitle.textContent = '新增研究项目';
+            form.reset();
+            idInput.value = '';
+        }
+    }
+    function closeModal(){ modal.style.display = 'none'; }
+
+    function truncate(text, n){
+        const s = (text||'').trim();
+        return s.length > n ? (s.slice(0, n) + '...') : s;
+    }
+
+    function render(data){
+        tbody.innerHTML = data.map(item => `
+            <tr class="sortable-item" data-id="${item.id}">
+                <td><span class="sort-handle" title="拖拽排序"></span></td>
+                <td>${item.title || ''}</td>
+                <td>${item.category || ''}</td>
+                <td title="${(item.desc||'').replace(/\"/g,'&quot;')}">${truncate(item.desc, 40)}</td>
+                <td>
+                    <button class="btn btn-sm" data-action="edit" data-id="${item.id}">✏️ 编辑</button>
+                    <button class="btn btn-sm btn-danger" data-action="delete" data-id="${item.id}">🗑️ 删除</button>
+                </td>
+            </tr>
+        `).join('');
+        initSortable();
+    }
+
+    async function fetchData(){
+        try {
+            console.log('🔄 开始加载研究项目数据...');
+            const res = await fetch('/api/research');
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+            }
+            rawData = await res.json();
+            console.log('✅ 研究项目数据加载成功:', rawData);
+            applyFilter();
+        } catch (error) {
+            console.error('❌ 加载研究项目数据失败:', error);
+            showMessage('加载研究项目数据失败', 'error');
+            rawData = [];
+            applyFilter();
+        }
+    }
+
+    function applyFilter(){
+        const kw = (searchInput.value || '').trim();
+        const c = categoryFilter.value || '';
+        const filtered = rawData.filter(r => {
+            const hitKw = !kw || [r.title, r.desc].some(v => (v||'').includes(kw));
+            const hitC = !c || r.category === c;
+            return hitKw && hitC;
+        });
+        render(filtered);
+    }
+
+    tbody.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        if(!btn) return;
+        const id = Number(btn.getAttribute('data-id'));
+        const action = btn.getAttribute('data-action');
+        const current = rawData.find(x => x.id === id);
+        if(action === 'edit'){
+            openModal(current);
+        }
+        if(action === 'delete'){
+            if(!confirm('确认删除该研究项目？此操作不可恢复！')) return;
+            try {
+                const res = await fetch(`/api/research/${id}`, { method: 'DELETE' });
+                if(res.ok){ 
+                    await fetchData(); 
+                    showMessage('研究项目删除成功', 'success');
+                    
+                    // 立即通知前端页面更新
+                    notifyFrontendUpdate('RESEARCH_DATA_UPDATED', 'deleted');
+                } else {
+                    const err = await res.json().catch(() => ({error: '删除失败'}));
+                    showMessage(err.error || '删除失败', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                showMessage('网络错误，删除失败', 'error');
+            }
+        }
+    });
+
+    addBtn.addEventListener('click', () => openModal());
+    modalClose.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if (!titleInput.value.trim()) {
+            showMessage('请填写研究项目标题', 'error');
+            titleInput.focus();
+            return;
+        }
+        
+        if (!descInput.value.trim()) {
+            showMessage('请填写研究项目描述', 'error');
+            descInput.focus();
+            return;
+        }
+        
+        const membersRaw = (membersInput.value || '').trim();
+        const members = membersRaw ? membersRaw.split(/[,，、]/).map(s => s.trim()).filter(Boolean) : [];
+        const payload = {
+            title: titleInput.value.trim(),
+            category: categoryInput.value,
+            description: descInput.value.trim(),
+            desc: descInput.value.trim(),
+            members: members
+        };
+        const id = idInput.value;
+        const isEdit = !!id;
+        
+        try {
+            const res = await fetch(isEdit ? `/api/research/${id}` : '/api/research', {
+                method: isEdit ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if(res.ok){
+                closeModal();
+                await fetchData();
+                showMessage(isEdit ? '研究项目更新成功' : '研究项目添加成功', 'success');
+                
+                // 立即通知前端页面更新
+                const operation = isEdit ? 'updated' : 'created';
+                notifyFrontendUpdate('RESEARCH_DATA_UPDATED', operation);
+            }else{
+                const err = await res.json().catch(()=>({error:'提交失败'}));
+                showMessage(err.error || '提交失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，提交失败', 'error');
+        }
+    });
+
+    searchInput.addEventListener('input', applyFilter);
+    categoryFilter.addEventListener('change', applyFilter);
+    document.getElementById('saveResearchOrderBtn').addEventListener('click', saveOrder);
+
+    fetchData();
+})();
+
+// 通知前端页面更新的函数
+function notifyFrontendUpdate(type, operation) {
+    console.log(`📢 通知前端更新: ${type}, 操作: ${operation}`);
+    
+    // 通过postMessage通知前端页面
+    try {
+        window.postMessage({
+            type: type,
+            operation: operation,
+            timestamp: Date.now()
+        }, '*');
+        console.log('✅ postMessage通知已发送');
+    } catch (error) {
+        console.error('❌ postMessage通知失败:', error);
+    }
+    
+    // 通过Socket.IO通知前端页面
+    if (typeof socket !== 'undefined' && socket && socket.connected) {
+        try {
+            socket.emit('page_refresh', {
+                page: 'team',
+                operation: operation,
+                type: type,
+                timestamp: Date.now()
+            });
+            console.log('✅ Socket.IO通知已发送');
+        } catch (error) {
+            console.error('❌ Socket.IO通知失败:', error);
+        }
+    }
+    
+    // 通过localStorage通知其他标签页
+    try {
+        const key = type === 'TEAM_MEMBERS_UPDATED' ? 'team_data_updated' : 'research_data_updated';
+        localStorage.setItem(key, Date.now().toString());
+        console.log('✅ localStorage通知已发送');
+    } catch (error) {
+        console.error('❌ localStorage通知失败:', error);
+    }
+}
+
+// 页面加载完成提示
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => {
+        showMessage('团队管理系统已就绪！', 'success');
+    }, 500);
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,3044 @@
+{% extends 'admin/base.html' %}
+{% block title %}ACM实验室 - 通知栏管理{% endblock %}
+{% block page_title %}通知栏管理{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+/* 整体页面美化 */
+body {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #ffffff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.main-content {
+    background: transparent;
+}
+
+/* 消息提示系统 */
+.message-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10000;
+    max-width: 400px;
+}
+
+.message {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    border-left: 4px solid;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transform: translateX(450px);
+    transition: transform 0.3s ease;
+}
+
+.message.show {
+    transform: translateX(0);
+}
+
+.message.success { border-left-color: #22c55e; color: #166534; }
+.message.error { border-left-color: #ef4444; color: #dc2626; }
+.message.info { border-left-color: #3b82f6; color: #1d4ed8; }
+
+.message-icon {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* 卡片美化 */
+.card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* 表格美化 */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.data-table th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 16px;
+    font-weight: 600;
+    text-align: left;
+    border: none;
+}
+
+.data-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transition: background-color 0.3s ease;
+}
+
+.sortable-item {
+    transition: all 0.3s ease;
+    cursor: move;
+}
+
+.sortable-item:hover {
+    background: linear-gradient(90deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+    transform: scale(1.01);
+}
+
+.sortable-chosen {
+    background: linear-gradient(90deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3)) !important;
+    transform: rotate(2deg) scale(1.05);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.sortable-ghost {
+    opacity: 0.4;
+    transform: scale(0.95);
+}
+
+/* 拖拽手柄美化 */
+.sort-handle {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 6px;
+    cursor: grab;
+    position: relative;
+    transition: all 0.3s ease;
+    margin-right: 8px;
+}
+
+.sort-handle:before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 12px;
+    height: 12px;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>') no-repeat center;
+    background-size: contain;
+}
+
+.sort-handle:hover {
+    transform: scale(1.1) rotate(15deg);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.sort-handle:active {
+    cursor: grabbing;
+    transform: scale(0.95);
+}
+
+/* 按钮美化 */
+.btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    color: white;
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+    color: #1f2937;
+}
+
+.btn-success:hover {
+    color: #1f2937;
+    box-shadow: 0 8px 25px rgba(132, 250, 176, 0.4);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+}
+
+.btn-danger:hover {
+    box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 14px;
+    border-radius: 8px;
+}
+
+/* 表单控件美化 */
+input, select, textarea {
+    background: rgba(26, 26, 46, 0.85);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: #ffffff;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+    background: rgba(102, 126, 234, 0.2);
+}
+
+input::placeholder, textarea::placeholder {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* 美化下拉选项 */
+select option {
+    background: #1a1a2e;
+    color: #ffffff;
+    padding: 8px;
+}
+
+/* 模态框美化 */
+.modal {
+    background: rgba(0, 0, 0, 0.8) !important;
+    backdrop-filter: blur(8px);
+}
+
+.modal-content {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05)) !important;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px !important;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    animation: modalSlideIn 0.3s ease;
+    color: #ffffff;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.modal h3 {
+    color: #ffffff;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.modal label {
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.modal label span {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* 状态徽章美化 */
+.status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-published {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+}
+
+.status-draft {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+}
+
+.status-archived {
+    background: linear-gradient(135deg, #6b7280, #4b5563);
+    color: white;
+}
+
+/* 搜索和筛选区域美化 */
+.table-actions {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-group {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* 表格响应式 */
+.table-responsive {
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+/* 文件上传区域 */
+.upload-area {
+    border: 2px dashed rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.upload-area:hover {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.upload-area.dragover {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.2);
+    transform: scale(1.02);
+}
+
+/* Typora风格编辑器样式 */
+.editor-container.typora-style {
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(26, 26, 46, 0.85);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s ease;
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+}
+
+.editor-container.typora-style:focus-within {
+    border-color: #667eea;
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+}
+
+.editor-toolbar {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.toolbar-divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.2);
+    margin: 0 8px;
+}
+
+.editor-toolbar button {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: rgba(255, 255, 255, 0.9);
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    min-width: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.editor-toolbar button:hover {
+    background: rgba(102, 126, 234, 0.3);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.editor-toolbar button:active {
+    transform: translateY(0);
+}
+
+.editor-toolbar .upload-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    position: relative;
+}
+
+.editor-toolbar .upload-btn:hover {
+    background: linear-gradient(135deg, #5a6fd8, #6a4190);
+    transform: translateY(-1px) scale(1.05);
+}
+
+.editor-content-area {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+.editor-content-area.split-view {
+    gap: 1px;
+}
+
+.editor-pane,
+.preview-pane {
+    flex: 1;
+    background: rgba(26, 26, 46, 0.95);
+    overflow: hidden;
+}
+
+.markdown-editor {
+    width: 100%;
+    height: 100%;
+    min-height: 450px;
+    padding: 24px;
+    font-family: 'JetBrains Mono', 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #ffffff;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: none;
+    tab-size: 4;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.markdown-editor::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+    font-style: italic;
+}
+
+.preview-content {
+    padding: 24px;
+    height: 100%;
+    overflow-y: auto;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #ffffff;
+}
+
+.preview-content h1,
+.preview-content h2,
+.preview-content h3,
+.preview-content h4,
+.preview-content h5,
+.preview-content h6 {
+    color: #667eea;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.preview-content h1 {
+    font-size: 2rem;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 0.5rem;
+}
+
+.preview-content h2 {
+    font-size: 1.5rem;
+    border-bottom: 1px solid rgba(102, 126, 234, 0.3);
+    padding-bottom: 0.3rem;
+}
+
+.preview-content h3 {
+    font-size: 1.25rem;
+}
+
+.preview-content p {
+    margin-bottom: 1rem;
+    text-align: justify;
+}
+
+.preview-content code {
+    background: rgba(102, 126, 234, 0.2);
+    color: #84fab0;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9em;
+}
+
+.preview-content pre {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(102, 126, 234, 0.3);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    margin: 1rem 0;
+}
+
+.preview-content pre code {
+    background: none;
+    color: #ffffff;
+    padding: 0;
+}
+
+.preview-content blockquote {
+    border-left: 4px solid #667eea;
+    background: rgba(102, 126, 234, 0.1);
+    margin: 1rem 0;
+    padding: 1rem;
+    border-radius: 0 8px 8px 0;
+    font-style: italic;
+}
+
+.preview-content ul,
+.preview-content ol {
+    margin-bottom: 1rem;
+    padding-left: 2rem;
+}
+
+.preview-content li {
+    margin-bottom: 0.5rem;
+}
+
+.preview-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.preview-content th,
+.preview-content td {
+    border: 1px solid rgba(102, 126, 234, 0.3);
+    padding: 12px;
+    text-align: left;
+}
+
+.preview-content th {
+    background: rgba(102, 126, 234, 0.2);
+    font-weight: 600;
+}
+
+.preview-content a {
+    color: #84fab0;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.preview-content a:hover {
+    color: #667eea;
+    border-bottom-color: #667eea;
+}
+
+.editor-status-bar {
+    background: rgba(102, 126, 234, 0.1);
+    padding: 8px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.status-left,
+.status-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.mode-indicator {
+    background: rgba(102, 126, 234, 0.3);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+/* 编辑器自定义滚动条 */
+.markdown-editor::-webkit-scrollbar,
+.preview-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.markdown-editor::-webkit-scrollbar-track,
+.preview-content::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.markdown-editor::-webkit-scrollbar-thumb,
+.preview-content::-webkit-scrollbar-thumb {
+    background: rgba(102, 126, 234, 0.5);
+    border-radius: 4px;
+}
+
+.markdown-editor::-webkit-scrollbar-thumb:hover,
+.preview-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(102, 126, 234, 0.7);
+}
+
+/* 动画增强 */
+.card, .btn, .sortable-item {
+    will-change: transform;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #764ba2, #667eea);
+}
+
+/* Tab 样式 */
+.tab-container {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.tab-btn {
+    padding: 12px 24px;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.tab-btn.active {
+    color: #ffffff;
+    border-bottom-color: #667eea;
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.tab-btn:hover {
+    color: #ffffff;
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* 卡片样式配置样式 */
+.gradient-option {
+    height: 80px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 3px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.gradient-option span {
+    color: white;
+    font-weight: 600;
+    font-size: 12px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    text-align: center;
+    z-index: 2;
+    position: relative;
+}
+
+.gradient-option:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+
+.gradient-option.selected {
+    border-color: #ffffff;
+    transform: scale(1.08);
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+}
+
+.gradient-option::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    z-index: 1;
+}
+
+.gradient-option:hover::before {
+    background: rgba(0,0,0,0.05);
+}
+
+.gradient-option.selected::before {
+    background: rgba(255,255,255,0.1);
+}
+
+.gradient-option.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.9);
+    color: #333;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    z-index: 3;
+}
+
+.image-upload-area:hover {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.image-upload-area.dragover {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.2);
+    transform: scale(1.02);
+}
+
+.image-preview-container {
+    position: relative;
+    display: inline-block;
+}
+
+.image-preview {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.image-remove-btn {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #ff4757;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: all 0.3s ease;
+}
+
+.image-remove-btn:hover {
+    background: #ff3838;
+    transform: scale(1.1);
+}
+
+.card-preview {
+    transition: all 0.5s ease;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+}
+
+.style-section {
+    transition: all 0.3s ease;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .gradient-options {
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)) !important;
+    }
+    
+    .gradient-option {
+        height: 60px;
+    }
+    
+    .gradient-option span {
+        font-size: 10px;
+    }
+}
+</style>
+{% endblock %}
+{% block content %}
+<!-- 消息提示容器 -->
+<div class="message-container" id="messageContainer"></div>
+
+<div class="card">
+    <h2 style="color: #ffffff; margin-bottom: 24px; font-size: 24px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">📢 通知栏管理</h2>
+    
+    <div class="table-actions" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;align-items:center;">
+            <input id="searchInput" type="text" placeholder="搜索标题/作者/分类..." style="padding:10px 14px;min-width:220px;">
+            <select id="categoryFilter" style="padding:10px 14px;">
+                <option value="">全部分类</option>
+                <option value="实验室制度">实验室制度</option>
+                <option value="机器学习">机器学习</option>
+                <option value="竞赛分享">竞赛分享</option>
+                <option value="前沿技术">前沿技术</option>
+            </select>
+            <select id="statusFilter" style="padding:10px 14px;">
+                <option value="">全部状态</option>
+                <option value="published">已发布</option>
+                <option value="draft">草稿</option>
+                <option value="archived">已归档</option>
+            </select>
+        </div>
+        <div class="btn-group">
+            <button id="addNotificationBtn" class="btn btn-primary">➕ 新增通知</button>
+            <button id="saveOrderBtn" class="btn btn-success" style="display:none;">💾 保存排序</button>
+    </div>
+        </div>
+    
+    <div class="table-responsive">
+        <table class="data-table" id="notificationTable">
+            <thead>
+                <tr>
+                    <th style="width:40px;">排序</th>
+                    <th>标题</th>
+                    <th>分类</th>
+                    <th>作者</th>
+                    <th>状态</th>
+                    <th>发布时间</th>
+                    <th>浏览量</th>
+                    <th style="width:200px;">操作</th>
+                </tr>
+            </thead>
+            <tbody id="notificationTbody">
+                <!-- 动态渲染 -->
+            </tbody>
+        </table>
+    </div>
+        </div>
+
+<!-- 弹窗：新增/编辑通知 -->
+<div id="notificationModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-content" style="background:#fff;border-radius:8px;min-width:80vw;max-width:1200px;width:92vw;padding:16px 16px 8px;max-height:90vh;overflow-y:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 id="modalTitle" style="margin:0;font-size:18px;">新增通知</h3>
+            <button id="modalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
+    </div>
+        
+        <!-- Tab 切换 -->
+        <div class="tab-container">
+            <button class="tab-btn active" data-tab="online">📝 在线编辑</button>
+            <button class="tab-btn" data-tab="upload">📁 文档上传</button>
+</div>
+        
+        <!-- 在线编辑 Tab -->
+        <div id="tab-online" class="tab-content active">
+            <form id="notificationForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <input type="hidden" id="notificationId">
+                <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                    <span>标题</span>
+                    <input id="titleInput" required placeholder="请输入通知标题">
+                </label>
+                <label style="display:flex;flex-direction:column;gap:6px;">
+                    <span>分类</span>
+                    <select id="categoryInput" required>
+                        <option value="实验室制度">实验室制度</option>
+                        <option value="机器学习">机器学习</option>
+                        <option value="竞赛分享">竞赛分享</option>
+                        <option value="前沿技术">前沿技术</option>
+                    </select>
+                </label>
+                <label style="display:flex;flex-direction:column;gap:6px;">
+                    <span>作者</span>
+                    <input id="authorInput" value="ACM算法研究实验室" required>
+                </label>
+                <label style="display:flex;flex-direction:column;gap:6px;">
+                    <span>状态</span>
+                    <select id="statusInput" required>
+                        <option value="published">已发布</option>
+                        <option value="draft">草稿</option>
+                        <option value="archived">已归档</option>
+                    </select>
+                </label>
+                <label style="display:flex;flex-direction:column;gap:6px;">
+                    <span>阅读时间（分钟）</span>
+                    <input id="readingTimeInput" type="number" value="5" min="1" max="60">
+                </label>
+                <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                    <span>摘要</span>
+                    <textarea id="excerptInput" rows="2" placeholder="请输入文章摘要"></textarea>
+                </label>
+                <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                    <span>标签（逗号分隔）</span>
+                    <input id="tagsInput" placeholder="例如：章程, 管理, 制度">
+                </label>
+                
+                <!-- 卡片样式配置 -->
+                <div style="display:flex;flex-direction:column;gap:12px;grid-column:1 / -1;padding:16px;background:rgba(255,255,255,0.05);border-radius:12px;border:1px solid rgba(255,255,255,0.1);">
+                    <h4 style="margin:0;color:#ffffff;font-size:16px;display:flex;align-items:center;gap:8px;">
+                        🎨 卡片样式设置
+                    </h4>
+                    
+                    <!-- 样式类型选择 -->
+                    <div style="display:flex;gap:12px;align-items:center;">
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                            <input type="radio" name="cardStyleType" value="gradient" checked style="accent-color:#667eea;">
+                            <span>渐变颜色</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                            <input type="radio" name="cardStyleType" value="image" style="accent-color:#667eea;">
+                            <span>背景图片</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                            <input type="radio" name="cardStyleType" value="default" style="accent-color:#667eea;">
+                            <span>默认样式</span>
+                        </label>
+                    </div>
+                    
+                    <!-- 渐变颜色选择 -->
+                    <div id="gradientSection" class="style-section">
+                        <label style="display:flex;flex-direction:column;gap:8px;">
+                            <span>选择渐变色方案</span>
+                            <div class="gradient-options" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;">
+                                <div class="gradient-option" data-gradient="linear-gradient(135deg, #667eea 0%, #764ba2 100%)" style="background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                    <span>紫蓝梦幻</span>
+                                </div>
+                                <div class="gradient-option" data-gradient="linear-gradient(135deg, #f093fb 0%, #f5576c 100%)" style="background:linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                    <span>粉红浪漫</span>
+                                </div>
+                                <div class="gradient-option" data-gradient="linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)" style="background:linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                    <span>海洋蓝</span>
+                                </div>
+                                <div class="gradient-option" data-gradient="linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)" style="background:linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+                                    <span>薄荷粉</span>
+                                </div>
+                                <div class="gradient-option" data-gradient="linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)" style="background:linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+                                    <span>暖阳橙</span>
+                                </div>
+                                <div class="gradient-option" data-gradient="linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)" style="background:linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);">
+                                    <span>紫粉渐变</span>
+                                </div>
+                                <div class="gradient-option" data-gradient="linear-gradient(135deg, #74b9ff 0%, #0984e3 100%)" style="background:linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);">
+                                    <span>天空蓝</span>
+                                </div>
+                                <div class="gradient-option" data-gradient="linear-gradient(135deg, #fd79a8 0%, #e84393 100%)" style="background:linear-gradient(135deg, #fd79a8 0%, #e84393 100%);">
+                                    <span>玫瑰红</span>
+                                </div>
+                                <div class="gradient-option" data-gradient="linear-gradient(135deg, #fdcb6e 0%, #e17055 100%)" style="background:linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);">
+                                    <span>金秋色</span>
+                                </div>
+                                <div class="gradient-option" data-gradient="linear-gradient(135deg, #55a3ff 0%, #003d82 100%)" style="background:linear-gradient(135deg, #55a3ff 0%, #003d82 100%);">
+                                    <span>深海蓝</span>
+                                </div>
+                                <div class="gradient-option" data-gradient="linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)" style="background:linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);">
+                                    <span>樱花粉</span>
+                                </div>
+                                <div class="gradient-option" data-gradient="linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)" style="background:linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);">
+                                    <span>清新蓝</span>
+                                </div>
+                            </div>
+                        </label>
+                        <input type="hidden" id="selectedGradient" value="linear-gradient(135deg, #667eea 0%, #764ba2 100%)">
+                    </div>
+                    
+                    <!-- 背景图片上传 -->
+                    <div id="imageSection" class="style-section" style="display:none;">
+                        <label style="display:flex;flex-direction:column;gap:8px;">
+                            <span>上传背景图片</span>
+                            <div class="image-upload-area" style="border:2px dashed rgba(255,255,255,0.3);border-radius:8px;padding:20px;text-align:center;cursor:pointer;transition:all 0.3s ease;" onclick="document.getElementById('cardImageInput').click()">
+                                <input type="file" id="cardImageInput" accept="image/*" style="display:none;">
+                                <div id="imagePreviewArea">
+                                    <div style="font-size:2rem;margin-bottom:8px;">🖼️</div>
+                                    <p style="margin:0;color:rgba(255,255,255,0.7);">点击选择图片或拖拽图片到此处</p>
+                                    <p style="margin:4px 0 0;font-size:12px;color:rgba(255,255,255,0.5);">支持 JPG、PNG 格式，建议尺寸 800x400</p>
+                                </div>
+                            </div>
+                        </label>
+                        <input type="hidden" id="cardImageUrl" value="">
+                    </div>
+                    
+                    <!-- 卡片预览 -->
+                    <div style="margin-top:16px;">
+                        <label style="display:flex;flex-direction:column;gap:8px;">
+                            <span>实时预览</span>
+                            <div id="cardPreview" class="card-preview" style="
+                                background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                border-radius:16px;
+                                padding:20px;
+                                color:white;
+                                position:relative;
+                                overflow:hidden;
+                                min-height:120px;
+                                box-shadow:0 8px 25px rgba(0,0,0,0.3);
+                            ">
+                                <div style="position:relative;z-index:2;">
+                                    <h4 style="margin:0 0 8px;font-size:18px;font-weight:600;">通知标题预览</h4>
+                                    <p style="margin:0 0 12px;opacity:0.9;font-size:14px;">这里是通知内容的摘要预览，展示卡片的实际效果...</p>
+                                    <div style="display:flex;gap:12px;font-size:12px;opacity:0.8;">
+                                        <span>📅 2024-12-20</span>
+                                        <span>⏱️ 5分钟阅读</span>
+                                        <span>🏷️ 实验室制度</span>
+                                    </div>
+                                </div>
+                                <div id="cardOverlay" style="position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.3);z-index:1;"></div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                
+                <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                    <span>文章内容（支持 Markdown）</span>
+                    <div class="editor-container typora-style">
+                        <div class="editor-toolbar">
+                            <div class="toolbar-group">
+                                <button type="button" onclick="insertMarkdown('**', '**')" title="粗体 (Ctrl+B)">
+                                    <i class="fas fa-bold"></i>
+                                </button>
+                                <button type="button" onclick="insertMarkdown('*', '*')" title="斜体 (Ctrl+I)">
+                                    <i class="fas fa-italic"></i>
+                                </button>
+                                <button type="button" onclick="insertMarkdown('~~', '~~')" title="删除线">
+                                    <i class="fas fa-strikethrough"></i>
+                                </button>
+                                <button type="button" onclick="insertMarkdown('`', '`')" title="行内代码">
+                                    <i class="fas fa-code"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="toolbar-divider"></div>
+                            
+                            <div class="toolbar-group">
+                                <button type="button" onclick="insertMarkdown('# ', '')" title="一级标题">
+                                    H1
+                                </button>
+                                <button type="button" onclick="insertMarkdown('## ', '')" title="二级标题">
+                                    H2
+                                </button>
+                                <button type="button" onclick="insertMarkdown('### ', '')" title="三级标题">
+                                    H3
+                                </button>
+                            </div>
+                            
+                            <div class="toolbar-divider"></div>
+                            
+                            <div class="toolbar-group">
+                                <button type="button" onclick="insertMarkdown('- ', '')" title="无序列表">
+                                    <i class="fas fa-list-ul"></i>
+                                </button>
+                                <button type="button" onclick="insertMarkdown('1. ', '')" title="有序列表">
+                                    <i class="fas fa-list-ol"></i>
+                                </button>
+                                <button type="button" onclick="insertMarkdown('> ', '')" title="引用">
+                                    <i class="fas fa-quote-right"></i>
+                                </button>
+                                <button type="button" onclick="insertMarkdown('```\n', '\n```')" title="代码块">
+                                    <i class="fas fa-file-code"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="toolbar-divider"></div>
+                            
+                            <div class="toolbar-group">
+                                <button type="button" onclick="insertMarkdown('[链接文字](', ')')" title="链接">
+                                    <i class="fas fa-link"></i>
+                                </button>
+                                <button type="button" onclick="insertMarkdown('![图片描述](', ')')" title="插入图片链接">
+                                    <i class="fas fa-image"></i>
+                                </button>
+                                <button type="button" onclick="uploadImage()" title="上传图片" class="upload-btn">
+                                    <i class="fas fa-upload"></i>
+                                </button>
+                                <input type="file" id="imageUploadInput" accept="image/*" style="display: none;" onchange="handleImageUpload(this)">
+                                <button type="button" onclick="insertTable()" title="表格">
+                                    <i class="fas fa-table"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="toolbar-divider"></div>
+                            
+                            <div class="toolbar-group">
+                                <button type="button" onclick="togglePreview()" id="previewToggle" title="预览模式">
+                                    <i class="fas fa-eye"></i>
+                                    <span>预览</span>
+                                </button>
+                                <button type="button" onclick="toggleSplitView()" id="splitToggle" title="分屏模式">
+                                    <i class="fas fa-columns"></i>
+                                    <span>分屏</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="editor-content-area" id="editorContentArea">
+                            <div class="editor-pane" id="editorPane">
+                                <textarea id="contentInput" class="markdown-editor" required placeholder="开始写作...支持 Markdown 语法
+
+# 标题示例
+## 二级标题
+
+**粗体文字** *斜体文字* ~~删除线~~
+
+- 无序列表项
+- 另一项
+
+1. 有序列表
+2. 第二项
+
+> 这是引用块
+
+`行内代码` 
+
+```
+代码块
+```
+
+[链接示例](https://example.com)
+
+![图片示例](https://via.placeholder.com/150)"></textarea>
+                            </div>
+                            
+                            <div class="preview-pane" id="previewPane" style="display:none;">
+                                <div class="preview-content" id="previewContent">
+                                    <p style="color: rgba(255,255,255,0.5); text-align: center; margin-top: 2rem;">实时预览将在这里显示...</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="editor-status-bar">
+                            <div class="status-left">
+                                <span id="wordCount">0 字</span>
+                                <span id="charCount">0 字符</span>
+                                <span id="lineCount">1 行</span>
+                            </div>
+                            <div class="status-right">
+                                <span id="cursorPosition">1:1</span>
+                                <span class="mode-indicator" id="modeIndicator">编辑</span>
+                            </div>
+                        </div>
+                    </div>
+                </label>
+                <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                    <button type="button" id="cancelBtn" class="btn">❌ 取消</button>
+                    <button type="submit" class="btn btn-primary">💾 保存</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- 文档上传 Tab -->
+        <div id="tab-upload" class="tab-content">
+            <form id="uploadForm" enctype="multipart/form-data">
+                <input type="hidden" id="uploadNotificationId">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+                    <label style="display:flex;flex-direction:column;gap:6px;">
+                        <span>标题</span>
+                        <input id="uploadTitleInput" required placeholder="请输入通知标题">
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:6px;">
+                        <span>分类</span>
+                        <select id="uploadCategoryInput" required>
+                            <option value="实验室制度">实验室制度</option>
+                            <option value="机器学习">机器学习</option>
+                            <option value="竞赛分享">竞赛分享</option>
+                            <option value="前沿技术">前沿技术</option>
+                        </select>
+                    </label>
+                </div>
+                
+                <!-- 卡片样式配置 (上传模式) -->
+                <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;padding:16px;background:rgba(255,255,255,0.05);border-radius:12px;border:1px solid rgba(255,255,255,0.1);">
+                    <h4 style="margin:0;color:#ffffff;font-size:16px;display:flex;align-items:center;gap:8px;">
+                        🎨 卡片样式设置
+                    </h4>
+                    
+                    <!-- 样式类型选择 -->
+                    <div style="display:flex;gap:12px;align-items:center;">
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                            <input type="radio" name="uploadCardStyleType" value="gradient" checked style="accent-color:#667eea;">
+                            <span>渐变颜色</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                            <input type="radio" name="uploadCardStyleType" value="image" style="accent-color:#667eea;">
+                            <span>背景图片</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                            <input type="radio" name="uploadCardStyleType" value="default" style="accent-color:#667eea;">
+                            <span>默认样式</span>
+                        </label>
+                    </div>
+                    
+                    <!-- 渐变颜色选择 -->
+                    <div id="uploadGradientSection" class="style-section">
+                        <label style="display:flex;flex-direction:column;gap:8px;">
+                            <span>选择渐变色方案</span>
+                            <div class="gradient-options" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;">
+                                <div class="gradient-option upload-gradient-option" data-gradient="linear-gradient(135deg, #667eea 0%, #764ba2 100%)" style="background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                    <span>紫蓝梦幻</span>
+                                </div>
+                                <div class="gradient-option upload-gradient-option" data-gradient="linear-gradient(135deg, #f093fb 0%, #f5576c 100%)" style="background:linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                    <span>粉红浪漫</span>
+                                </div>
+                                <div class="gradient-option upload-gradient-option" data-gradient="linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)" style="background:linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                    <span>海洋蓝</span>
+                                </div>
+                                <div class="gradient-option upload-gradient-option" data-gradient="linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)" style="background:linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+                                    <span>薄荷粉</span>
+                                </div>
+                                <div class="gradient-option upload-gradient-option" data-gradient="linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)" style="background:linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+                                    <span>暖阳橙</span>
+                                </div>
+                                <div class="gradient-option upload-gradient-option" data-gradient="linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)" style="background:linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);">
+                                    <span>紫粉渐变</span>
+                                </div>
+                            </div>
+                        </label>
+                        <input type="hidden" id="uploadSelectedGradient" value="linear-gradient(135deg, #667eea 0%, #764ba2 100%)">
+                    </div>
+                    
+                    <!-- 背景图片上传 -->
+                    <div id="uploadImageSection" class="style-section" style="display:none;">
+                        <label style="display:flex;flex-direction:column;gap:8px;">
+                            <span>上传背景图片</span>
+                            <div class="image-upload-area upload-image-upload-area" style="border:2px dashed rgba(255,255,255,0.3);border-radius:8px;padding:20px;text-align:center;cursor:pointer;transition:all 0.3s ease;" onclick="document.getElementById('uploadCardImageInput').click()">
+                                <input type="file" id="uploadCardImageInput" accept="image/*" style="display:none;">
+                                <div id="uploadImagePreviewArea">
+                                    <div style="font-size:2rem;margin-bottom:8px;">🖼️</div>
+                                    <p style="margin:0;color:rgba(255,255,255,0.7);">点击选择图片或拖拽图片到此处</p>
+                                    <p style="margin:4px 0 0;font-size:12px;color:rgba(255,255,255,0.5);">支持 JPG、PNG 格式，建议尺寸 800x400</p>
+                                </div>
+                            </div>
+                        </label>
+                        <input type="hidden" id="uploadCardImageUrl" value="">
+                    </div>
+                    
+                    <!-- 卡片预览 -->
+                    <div style="margin-top:16px;">
+                        <label style="display:flex;flex-direction:column;gap:8px;">
+                            <span>实时预览</span>
+                            <div id="uploadCardPreview" class="card-preview" style="
+                                background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                border-radius:16px;
+                                padding:20px;
+                                color:white;
+                                position:relative;
+                                overflow:hidden;
+                                min-height:120px;
+                                box-shadow:0 8px 25px rgba(0,0,0,0.3);
+                            ">
+                                <div style="position:relative;z-index:2;">
+                                    <h4 style="margin:0 0 8px;font-size:18px;font-weight:600;">通知标题预览</h4>
+                                    <p style="margin:0 0 12px;opacity:0.9;font-size:14px;">这里是通知内容的摘要预览，展示卡片的实际效果...</p>
+                                    <div style="display:flex;gap:12px;font-size:12px;opacity:0.8;">
+                                        <span>📅 2024-12-20</span>
+                                        <span>⏱️ 5分钟阅读</span>
+                                        <span>🏷️ 实验室制度</span>
+                                    </div>
+                                </div>
+                                <div id="uploadCardOverlay" style="position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.3);z-index:1;"></div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="fileInput" accept=".md" style="display:none;">
+                    <div style="font-size:48px;margin-bottom:16px;">📝</div>
+                    <h3 style="margin-bottom:8px;">上传 Markdown 文档</h3>
+                    <p style="color:rgba(255,255,255,0.7);margin-bottom:16px;">
+                        仅支持 Markdown (.md) 文档<br>
+                        拖拽文件到此处或点击上传
+                    </p>
+                    <button type="button" class="btn btn-primary" onclick="document.getElementById('fileInput').click()">选择 Markdown 文件</button>
+                </div>
+                
+                <div id="fileInfo" style="display:none;margin-top:16px;padding:12px;background:rgba(255,255,255,0.1);border-radius:8px;">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <span id="fileName"></span>
+                        <span id="fileSize" style="color:rgba(255,255,255,0.7);"></span>
+                        <button type="button" onclick="clearFile()" style="background:none;border:none;color:#ff6b6b;cursor:pointer;">✕</button>
+                    </div>
+                </div>
+                
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;">
+                    <button type="button" id="uploadCancelBtn" class="btn">❌ 取消</button>
+                    <button type="submit" class="btn btn-primary">📤 上传并处理</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// 主要的通知栏管理逻辑
+(function(){
+    const tbody = document.getElementById('notificationTbody');
+    const addBtn = document.getElementById('addNotificationBtn');
+    const modal = document.getElementById('notificationModal');
+    const modalClose = document.getElementById('modalClose');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const notificationForm = document.getElementById('notificationForm');
+    const modalTitle = document.getElementById('modalTitle');
+
+    // 表单元素
+    const notificationId = document.getElementById('notificationId');
+    const titleInput = document.getElementById('titleInput');
+    const categoryInput = document.getElementById('categoryInput');
+    const authorInput = document.getElementById('authorInput');
+    const statusInput = document.getElementById('statusInput');
+    const readingTimeInput = document.getElementById('readingTimeInput');
+    const excerptInput = document.getElementById('excerptInput');
+    const tagsInput = document.getElementById('tagsInput');
+    const contentInput = document.getElementById('contentInput');
+    
+    // 卡片样式元素
+    const cardStyleTypeInputs = document.querySelectorAll('input[name="cardStyleType"]');
+    const gradientSection = document.getElementById('gradientSection');
+    const imageSection = document.getElementById('imageSection');
+    const gradientOptions = document.querySelectorAll('.gradient-option');
+    const selectedGradientInput = document.getElementById('selectedGradient');
+    const cardImageInput = document.getElementById('cardImageInput');
+    const cardImageUrl = document.getElementById('cardImageUrl');
+    const cardPreview = document.getElementById('cardPreview');
+    const imagePreviewArea = document.getElementById('imagePreviewArea');
+    const imageUploadArea = document.querySelector('.image-upload-area');
+
+    // 搜索筛选元素
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const statusFilter = document.getElementById('statusFilter');
+
+    let rawData = [];
+    let sortableInstance = null;
+    let hasUnsavedChanges = false;
+
+    // 消息提示系统
+    function showMessage(text, type = 'info') {
+        const container = document.getElementById('messageContainer');
+        const message = document.createElement('div');
+        message.className = `message ${type}`;
+        
+        const iconMap = {
+            success: '✓',
+            error: '✕',
+            info: 'ⓘ'
+        };
+        
+        message.innerHTML = `
+            <span class="message-icon">${iconMap[type] || 'ⓘ'}</span>
+            <span>${text}</span>
+        `;
+        
+        container.appendChild(message);
+        
+        // 触发显示动画
+        setTimeout(() => message.classList.add('show'), 100);
+        
+        // 3秒后自动移除
+        setTimeout(() => {
+            message.classList.remove('show');
+            setTimeout(() => {
+                if (message.parentNode) {
+                    message.parentNode.removeChild(message);
+                }
+            }, 300);
+        }, 3000);
+    }
+
+    // Tab 切换功能
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetTab = btn.getAttribute('data-tab');
+            
+            // 更新按钮状态
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            // 更新内容区域
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`tab-${targetTab}`).classList.add('active');
+            
+            // 根据切换的Tab更新相应的预览
+            setTimeout(() => {
+                if (targetTab === 'online') {
+                    updateCardPreview();
+                    updateCardPreviewText();
+                } else if (targetTab === 'upload') {
+                    updateUploadCardPreview();
+                    updateUploadCardPreviewText();
+                }
+            }, 100);
+        });
+    });
+
+    // 编辑器工具函数
+    window.insertMarkdown = function(before, after) {
+        const textarea = contentInput;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const selectedText = textarea.value.substring(start, end);
+        const newText = before + selectedText + after;
+        
+        textarea.value = textarea.value.substring(0, start) + newText + textarea.value.substring(end);
+        textarea.focus();
+        textarea.setSelectionRange(start + before.length, start + before.length + selectedText.length);
+    };
+
+    window.insertTable = function() {
+        const textarea = contentInput;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const selectedText = textarea.value.substring(start, end);
+        const newText = `\n\n| 表头1 | 表头2 | 表头3 |\n| --- | --- | --- |\n| 数据1 | 数据2 | 数据3 |\n\n`;
+        
+        textarea.value = textarea.value.substring(0, start) + newText + textarea.value.substring(end);
+        textarea.focus();
+        textarea.setSelectionRange(start + newText.length, start + newText.length);
+    };
+
+    window.togglePreview = function() {
+        const previewPane = document.getElementById('previewPane');
+        const previewContent = document.getElementById('previewContent');
+        const editorPane = document.getElementById('editorPane');
+        const editorContentArea = document.getElementById('editorContentArea');
+        const modeIndicator = document.getElementById('modeIndicator');
+
+        if (previewPane.style.display === 'none') {
+            previewPane.style.display = 'block';
+            editorPane.style.display = 'none';
+            modeIndicator.textContent = '预览';
+            previewContent.innerHTML = marked.parse(contentInput.value);
+        } else {
+            previewPane.style.display = 'none';
+            editorPane.style.display = 'block';
+            modeIndicator.textContent = '编辑';
+        }
+    };
+
+    window.toggleSplitView = function() {
+        const editorContentArea = document.getElementById('editorContentArea');
+        const editorPane = document.getElementById('editorPane');
+        const previewPane = document.getElementById('previewPane');
+
+        if (editorContentArea.classList.contains('split-view')) {
+            editorContentArea.classList.remove('split-view');
+            editorPane.style.width = '100%';
+            previewPane.style.display = 'none';
+        } else {
+            editorContentArea.classList.add('split-view');
+            editorPane.style.width = '50%';
+            previewPane.style.display = 'block';
+        }
+    };
+
+    // 图片上传相关函数
+    window.uploadImage = function() {
+        const imageInput = document.getElementById('imageUploadInput');
+        imageInput.click();
+    };
+
+    window.handleImageUpload = async function(input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        // 检查文件类型
+        if (!file.type.startsWith('image/')) {
+            showMessage('请选择图片文件', 'error');
+            return;
+        }
+
+        // 检查文件大小（5MB限制）
+        if (file.size > 5 * 1024 * 1024) {
+            showMessage('图片大小不能超过5MB', 'error');
+            return;
+        }
+
+        // 显示上传进度
+        const uploadBtn = document.querySelector('.upload-btn');
+        const originalHtml = uploadBtn.innerHTML;
+        uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        uploadBtn.disabled = true;
+
+        try {
+            const formData = new FormData();
+            formData.append('image', file);
+
+            const response = await fetch('/api/notifications/upload_image', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                
+                // 插入图片markdown语法
+                const imageMarkdown = `![${file.name}](${result.url})`;
+                const textarea = contentInput;
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                
+                textarea.value = textarea.value.substring(0, start) + imageMarkdown + textarea.value.substring(end);
+                textarea.focus();
+                textarea.setSelectionRange(start + imageMarkdown.length, start + imageMarkdown.length);
+                
+                // 更新预览
+                updateMarkdownPreview();
+                
+                showMessage('图片上传成功', 'success');
+            } else {
+                const error = await response.json();
+                showMessage(error.error || '图片上传失败', 'error');
+            }
+        } catch (error) {
+            console.error('Upload error:', error);
+            showMessage('网络错误，图片上传失败', 'error');
+        } finally {
+            // 恢复按钮状态
+            uploadBtn.innerHTML = originalHtml;
+            uploadBtn.disabled = false;
+            
+            // 清空input
+            input.value = '';
+        }
+    };
+
+    // 初始化拖拽排序
+    function initSortable() {
+        if (sortableInstance) {
+            sortableInstance.destroy();
+        }
+        
+        sortableInstance = new Sortable(tbody, {
+            handle: '.sort-handle',
+            animation: 150,
+            onUpdate: function (evt) {
+                hasUnsavedChanges = true;
+                document.getElementById('saveOrderBtn').style.display = 'inline-block';
+            }
+        });
+    }
+
+    // 保存排序
+    async function saveOrder() {
+        const rows = tbody.querySelectorAll('tr[data-id]');
+        const notificationIds = Array.from(rows).map(row => parseInt(row.getAttribute('data-id')));
+        
+        try {
+            const res = await fetch('/api/notifications/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ notification_ids: notificationIds })
+            });
+            
+            if (res.ok) {
+                hasUnsavedChanges = false;
+                document.getElementById('saveOrderBtn').style.display = 'none';
+                showMessage('通知排序已保存', 'success');
+                await fetchData();
+            } else {
+                const err = await res.json().catch(() => ({error: '保存失败'}));
+                showMessage(err.error || '保存失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，保存失败', 'error');
+        }
+    }
+
+    function statusBadge(text){
+        const map = { 
+            'published': 'status-published', 
+            'draft': 'status-draft', 
+            'archived': 'status-archived' 
+        };
+        const cls = map[text] || 'status-neutral';
+        const textMap = {
+            'published': '已发布',
+            'draft': '草稿',
+            'archived': '已归档'
+        };
+        return `<span class="status ${cls}">${textMap[text] || text}</span>`;
+    }
+
+    function openModal(editData){
+        modal.style.display = 'flex';
+        // 重置到在线编辑tab
+        document.querySelector('.tab-btn[data-tab="online"]').click();
+        
+        if(editData){
+            modalTitle.textContent = '编辑通知';
+            notificationId.value = editData.id;
+            titleInput.value = editData.title || '';
+            categoryInput.value = editData.category || '实验室制度';
+            authorInput.value = editData.author || 'ACM算法研究实验室';
+            statusInput.value = editData.status || 'published';
+            readingTimeInput.value = editData.reading_time || 5;
+            excerptInput.value = editData.excerpt || '';
+            tagsInput.value = editData.tags || '';
+            // 优先使用原始内容，如果没有则使用content
+            contentInput.value = editData.raw_content || editData.content || '';
+            
+            // 加载卡片样式配置
+            loadCardStyleData(editData);
+        }else{
+            modalTitle.textContent = '新增通知';
+            notificationForm.reset();
+            notificationId.value = '';
+            authorInput.value = 'ACM算法研究实验室';
+            readingTimeInput.value = 5;
+            
+            // 重置卡片样式为默认
+            resetCardStyleData();
+        }
+        
+        // 更新预览和统计信息
+        updateMarkdownPreview();
+        updateStats();
+        updateCursorPosition();
+        updateCardPreviewText();
+        
+        // 确保卡片预览正确显示
+        setTimeout(() => {
+            updateCardPreview();
+            updateCardPreviewText();
+        }, 100);
+    }
+    
+    function closeModal(){ 
+        modal.style.display = 'none'; 
+        clearFile();
+    }
+
+    function formatDate(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        return date.toLocaleDateString('zh-CN', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        });
+    }
+
+    function render(data){
+        tbody.innerHTML = data.map(n => `
+            <tr class="sortable-item" data-id="${n.id}">
+                <td><span class="sort-handle" title="拖拽排序"></span></td>
+                <td style="max-width:200px;"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${(n.title || '').replace(/"/g, '&quot;')}">${n.title || ''}</div></td>
+                <td>${n.category || ''}</td>
+                <td>${n.author || ''}</td>
+                <td>${statusBadge(n.status || '')}</td>
+                <td>${formatDate(n.publish_date)}</td>
+                <td>${n.view_count || 0}</td>
+                <td>
+                    <button class="btn btn-sm" data-action="edit" data-id="${n.id}" title="编辑">✏️</button>
+                    <button class="btn btn-sm" data-action="preview" data-id="${n.id}" title="预览" style="background:linear-gradient(135deg, #84fab0, #8fd3f4);color:#1f2937;">👁️</button>
+                    <button class="btn btn-sm btn-danger" data-action="delete" data-id="${n.id}" title="删除">🗑️</button>
+                </td>
+            </tr>
+        `).join('');
+        
+        // 重新初始化拖拽
+        initSortable();
+    }
+
+    async function fetchData(){
+        try {
+            const res = await fetch('/api/notifications');
+            if (res.ok) {
+                rawData = await res.json();
+                applyFilter();
+            } else {
+                showMessage('加载数据失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，无法加载数据', 'error');
+        }
+    }
+
+    function applyFilter(){
+        const kw = (searchInput.value || '').trim().toLowerCase();
+        const c = categoryFilter.value || '';
+        const s = statusFilter.value || '';
+        const filtered = rawData.filter(n => {
+            const hitKw = !kw || [n.title, n.author, n.category, n.excerpt].some(v => 
+                (v || '').toLowerCase().includes(kw)
+            );
+            const hitC = !c || n.category === c;
+            const hitS = !s || n.status === s;
+            return hitKw && hitC && hitS;
+        });
+        render(filtered);
+    }
+
+    // 事件监听
+    tbody.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        if(!btn) return;
+        const id = Number(btn.getAttribute('data-id'));
+        const action = btn.getAttribute('data-action');
+        const current = rawData.find(x => x.id === id);
+        
+        if(action === 'edit'){
+            openModal(current);
+        } else if(action === 'preview'){
+            window.open(`/notification/${id}`, '_blank');
+        } else if(action === 'delete'){
+            if(!confirm('确认删除该通知？此操作不可恢复！')) return;
+            try {
+                const res = await fetch(`/api/notifications/${id}`, { method: 'DELETE' });
+                if(res.ok){ 
+                    await fetchData(); 
+                    showMessage('通知删除成功', 'success');
+                } else {
+                    const err = await res.json().catch(() => ({error: '删除失败'}));
+                    showMessage(err.error || '删除失败', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                showMessage('网络错误，删除失败', 'error');
+            }
+        }
+    });
+
+    addBtn.addEventListener('click', () => openModal());
+    modalClose.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+
+    // 在线编辑表单提交
+    notificationForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // 表单验证
+        if (!titleInput.value.trim()) {
+            showMessage('请填写通知标题', 'error');
+            titleInput.focus();
+            return;
+        }
+        
+        if (!contentInput.value.trim()) {
+            showMessage('请填写文章内容', 'error');
+            contentInput.focus();
+            return;
+        }
+        
+        // 获取卡片样式配置
+        const cardStyleData = getCardStyleData();
+        
+        const payload = {
+            title: titleInput.value.trim(),
+            category: categoryInput.value,
+            author: authorInput.value.trim(),
+            status: statusInput.value,
+            reading_time: parseInt(readingTimeInput.value) || 5,
+            excerpt: excerptInput.value.trim(),
+            tags: tagsInput.value.trim(),
+            content: contentInput.value.trim(),
+            source_type: 'online',
+            word_count: contentInput.value.trim().length,
+            card_style: JSON.stringify(cardStyleData)
+        };
+        
+        const id = notificationId.value;
+        const isEdit = !!id;
+        
+        try {
+            const res = await fetch(isEdit ? `/api/notifications/${id}` : '/api/notifications', {
+                method: isEdit ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            
+            if(res.ok){
+                const result = await res.json().catch(() => ({}));
+                closeModal();
+                await fetchData();
+                
+                // 为编辑的通知显示预览链接
+                if (isEdit) {
+                    showMessage('通知更新成功', 'success');
+                    // 添加预览按钮到消息容器
+                    setTimeout(() => {
+                        showPreviewLink(id, '查看更新后的通知');
+                    }, 500);
+                } else {
+                    // 新建通知时显示ID和预览链接
+                    const newId = result.id || id;
+                    showMessage('通知创建成功', 'success');
+                    if (newId) {
+                        setTimeout(() => {
+                            showPreviewLink(newId, '查看新创建的通知');
+                        }, 500);
+                    }
+                }
+            }else{
+                const err = await res.json().catch(()=>({error:'提交失败'}));
+                showMessage(err.error || '提交失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，提交失败', 'error');
+        }
+    });
+
+    // 搜索筛选事件
+    searchInput.addEventListener('input', applyFilter);
+    categoryFilter.addEventListener('change', applyFilter);
+    statusFilter.addEventListener('change', applyFilter);
+
+    // 保存排序按钮事件
+    document.getElementById('saveOrderBtn').addEventListener('click', saveOrder);
+
+    // 初始化数据
+    fetchData();
+    
+    // 初始化编辑器功能
+    initEditor();
+    
+    // 初始化卡片样式功能
+    initCardStyleFeatures();
+})();
+
+// 卡片样式功能初始化
+function initCardStyleFeatures() {
+    const cardStyleTypeInputs = document.querySelectorAll('input[name="cardStyleType"]');
+    const gradientSection = document.getElementById('gradientSection');
+    const imageSection = document.getElementById('imageSection');
+    const gradientOptions = document.querySelectorAll('.gradient-option');
+    const selectedGradientInput = document.getElementById('selectedGradient');
+    const cardImageInput = document.getElementById('cardImageInput');
+    const cardImageUrl = document.getElementById('cardImageUrl');
+    const cardPreview = document.getElementById('cardPreview');
+    const imagePreviewArea = document.getElementById('imagePreviewArea');
+    const imageUploadArea = document.querySelector('.image-upload-area');
+
+    // 样式类型切换
+    cardStyleTypeInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            const styleType = this.value;
+            
+            // 隐藏所有区域
+            gradientSection.style.display = 'none';
+            imageSection.style.display = 'none';
+            
+            // 显示对应区域
+            if (styleType === 'gradient') {
+                gradientSection.style.display = 'block';
+                updateCardPreview();
+            } else if (styleType === 'image') {
+                imageSection.style.display = 'block';
+                updateCardPreview();
+            } else {
+                // 默认样式
+                resetCardPreview();
+            }
+        });
+    });
+
+    // 渐变色选择
+    gradientOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            // 移除其他选中状态
+            gradientOptions.forEach(opt => opt.classList.remove('selected'));
+            // 添加选中状态
+            this.classList.add('selected');
+            // 更新隐藏输入框
+            const gradient = this.getAttribute('data-gradient');
+            selectedGradientInput.value = gradient;
+            // 更新预览
+            updateCardPreview();
+        });
+    });
+
+    // 默认选中第一个渐变色
+    if (gradientOptions.length > 0) {
+        gradientOptions[0].classList.add('selected');
+    }
+
+    // 图片上传处理
+    cardImageInput.addEventListener('change', handleCardImageUpload);
+
+    // 拖拽上传
+    imageUploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        imageUploadArea.classList.add('dragover');
+    });
+
+    imageUploadArea.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        imageUploadArea.classList.remove('dragover');
+    });
+
+    imageUploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        imageUploadArea.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            cardImageInput.files = files;
+            handleCardImageUpload({ target: cardImageInput });
+        }
+    });
+
+    // 标题输入实时更新预览
+    const titleInput = document.getElementById('titleInput');
+    if (titleInput) {
+        titleInput.addEventListener('input', updateCardPreviewText);
+    }
+
+    // 摘要输入实时更新预览
+    const excerptInput = document.getElementById('excerptInput');
+    if (excerptInput) {
+        excerptInput.addEventListener('input', updateCardPreviewText);
+    }
+
+    // 分类和阅读时间变化时也更新预览
+    const categoryInput = document.getElementById('categoryInput');
+    const readingTimeInput = document.getElementById('readingTimeInput');
+    if (categoryInput) {
+        categoryInput.addEventListener('change', updateCardPreviewText);
+    }
+    if (readingTimeInput) {
+        readingTimeInput.addEventListener('input', updateCardPreviewText);
+    }
+}
+
+// 处理卡片图片上传
+async function handleCardImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // 检查文件类型
+    if (!file.type.startsWith('image/')) {
+        showMessage('请选择图片文件', 'error');
+        return;
+    }
+
+    // 检查文件大小（5MB限制）
+    if (file.size > 5 * 1024 * 1024) {
+        showMessage('图片大小不能超过5MB', 'error');
+        return;
+    }
+
+    // 显示上传进度
+    const imagePreviewArea = document.getElementById('imagePreviewArea');
+    imagePreviewArea.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;">
+            <i class="fas fa-spinner fa-spin"></i>
+            <span>上传中...</span>
+        </div>
+    `;
+
+    try {
+        const formData = new FormData();
+        formData.append('image', file);
+
+        const response = await fetch('/api/notifications/upload_card_image', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (response.ok) {
+            const result = await response.json();
+            
+            // 更新隐藏输入框
+            document.getElementById('cardImageUrl').value = result.url;
+            
+            // 显示图片预览
+            imagePreviewArea.innerHTML = `
+                <div class="image-preview-container">
+                    <img src="${result.url}" alt="卡片背景" class="image-preview">
+                    <button type="button" class="image-remove-btn" onclick="removeCardImage()">×</button>
+                </div>
+            `;
+            
+            // 更新卡片预览
+            updateCardPreview();
+            
+            showMessage('图片上传成功', 'success');
+        } else {
+            let errorMsg = '图片上传失败';
+            try {
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    const error = await response.json();
+                    errorMsg = error.error || errorMsg;
+                } else {
+                    // 如果返回的不是JSON，可能是404或500错误页面
+                    const textResponse = await response.text();
+                    console.error('非JSON响应:', textResponse.substring(0, 200));
+                    errorMsg = `HTTP ${response.status}: ${response.statusText}`;
+                    if (response.status === 404) {
+                        errorMsg = '上传接口未找到，请检查服务器状态';
+                    } else if (response.status === 500) {
+                        errorMsg = '服务器内部错误，请稍后重试';
+                    }
+                }
+            } catch (e) {
+                console.error('解析错误响应失败:', e);
+                errorMsg = `HTTP ${response.status}: ${response.statusText}`;
+            }
+            showMessage(errorMsg, 'error');
+            resetImageUploadArea();
+        }
+    } catch (error) {
+        console.error('Upload error:', error);
+        showMessage('网络错误，图片上传失败', 'error');
+        resetImageUploadArea();
+    }
+}
+
+// 移除卡片图片
+function removeCardImage() {
+    document.getElementById('cardImageUrl').value = '';
+    resetImageUploadArea();
+    updateCardPreview();
+}
+
+// 重置图片上传区域
+function resetImageUploadArea() {
+    const imagePreviewArea = document.getElementById('imagePreviewArea');
+    imagePreviewArea.innerHTML = `
+        <div style="font-size:2rem;margin-bottom:8px;">🖼️</div>
+        <p style="margin:0;color:rgba(255,255,255,0.7);">点击选择图片或拖拽图片到此处</p>
+        <p style="margin:4px 0 0;font-size:12px;color:rgba(255,255,255,0.5);">支持 JPG、PNG 格式，建议尺寸 800x400</p>
+    `;
+}
+
+// 更新卡片预览
+function updateCardPreview() {
+    const cardPreview = document.getElementById('cardPreview');
+    const cardOverlay = document.getElementById('cardOverlay');
+    const styleType = document.querySelector('input[name="cardStyleType"]:checked').value;
+
+    if (styleType === 'gradient') {
+        const gradient = document.getElementById('selectedGradient').value;
+        cardPreview.style.background = gradient;
+        cardPreview.style.backgroundImage = 'none';
+        cardOverlay.style.background = 'rgba(0,0,0,0.3)';
+    } else if (styleType === 'image') {
+        const imageUrl = document.getElementById('cardImageUrl').value;
+        if (imageUrl) {
+            cardPreview.style.background = `url('${imageUrl}')`;
+            cardPreview.style.backgroundSize = 'cover';
+            cardPreview.style.backgroundPosition = 'center';
+            cardPreview.style.backgroundRepeat = 'no-repeat';
+            cardOverlay.style.background = 'rgba(0,0,0,0.5)';
+        } else {
+            // 图片样式但没有图片时，显示占位符
+            cardPreview.style.background = 'linear-gradient(135deg, #1a1a2e, #2a2a3a)';
+            cardPreview.style.backgroundImage = 'none';
+            cardOverlay.style.background = 'rgba(0,0,0,0.3)';
+        }
+    } else {
+        // 默认样式
+        resetCardPreview();
+    }
+}
+
+// 重置卡片预览为默认样式
+function resetCardPreview() {
+    const cardPreview = document.getElementById('cardPreview');
+    const cardOverlay = document.getElementById('cardOverlay');
+    
+    cardPreview.style.background = 'rgba(26, 26, 46, 0.8)';
+    cardPreview.style.backgroundImage = 'none';
+    cardOverlay.style.background = 'rgba(0,0,0,0.1)';
+}
+
+// 更新卡片预览文本
+function updateCardPreviewText() {
+    const titleInput = document.getElementById('titleInput');
+    const excerptInput = document.getElementById('excerptInput');
+    const categoryInput = document.getElementById('categoryInput');
+    const readingTimeInput = document.getElementById('readingTimeInput');
+    
+    const previewTitle = document.querySelector('#cardPreview h4');
+    const previewExcerpt = document.querySelector('#cardPreview p');
+    const previewMeta = document.querySelector('#cardPreview div:last-child');
+
+    if (previewTitle && titleInput) {
+        previewTitle.textContent = titleInput.value.trim() || '通知标题预览';
+    }
+
+    if (previewExcerpt && excerptInput) {
+        previewExcerpt.textContent = excerptInput.value.trim() || '这里是通知内容的摘要预览，展示卡片的实际效果...';
+    }
+
+    // 更新元信息
+    if (previewMeta) {
+        const currentDate = new Date().toLocaleDateString('zh-CN');
+        const readingTime = readingTimeInput ? readingTimeInput.value || '5' : '5';
+        const category = categoryInput ? categoryInput.value || '实验室制度' : '实验室制度';
+        
+        previewMeta.innerHTML = `
+            <span>📅 ${currentDate}</span>
+            <span>⏱️ ${readingTime}分钟阅读</span>
+            <span>🏷️ ${category}</span>
+        `;
+    }
+}
+
+// 加载卡片样式数据（编辑时）
+function loadCardStyleData(editData) {
+    // 解析卡片样式配置
+    let cardStyle = null;
+    try {
+        cardStyle = editData.card_style ? JSON.parse(editData.card_style) : null;
+    } catch (e) {
+        console.error('解析卡片样式配置失败:', e);
+    }
+
+    if (cardStyle) {
+        // 设置样式类型
+        const styleTypeInput = document.querySelector(`input[name="cardStyleType"][value="${cardStyle.type}"]`);
+        if (styleTypeInput) {
+            styleTypeInput.checked = true;
+            // 触发change事件来显示对应区域
+            styleTypeInput.dispatchEvent(new Event('change'));
+        }
+
+        // 设置渐变色
+        if (cardStyle.type === 'gradient' && cardStyle.gradient) {
+            document.getElementById('selectedGradient').value = cardStyle.gradient;
+            // 选中对应的渐变色选项
+            const gradientOptions = document.querySelectorAll('.gradient-option');
+            gradientOptions.forEach(option => {
+                option.classList.remove('selected');
+                if (option.getAttribute('data-gradient') === cardStyle.gradient) {
+                    option.classList.add('selected');
+                }
+            });
+        }
+
+        // 设置背景图片
+        if (cardStyle.type === 'image' && cardStyle.imageUrl) {
+            document.getElementById('cardImageUrl').value = cardStyle.imageUrl;
+            // 显示图片预览
+            const imagePreviewArea = document.getElementById('imagePreviewArea');
+            imagePreviewArea.innerHTML = `
+                <div class="image-preview-container">
+                    <img src="${cardStyle.imageUrl}" alt="卡片背景" class="image-preview">
+                    <button type="button" class="image-remove-btn" onclick="removeCardImage()">×</button>
+                </div>
+            `;
+        }
+    } else {
+        // 没有样式配置，使用默认值
+        resetCardStyleData();
+    }
+
+    // 更新预览
+    setTimeout(updateCardPreview, 100);
+}
+
+// 重置卡片样式数据（新增时）
+function resetCardStyleData() {
+    // 重置为渐变色模式
+    const gradientRadio = document.querySelector('input[name="cardStyleType"][value="gradient"]');
+    if (gradientRadio) {
+        gradientRadio.checked = true;
+        gradientRadio.dispatchEvent(new Event('change'));
+    }
+
+    // 重置渐变色选择
+    const gradientOptions = document.querySelectorAll('.gradient-option');
+    gradientOptions.forEach(option => option.classList.remove('selected'));
+    if (gradientOptions.length > 0) {
+        gradientOptions[0].classList.add('selected');
+        const defaultGradient = gradientOptions[0].getAttribute('data-gradient');
+        document.getElementById('selectedGradient').value = defaultGradient;
+    }
+
+    // 重置图片
+    document.getElementById('cardImageUrl').value = '';
+    resetImageUploadArea();
+
+    // 更新预览
+    setTimeout(updateCardPreview, 100);
+}
+
+// 获取卡片样式配置数据
+function getCardStyleData() {
+    const styleType = document.querySelector('input[name="cardStyleType"]:checked').value;
+    
+    const styleData = {
+        type: styleType
+    };
+
+    if (styleType === 'gradient') {
+        styleData.gradient = document.getElementById('selectedGradient').value;
+    } else if (styleType === 'image') {
+        styleData.imageUrl = document.getElementById('cardImageUrl').value;
+    }
+
+    return styleData;
+}
+
+// 全局Markdown预览更新函数
+function updateMarkdownPreview() {
+    const contentInput = document.getElementById('contentInput');
+    const previewContent = document.getElementById('previewContent');
+    
+    if (previewContent && contentInput && typeof marked !== 'undefined') {
+        const content = contentInput.value;
+        try {
+            previewContent.innerHTML = marked.parse(content);
+            // 代码高亮
+            if (typeof hljs !== 'undefined') {
+                previewContent.querySelectorAll('pre code').forEach(block => {
+                    hljs.highlightElement(block);
+                });
+            }
+        } catch (e) {
+            previewContent.innerHTML = '<p style="color: #ff6b6b;">预览解析错误</p>';
+        }
+    }
+}
+
+// 全局统计信息更新函数
+function updateStats() {
+    const contentInput = document.getElementById('contentInput');
+    const wordCount = document.getElementById('wordCount');
+    const charCount = document.getElementById('charCount');
+    const lineCount = document.getElementById('lineCount');
+    
+    if (contentInput) {
+        const content = contentInput.value;
+        const words = content.trim() ? content.trim().split(/\s+/).length : 0;
+        const chars = content.length;
+        const lines = content.split('\n').length;
+        
+        if (wordCount) wordCount.textContent = `${words} 字`;
+        if (charCount) charCount.textContent = `${chars} 字符`;
+        if (lineCount) lineCount.textContent = `${lines} 行`;
+    }
+}
+
+// 全局光标位置更新函数
+function updateCursorPosition() {
+    const contentInput = document.getElementById('contentInput');
+    const cursorPosition = document.getElementById('cursorPosition');
+    
+    if (contentInput && cursorPosition) {
+        const start = contentInput.selectionStart;
+        const content = contentInput.value.substring(0, start);
+        const lines = content.split('\n');
+        const currentLine = lines.length;
+        const currentCol = lines[lines.length - 1].length + 1;
+        
+        cursorPosition.textContent = `${currentLine}:${currentCol}`;
+    }
+}
+
+// Typora风格编辑器功能
+function initEditor() {
+    const contentInput = document.getElementById('contentInput');
+    const previewContent = document.getElementById('previewContent');
+    const wordCount = document.getElementById('wordCount');
+    const charCount = document.getElementById('charCount');
+    const lineCount = document.getElementById('lineCount');
+    const cursorPosition = document.getElementById('cursorPosition');
+    
+    if (!contentInput) return;
+    
+
+    
+    // 绑定事件
+    contentInput.addEventListener('input', () => {
+        updateMarkdownPreview();
+        updateStats();
+    });
+    
+    contentInput.addEventListener('keyup', updateCursorPosition);
+    contentInput.addEventListener('click', updateCursorPosition);
+    
+    // 快捷键支持
+    contentInput.addEventListener('keydown', (e) => {
+        // Ctrl+B 粗体
+        if (e.ctrlKey && e.key === 'b') {
+            e.preventDefault();
+            insertMarkdown('**', '**');
+            updateMarkdownPreview();
+        }
+        // Ctrl+I 斜体
+        else if (e.ctrlKey && e.key === 'i') {
+            e.preventDefault();
+            insertMarkdown('*', '*');
+            updateMarkdownPreview();
+        }
+        // Tab 缩进
+        else if (e.key === 'Tab') {
+            e.preventDefault();
+            const start = contentInput.selectionStart;
+            const end = contentInput.selectionEnd;
+            const value = contentInput.value;
+            const beforeTab = value.substring(0, start);
+            const afterTab = value.substring(end);
+            
+            contentInput.value = beforeTab + '    ' + afterTab;
+            contentInput.selectionStart = contentInput.selectionEnd = start + 4;
+            updateMarkdownPreview();
+            updateStats();
+        }
+        // Enter 自动列表
+        else if (e.key === 'Enter') {
+            handleAutoList(e);
+        }
+    });
+    
+    // 自动列表功能
+    function handleAutoList(e) {
+        const start = contentInput.selectionStart;
+        const content = contentInput.value;
+        const beforeCursor = content.substring(0, start);
+        const currentLine = beforeCursor.split('\n').pop();
+        
+        // 检查是否是无序列表
+        const unorderedMatch = currentLine.match(/^(\s*)([-*+])\s/);
+        if (unorderedMatch) {
+            e.preventDefault();
+            const indent = unorderedMatch[1];
+            const bullet = unorderedMatch[2];
+            const newText = `\n${indent}${bullet} `;
+            insertTextAtCursor(newText);
+            return;
+        }
+        
+        // 检查是否是有序列表
+        const orderedMatch = currentLine.match(/^(\s*)(\d+)\.\s/);
+        if (orderedMatch) {
+            e.preventDefault();
+            const indent = orderedMatch[1];
+            const nextNum = parseInt(orderedMatch[2]) + 1;
+            const newText = `\n${indent}${nextNum}. `;
+            insertTextAtCursor(newText);
+            return;
+        }
+    }
+    
+    function insertTextAtCursor(text) {
+        const start = contentInput.selectionStart;
+        const end = contentInput.selectionEnd;
+        const value = contentInput.value;
+        
+        contentInput.value = value.substring(0, start) + text + value.substring(end);
+        contentInput.selectionStart = contentInput.selectionEnd = start + text.length;
+        updateMarkdownPreview();
+        updateStats();
+    }
+    
+    // 初始化
+    updateMarkdownPreview();
+    updateStats();
+    updateCursorPosition();
+    
+    // 自动保存功能（可选）
+    let autoSaveTimer;
+    contentInput.addEventListener('input', () => {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => {
+            // 这里可以添加自动保存逻辑
+            console.log('内容已自动保存');
+        }, 2000);
+    });
+}
+
+// 文件上传处理
+(function(){
+    const uploadForm = document.getElementById('uploadForm');
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const uploadTitleInput = document.getElementById('uploadTitleInput');
+    const uploadCategoryInput = document.getElementById('uploadCategoryInput');
+    const uploadCancelBtn = document.getElementById('uploadCancelBtn');
+
+    // 初始化上传Tab的卡片样式功能
+    initUploadCardStyleFeatures();
+
+    // 文件拖拽处理
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFileSelect(files[0]);
+        }
+    });
+
+    uploadArea.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFileSelect(e.target.files[0]);
+        }
+    });
+
+    function handleFileSelect(file) {
+        // 验证文件类型
+        const allowedTypes = ['.md'];
+        const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+        
+        if (!allowedTypes.includes(fileExt)) {
+            showMessage('不支持的文件类型，请选择 Markdown (.md) 文档', 'error');
+            return;
+        }
+
+        // 验证文件大小 (10MB 限制)
+        if (file.size > 10 * 1024 * 1024) {
+            showMessage('文件大小不能超过 10MB', 'error');
+            return;
+        }
+
+        // 显示文件信息
+        fileName.textContent = file.name;
+        fileSize.textContent = formatFileSize(file.size);
+        fileInfo.style.display = 'block';
+
+        // 自动填充标题（如果为空）
+        if (!uploadTitleInput.value.trim()) {
+            const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '');
+            uploadTitleInput.value = nameWithoutExt;
+        }
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    window.clearFile = function() {
+        fileInput.value = '';
+        fileInfo.style.display = 'none';
+    };
+
+    uploadCancelBtn.addEventListener('click', () => {
+        document.getElementById('notificationModal').style.display = 'none';
+        clearFile();
+    });
+
+    // 文件上传表单提交
+    uploadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (!fileInput.files[0]) {
+            showMessage('请选择要上传的文件', 'error');
+            return;
+        }
+
+        if (!uploadTitleInput.value.trim()) {
+            showMessage('请填写通知标题', 'error');
+            uploadTitleInput.focus();
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        formData.append('title', uploadTitleInput.value.trim());
+        formData.append('category', uploadCategoryInput.value);
+        
+        // 添加卡片样式配置
+        const uploadCardStyleData = getUploadCardStyleData();
+        formData.append('card_style', JSON.stringify(uploadCardStyleData));
+
+        try {
+            // 显示上传进度
+            showMessage('正在上传并处理文档...', 'info');
+
+            const res = await fetch('/api/notifications/upload', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (res.ok) {
+                const result = await res.json();
+                document.getElementById('notificationModal').style.display = 'none';
+                clearFile();
+                
+                // 刷新数据
+                const fetchDataFunc = window.fetchData || (() => location.reload());
+                await fetchDataFunc();
+                
+                showMessage('文档上传处理成功', 'success');
+            } else {
+                const err = await res.json().catch(() => ({error: '上传失败'}));
+                showMessage(err.error || '上传失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，上传失败', 'error');
+        }
+    });
+})();
+
+// 全局消息提示函数
+window.showMessage = function(text, type = 'info') {
+    const container = document.getElementById('messageContainer');
+    const message = document.createElement('div');
+    message.className = `message ${type}`;
+    
+    const iconMap = {
+        success: '✓',
+        error: '✕',
+        info: 'ⓘ'
+    };
+    
+    message.innerHTML = `
+        <span class="message-icon">${iconMap[type] || 'ⓘ'}</span>
+        <span>${text}</span>
+    `;
+    
+    container.appendChild(message);
+    
+    // 触发显示动画
+    setTimeout(() => message.classList.add('show'), 100);
+    
+    // 3秒后自动移除
+    setTimeout(() => {
+        message.classList.remove('show');
+        setTimeout(() => {
+            if (message.parentNode) {
+                message.parentNode.removeChild(message);
+            }
+        }, 300);
+    }, 3000);
+};
+
+// 显示预览链接
+function showPreviewLink(notificationId, linkText) {
+    const container = document.getElementById('messageContainer');
+    const message = document.createElement('div');
+    message.className = 'message info';
+    
+    message.innerHTML = `
+        <span class="message-icon">👁️</span>
+        <span>${linkText}</span>
+        <a href="/notification/${notificationId}" target="_blank" style="
+            color: #667eea; 
+            margin-left: 8px; 
+            text-decoration: none; 
+            font-weight: bold;
+            border: 1px solid #667eea;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        " onmouseover="this.style.background='#667eea'; this.style.color='white';" 
+           onmouseout="this.style.background='transparent'; this.style.color='#667eea';">
+            立即查看 →
+        </a>
+    `;
+    
+    container.appendChild(message);
+    
+    // 触发显示动画
+    setTimeout(() => message.classList.add('show'), 100);
+    
+    // 5秒后自动移除（比普通消息稍长）
+    setTimeout(() => {
+        message.classList.remove('show');
+        setTimeout(() => {
+            if (message.parentNode) {
+                message.parentNode.removeChild(message);
+            }
+        }, 300);
+    }, 5000);
+}
+
+// 全局移除卡片图片函数
+window.removeCardImage = function() {
+    document.getElementById('cardImageUrl').value = '';
+    resetImageUploadArea();
+    updateCardPreview();
+};
+
+// 上传Tab的卡片样式功能
+function initUploadCardStyleFeatures() {
+    const uploadCardStyleTypeInputs = document.querySelectorAll('input[name="uploadCardStyleType"]');
+    const uploadGradientSection = document.getElementById('uploadGradientSection');
+    const uploadImageSection = document.getElementById('uploadImageSection');
+    const uploadGradientOptions = document.querySelectorAll('.upload-gradient-option');
+    const uploadSelectedGradientInput = document.getElementById('uploadSelectedGradient');
+    const uploadCardImageInput = document.getElementById('uploadCardImageInput');
+    const uploadCardImageUrl = document.getElementById('uploadCardImageUrl');
+    const uploadCardPreview = document.getElementById('uploadCardPreview');
+    const uploadImagePreviewArea = document.getElementById('uploadImagePreviewArea');
+    const uploadImageUploadArea = document.querySelector('.upload-image-upload-area');
+
+    // 样式类型切换
+    uploadCardStyleTypeInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            const styleType = this.value;
+            
+            // 隐藏所有区域
+            uploadGradientSection.style.display = 'none';
+            uploadImageSection.style.display = 'none';
+            
+            // 显示对应区域
+            if (styleType === 'gradient') {
+                uploadGradientSection.style.display = 'block';
+                updateUploadCardPreview();
+            } else if (styleType === 'image') {
+                uploadImageSection.style.display = 'block';
+                updateUploadCardPreview();
+            } else {
+                // 默认样式
+                resetUploadCardPreview();
+            }
+        });
+    });
+
+    // 渐变色选择
+    uploadGradientOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            // 移除其他选中状态
+            uploadGradientOptions.forEach(opt => opt.classList.remove('selected'));
+            // 添加选中状态
+            this.classList.add('selected');
+            // 更新隐藏输入框
+            const gradient = this.getAttribute('data-gradient');
+            uploadSelectedGradientInput.value = gradient;
+            // 更新预览
+            updateUploadCardPreview();
+        });
+    });
+
+    // 默认选中第一个渐变色
+    if (uploadGradientOptions.length > 0) {
+        uploadGradientOptions[0].classList.add('selected');
+    }
+
+    // 图片上传处理
+    uploadCardImageInput.addEventListener('change', handleUploadCardImageUpload);
+
+    // 拖拽上传
+    if (uploadImageUploadArea) {
+        uploadImageUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadImageUploadArea.classList.add('dragover');
+        });
+
+        uploadImageUploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadImageUploadArea.classList.remove('dragover');
+        });
+
+        uploadImageUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadImageUploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                uploadCardImageInput.files = files;
+                handleUploadCardImageUpload({ target: uploadCardImageInput });
+            }
+        });
+    }
+
+    // 标题输入实时更新预览
+    const uploadTitleInput = document.getElementById('uploadTitleInput');
+    if (uploadTitleInput) {
+        uploadTitleInput.addEventListener('input', updateUploadCardPreviewText);
+    }
+
+    // 分类变化时也更新预览
+    const uploadCategoryInput = document.getElementById('uploadCategoryInput');
+    if (uploadCategoryInput) {
+        uploadCategoryInput.addEventListener('change', updateUploadCardPreviewText);
+    }
+}
+
+// 处理上传Tab卡片图片上传
+async function handleUploadCardImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // 检查文件类型
+    if (!file.type.startsWith('image/')) {
+        showMessage('请选择图片文件', 'error');
+        return;
+    }
+
+    // 检查文件大小（5MB限制）
+    if (file.size > 5 * 1024 * 1024) {
+        showMessage('图片大小不能超过5MB', 'error');
+        return;
+    }
+
+    // 显示上传进度
+    const uploadImagePreviewArea = document.getElementById('uploadImagePreviewArea');
+    uploadImagePreviewArea.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;">
+            <i class="fas fa-spinner fa-spin"></i>
+            <span>上传中...</span>
+        </div>
+    `;
+
+    try {
+        const formData = new FormData();
+        formData.append('image', file);
+
+        const response = await fetch('/api/notifications/upload_card_image', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (response.ok) {
+            const result = await response.json();
+            
+            // 更新隐藏输入框
+            document.getElementById('uploadCardImageUrl').value = result.url;
+            
+            // 显示图片预览
+            uploadImagePreviewArea.innerHTML = `
+                <div class="image-preview-container">
+                    <img src="${result.url}" alt="卡片背景" class="image-preview">
+                    <button type="button" class="image-remove-btn" onclick="removeUploadCardImage()">×</button>
+                </div>
+            `;
+            
+            // 更新卡片预览
+            updateUploadCardPreview();
+            
+            showMessage('图片上传成功', 'success');
+        } else {
+            let errorMsg = '图片上传失败';
+            try {
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    const error = await response.json();
+                    errorMsg = error.error || errorMsg;
+                } else {
+                    // 如果返回的不是JSON，可能是404或500错误页面
+                    const textResponse = await response.text();
+                    console.error('非JSON响应:', textResponse.substring(0, 200));
+                    errorMsg = `HTTP ${response.status}: ${response.statusText}`;
+                    if (response.status === 404) {
+                        errorMsg = '上传接口未找到，请检查服务器状态';
+                    } else if (response.status === 500) {
+                        errorMsg = '服务器内部错误，请稍后重试';
+                    }
+                }
+            } catch (e) {
+                console.error('解析错误响应失败:', e);
+                errorMsg = `HTTP ${response.status}: ${response.statusText}`;
+            }
+            showMessage(errorMsg, 'error');
+            resetUploadImageUploadArea();
+        }
+    } catch (error) {
+        console.error('Upload error:', error);
+        showMessage('网络错误，图片上传失败', 'error');
+        resetUploadImageUploadArea();
+    }
+}
+
+// 移除上传Tab卡片图片
+function removeUploadCardImage() {
+    document.getElementById('uploadCardImageUrl').value = '';
+    resetUploadImageUploadArea();
+    updateUploadCardPreview();
+}
+
+// 重置上传Tab图片上传区域
+function resetUploadImageUploadArea() {
+    const uploadImagePreviewArea = document.getElementById('uploadImagePreviewArea');
+    uploadImagePreviewArea.innerHTML = `
+        <div style="font-size:2rem;margin-bottom:8px;">🖼️</div>
+        <p style="margin:0;color:rgba(255,255,255,0.7);">点击选择图片或拖拽图片到此处</p>
+        <p style="margin:4px 0 0;font-size:12px;color:rgba(255,255,255,0.5);">支持 JPG、PNG 格式，建议尺寸 800x400</p>
+    `;
+}
+
+// 更新上传Tab卡片预览
+function updateUploadCardPreview() {
+    const uploadCardPreview = document.getElementById('uploadCardPreview');
+    const uploadCardOverlay = document.getElementById('uploadCardOverlay');
+    const styleType = document.querySelector('input[name="uploadCardStyleType"]:checked').value;
+
+    if (styleType === 'gradient') {
+        const gradient = document.getElementById('uploadSelectedGradient').value;
+        uploadCardPreview.style.background = gradient;
+        uploadCardPreview.style.backgroundImage = 'none';
+        uploadCardOverlay.style.background = 'rgba(0,0,0,0.3)';
+    } else if (styleType === 'image') {
+        const imageUrl = document.getElementById('uploadCardImageUrl').value;
+        if (imageUrl) {
+            uploadCardPreview.style.background = `url('${imageUrl}')`;
+            uploadCardPreview.style.backgroundSize = 'cover';
+            uploadCardPreview.style.backgroundPosition = 'center';
+            uploadCardPreview.style.backgroundRepeat = 'no-repeat';
+            uploadCardOverlay.style.background = 'rgba(0,0,0,0.5)';
+        } else {
+            // 图片样式但没有图片时，显示占位符
+            uploadCardPreview.style.background = 'linear-gradient(135deg, #1a1a2e, #2a2a3a)';
+            uploadCardPreview.style.backgroundImage = 'none';
+            uploadCardOverlay.style.background = 'rgba(0,0,0,0.3)';
+        }
+    } else {
+        // 默认样式
+        resetUploadCardPreview();
+    }
+}
+
+// 重置上传Tab卡片预览为默认样式
+function resetUploadCardPreview() {
+    const uploadCardPreview = document.getElementById('uploadCardPreview');
+    const uploadCardOverlay = document.getElementById('uploadCardOverlay');
+    
+    uploadCardPreview.style.background = 'rgba(26, 26, 46, 0.8)';
+    uploadCardPreview.style.backgroundImage = 'none';
+    uploadCardOverlay.style.background = 'rgba(0,0,0,0.1)';
+}
+
+// 更新上传Tab卡片预览文本
+function updateUploadCardPreviewText() {
+    const uploadTitleInput = document.getElementById('uploadTitleInput');
+    const uploadCategoryInput = document.getElementById('uploadCategoryInput');
+    
+    const previewTitle = document.querySelector('#uploadCardPreview h4');
+    const previewMeta = document.querySelector('#uploadCardPreview div:last-child');
+
+    if (previewTitle && uploadTitleInput) {
+        previewTitle.textContent = uploadTitleInput.value.trim() || '通知标题预览';
+    }
+
+    // 更新元信息
+    if (previewMeta) {
+        const currentDate = new Date().toLocaleDateString('zh-CN');
+        const category = uploadCategoryInput ? uploadCategoryInput.value || '实验室制度' : '实验室制度';
+        
+        previewMeta.innerHTML = `
+            <span>📅 ${currentDate}</span>
+            <span>⏱️ 5分钟阅读</span>
+            <span>🏷️ ${category}</span>
+        `;
+    }
+}
+
+// 获取上传Tab卡片样式配置数据
+function getUploadCardStyleData() {
+    const styleType = document.querySelector('input[name="uploadCardStyleType"]:checked').value;
+    
+    const styleData = {
+        type: styleType
+    };
+
+    if (styleType === 'gradient') {
+        styleData.gradient = document.getElementById('uploadSelectedGradient').value;
+    } else if (styleType === 'image') {
+        styleData.imageUrl = document.getElementById('uploadCardImageUrl').value;
+    }
+
+    return styleData;
+}
+
+// 全局移除上传Tab卡片图片函数
+window.removeUploadCardImage = function() {
+    document.getElementById('uploadCardImageUrl').value = '';
+    resetUploadImageUploadArea();
+    updateUploadCardPreview();
+};
+
+// 管理页面实时连接状态指示器
+function addAdminConnectionStatusIndicator() {
+    const indicator = document.createElement('div');
+    indicator.id = 'adminConnectionStatus';
+    indicator.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9));
+        color: white;
+        padding: 8px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        z-index: 10001;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    `;
+    
+    // 默认状态
+    updateAdminConnectionStatus('连接中...', '#ffa500', '⟳');
+    
+    document.body.appendChild(indicator);
+    
+    // 监听Socket.IO连接状态
+    if (typeof socket !== 'undefined' && socket) {
+        socket.on('connect', () => {
+            updateAdminConnectionStatus('实时同步已连接', '#22c55e', '✓');
+        });
+        
+        socket.on('disconnect', () => {
+            updateAdminConnectionStatus('连接已断开', '#ef4444', '✕');
+        });
+        
+        socket.on('connect_error', () => {
+            updateAdminConnectionStatus('连接错误', '#ef4444', '⚠');
+        });
+        
+        socket.on('page_refresh', () => {
+            updateAdminConnectionStatus('数据已同步', '#3b82f6', '↻');
+            setTimeout(() => {
+                updateAdminConnectionStatus('实时同步已连接', '#22c55e', '✓');
+            }, 1500);
+        });
+    }
+    
+    // 3秒后自动半透明（如果连接成功）
+    setTimeout(() => {
+        const indicator = document.getElementById('adminConnectionStatus');
+        if (indicator && indicator.textContent.includes('已连接')) {
+            indicator.style.opacity = '0.6';
+            indicator.style.transform = 'scale(0.9)';
+        }
+    }, 3000);
+}
+
+// 更新管理页面连接状态
+function updateAdminConnectionStatus(message, color, icon) {
+    const indicator = document.getElementById('adminConnectionStatus');
+    if (indicator) {
+        indicator.innerHTML = `
+            <span style="color: ${color}; font-weight: bold; filter: drop-shadow(0 0 3px currentColor);">${icon}</span>
+            <span>${message}</span>
+        `;
+        
+        // 根据状态调整背景
+        if (message.includes('已连接')) {
+            indicator.style.background = 'linear-gradient(135deg, rgba(34, 197, 94, 0.9), rgba(16, 185, 129, 0.9))';
+        } else if (message.includes('断开') || message.includes('错误')) {
+            indicator.style.background = 'linear-gradient(135deg, rgba(239, 68, 68, 0.9), rgba(220, 38, 38, 0.9))';
+        } else if (message.includes('同步')) {
+            indicator.style.background = 'linear-gradient(135deg, rgba(59, 130, 246, 0.9), rgba(37, 99, 235, 0.9))';
+        } else {
+            indicator.style.background = 'linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9))';
+        }
+    }
+}
+
+// Socket.IO 实时刷新功能
+document.addEventListener('DOMContentLoaded', function() {
+    // 设置当前页面
+    if (typeof setCurrentPage === 'function') {
+        setCurrentPage('activities');
+    }
+    
+    // 初始化Socket.IO连接
+    if (typeof initSocketIO === 'function') {
+        initSocketIO();
+    }
+    
+    // 监听页面刷新事件
+    if (typeof socket !== 'undefined' && socket) {
+        socket.on('page_refresh', function(data) {
+            console.log('收到通知栏数据更新通知:', data);
+            
+            // 如果是通知栏或动态相关数据更新，重新加载内容
+            if (data.page === 'activities' || data.page === 'dynamic' || data.page === 'all') {
+                console.log('刷新通知栏管理内容...');
+                // 重新获取通知栏数据
+                fetchData(); // 使用页面内已有的fetchData函数
+            }
+        });
+    }
+    
+    console.log('通知栏管理 - Socket.IO实时刷新已初始化');
+    
+    // 添加实时连接状态指示器
+    addAdminConnectionStatusIndicator();
+});
+</script>
+{% endblock %} 
