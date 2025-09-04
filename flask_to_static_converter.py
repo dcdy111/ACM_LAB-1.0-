@@ -153,6 +153,12 @@ class FlaskToStaticConverter:
                         if response.status_code == 200:
                             data = response.get_json()
                             
+                            # 特殊处理通知数据，修复card_style中的图片路径
+                            if data_name == 'notifications' and isinstance(data, list):
+                                for notification in data:
+                                    if notification.get('card_style'):
+                                        notification['card_style'] = self._fix_notification_card_style(notification['card_style'])
+                            
                             # 保存为JSON文件
                             json_file = self.data_dir / f"{data_name}.json"
                             with open(json_file, 'w', encoding='utf-8') as f:
@@ -179,7 +185,9 @@ class FlaskToStaticConverter:
                 # 获取所有已发布的通知，包含order_index字段以保持排序
                 cursor = conn.execute('''
                     SELECT id, title, content, author, category, publish_date, 
-                           reading_time, view_count, excerpt, status, order_index
+                           reading_time, view_count, excerpt, status, order_index, 
+                           card_style, tags, raw_content, source_file, source_type, 
+                           created_at, updated_at, word_count
                     FROM notifications 
                     WHERE status = 'published'
                     ORDER BY order_index ASC, publish_date DESC
@@ -193,6 +201,10 @@ class FlaskToStaticConverter:
                 for notification in notifications:
                     notif_dict = dict(notification)
                     notification_id = notif_dict['id']
+                    
+                    # 修复card_style中的图片路径
+                    if notif_dict.get('card_style'):
+                        notif_dict['card_style'] = self._fix_notification_card_style(notif_dict['card_style'])
                     
                     # 添加到有序数组
                     notification_list.append(notif_dict)
@@ -215,6 +227,31 @@ class FlaskToStaticConverter:
                 
         except Exception as e:
             logger.error(f"    ❌ notification_details: 导出失败 - {e}")
+    
+    def _fix_notification_card_style(self, card_style_str: str) -> str:
+        """修复通知数据中card_style的图片路径"""
+        if not card_style_str:
+            return card_style_str
+            
+        try:
+            # 解析JSON
+            card_style = json.loads(card_style_str)
+            
+            # 如果是image类型且有imageUrl，修复路径
+            if card_style.get('type') == 'image' and card_style.get('imageUrl'):
+                image_url = card_style['imageUrl']
+                
+                # 将/static/uploads/转换为./uploads/
+                if image_url.startswith('/static/uploads/'):
+                    card_style['imageUrl'] = './uploads/' + image_url[len('/static/uploads/'):]
+                    logger.debug(f"    🔧 修复图片路径: {image_url} -> {card_style['imageUrl']}")
+            
+            # 重新序列化为JSON字符串
+            return json.dumps(card_style, ensure_ascii=False)
+            
+        except (json.JSONDecodeError, Exception) as e:
+            logger.warning(f"    ⚠️ 修复card_style失败: {e}")
+            return card_style_str
     
     def render_static_pages(self):
         """渲染静态HTML页面"""
@@ -776,9 +813,83 @@ class FlaskToStaticConverter:
             # 对于通知详情页面，修复JavaScript中的路径引用
             html_content = re.sub(r"'/static/", "'../", html_content)
             html_content = re.sub(r'"/static/', '"..', html_content)
+            # 修复通知详情页面中的uploads路径
+            html_content = re.sub(r"'\\./uploads/", "'../uploads/", html_content)
+            html_content = re.sub(r'"\\./uploads/', '"../uploads/', html_content)
         else:
             html_content = re.sub(r"'/static/", "'./", html_content)
             html_content = re.sub(r'"/static/', '"./', html_content)
+            # 修复主页面中的uploads路径
+            html_content = re.sub(r"'\\./uploads/", "'./uploads/", html_content)
+            html_content = re.sub(r'"\\./uploads/', '"./uploads/', html_content)
+        
+        # 特别处理博客卡片中的图片路径（card_style中的imageUrl）
+        html_content = self._fix_card_style_image_paths(html_content, is_notification_detail)
+        
+        return html_content
+    
+    def _fix_card_style_image_paths(self, html_content: str, is_notification_detail: bool = False) -> str:
+        """修复博客卡片样式中的图片路径"""
+        prefix = "../" if is_notification_detail else "./"
+        
+        # 查找并替换card_style中的图片路径
+        def replace_image_url(match):
+            full_match = match.group(0)
+            image_path = match.group(1)
+            
+            # 处理各种路径格式并转换为正确的相对路径
+            if image_path.startswith('/static/uploads/'):
+                # /static/uploads/xxx -> ./uploads/xxx 或 ../uploads/xxx
+                new_path = prefix + 'uploads/' + image_path[len('/static/uploads/'):]
+            elif image_path.startswith('./uploads/'):
+                # ./uploads/xxx -> ./uploads/xxx 或 ../uploads/xxx
+                new_path = prefix + 'uploads/' + image_path[len('./uploads/'):]
+            elif image_path.startswith('uploads/'):
+                # uploads/xxx -> ./uploads/xxx 或 ../uploads/xxx
+                new_path = prefix + image_path
+            else:
+                # 其他格式，尝试提取uploads后的路径
+                uploads_index = image_path.find('uploads/')
+                if uploads_index >= 0:
+                    new_path = prefix + image_path[uploads_index:]
+                else:
+                    new_path = prefix + image_path.lstrip('./')
+                
+            return full_match.replace(image_path, new_path)
+        
+        # 修复JSON字符串中的imageUrl路径 - 处理各种格式
+        # 1. 最重要：处理/static/uploads/路径的JSON转义格式
+        html_content = re.sub(r'\\"imageUrl\\":\\"/static/uploads/([^"]*)\\"', 
+                            lambda m: f'\\"imageUrl\\":\\"{prefix}uploads/{m.group(1)}\\"', 
+                            html_content)
+        
+        # 2. 标准JSON格式的/static/uploads/路径
+        html_content = re.sub(r'"imageUrl":"/static/uploads/([^"]*)"', 
+                            lambda m: f'"imageUrl":"{prefix}uploads/{m.group(1)}"', 
+                            html_content)
+        
+        # 3. JSON转义格式: \"imageUrl\":\"./uploads/notifications/cards/xxx.jpg\"
+        html_content = re.sub(r'\\"imageUrl\\":\\"(\./uploads/[^"]*)\\"', replace_image_url, html_content)
+        
+        # 4. JSON转义格式一般路径: \"imageUrl\":\"uploads/notifications/cards/xxx.jpg\"  
+        html_content = re.sub(r'\\"imageUrl\\":\\"(uploads/[^"]*)\\"', replace_image_url, html_content)
+        
+        # 5. 标准格式: "imageUrl":"./uploads/notifications/cards/xxx.jpg"
+        html_content = re.sub(r'"imageUrl":"(\./uploads/[^"]*)"', replace_image_url, html_content)
+        
+        # 6. 一般uploads路径: "imageUrl":"uploads/notifications/cards/xxx.jpg"
+        html_content = re.sub(r'"imageUrl":"(uploads/[^"]*)"', replace_image_url, html_content)
+        
+        # 7. 任何包含uploads的imageUrl路径
+        html_content = re.sub(r'"imageUrl":"([^"]*uploads/[^"]*)"', replace_image_url, html_content)
+        
+        # 修复JavaScript中可能的其他uploads路径引用
+        html_content = re.sub(r"url\('([^']*uploads/[^']*)'\)", 
+                            lambda m: f"url('{prefix}{m.group(1).lstrip('./')}')", html_content)
+        
+        # 修复CSS background中的uploads路径
+        html_content = re.sub(r"background:\s*url\('([^']*uploads/[^']*)'\)", 
+                            lambda m: f"background: url('{prefix}{m.group(1).lstrip('./')}')", html_content)
         
         return html_content
     
