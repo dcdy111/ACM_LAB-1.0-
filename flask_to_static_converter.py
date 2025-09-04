@@ -87,7 +87,7 @@ class FlaskToStaticConverter:
             'papers': '/api/papers',
             'frontend_papers': '/api/frontend/papers',
             'algorithms': '/api/algorithms',
-            'algorithm_awards': '/api/algorithm-awards',
+            'algorithm_awards': '/api/frontend/algorithm-awards',
             'project_overview': '/api/project-overview',
             'innovation_projects': '/api/frontend/innovation-projects',
             'advisors': '/api/advisors',
@@ -441,7 +441,10 @@ class FlaskToStaticConverter:
         # 4. 修复页面跳转链接
         html_content = self._fix_navigation_links(html_content, route)
         
-        # 5. 添加静态数据支持（渐进式增强，不破坏原有代码）
+        # 5. 移除硬编码数据，使用数据库数据
+        html_content = self._remove_hardcoded_data(html_content, route)
+        
+        # 6. 添加静态数据支持（渐进式增强，不破坏原有代码）
         html_content = self._add_static_data_support(html_content)
         
         return html_content
@@ -651,6 +654,7 @@ class FlaskToStaticConverter:
                 '/api/frontend/papers': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.frontend_papers || [])}),
                 '/api/algorithms': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.algorithms || [])}),
                 '/api/algorithm-awards': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.algorithm_awards || [])}),
+                '/api/frontend/algorithm-awards': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.algorithm_awards || [])}),
                 '/api/frontend/innovation-projects': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_projects || [])}),
                 '/api/advisors': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.advisors || [])}),
                 '/api/frontend/advisors': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.advisors || [])}),
@@ -699,6 +703,22 @@ class FlaskToStaticConverter:
             
                             // 处理带参数的API请求
             if (typeof url === 'string') {
+                // 处理algorithm-awards API的查询参数（时间戳等）
+                if (url.startsWith('/api/frontend/algorithm-awards?') || url.startsWith('/api/algorithm-awards?')) {
+                    console.log('🔄 静态模式API调用 (algorithm-awards):', url);
+                    const awards = window.STATIC_DATA.algorithm_awards || [];
+                    console.log('🏆 返回algorithm_awards数据:', awards.length, '条记录');
+                    return Promise.resolve({ok: true, json: () => Promise.resolve(awards)});
+                }
+                
+                // 处理algorithms API的查询参数（时间戳等）
+                if (url.startsWith('/api/frontend/algorithms?') || url.startsWith('/api/algorithms?')) {
+                    console.log('🔄 静态模式API调用 (algorithms):', url);
+                    const algorithms = window.STATIC_DATA.algorithms || [];
+                    console.log('🧮 返回algorithms数据:', algorithms.length, '条记录');
+                    return Promise.resolve({ok: true, json: () => Promise.resolve(algorithms)});
+                }
+                
                 // 处理research API的查询参数
                 if (url.startsWith('/api/research?') || url === '/api/research') {
                     console.log('🔄 静态模式API调用 (带参数):', url);
@@ -890,6 +910,32 @@ class FlaskToStaticConverter:
         # 修复CSS background中的uploads路径
         html_content = re.sub(r"background:\s*url\('([^']*uploads/[^']*)'\)", 
                             lambda m: f"background: url('{prefix}{m.group(1).lstrip('./')}')", html_content)
+        
+        return html_content
+    
+    def _remove_hardcoded_data(self, html_content: str, route: str) -> str:
+        """移除硬编码数据，确保使用数据库数据"""
+        if route == '/algorithm':
+            # 移除algorithm页面中硬编码的award-card内容
+            # 保留容器结构，但清空内容，让JavaScript动态填充
+            
+            # 查找awards-grid容器内的硬编码award-card
+            # 匹配从awards-grid开始到其结束标签前的所有硬编码内容
+            awards_grid_pattern = r'(<div class="awards-grid" id="awardsGrid">)(.*?)(</div>\s*\n\s*<!-- 翻页控制 -->)'
+            
+            def replace_awards_grid(match):
+                grid_start = match.group(1)
+                # grid_content = match.group(2)  # 硬编码内容，将被移除
+                pagination_start = match.group(3)
+                
+                # 只保留容器结构，移除所有硬编码的award-card
+                new_content = '\n                <!-- 获奖数据将通过JavaScript动态加载，使用数据库数据 -->\n            '
+                
+                logger.info("🗑️ 移除algorithm页面硬编码的竞赛获奖数据，使用数据库数据")
+                
+                return grid_start + new_content + pagination_start
+            
+            html_content = re.sub(awards_grid_pattern, replace_awards_grid, html_content, flags=re.DOTALL)
         
         return html_content
     
