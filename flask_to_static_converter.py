@@ -176,28 +176,42 @@ class FlaskToStaticConverter:
         
         try:
             with get_db() as conn:
-                # 获取所有已发布的通知
+                # 获取所有已发布的通知，包含order_index字段以保持排序
                 cursor = conn.execute('''
                     SELECT id, title, content, author, category, publish_date, 
-                           reading_time, view_count, excerpt, status
+                           reading_time, view_count, excerpt, status, order_index
                     FROM notifications 
                     WHERE status = 'published'
                     ORDER BY order_index ASC, publish_date DESC
                 ''')
                 notifications = cursor.fetchall()
                 
-                notification_details = {}
+                # 保存为有序数组而不是对象，以保持排序
+                notification_list = []
+                notification_details = {}  # 保留原有格式用于详情页面
+                
                 for notification in notifications:
                     notif_dict = dict(notification)
                     notification_id = notif_dict['id']
+                    
+                    # 添加到有序数组
+                    notification_list.append(notif_dict)
+                    
+                    # 保留原有的对象格式用于详情页面
                     notification_details[notification_id] = notif_dict
                 
-                # 保存通知详情数据
+                # 保存通知详情数据（对象格式，用于详情页面）
                 json_file = self.data_dir / "notification_details.json"
                 with open(json_file, 'w', encoding='utf-8') as f:
                     json.dump(notification_details, f, ensure_ascii=False, indent=2)
                 
+                # 保存有序通知数组（用于列表显示）
+                ordered_json_file = self.data_dir / "notifications_ordered.json"
+                with open(ordered_json_file, 'w', encoding='utf-8') as f:
+                    json.dump(notification_list, f, ensure_ascii=False, indent=2)
+                
                 logger.info(f"    ✅ notification_details: {len(notifications)} 条记录")
+                logger.info(f"    ✅ notifications_ordered: {len(notification_list)} 条记录（保持顺序）")
                 
         except Exception as e:
             logger.error(f"    ❌ notification_details: 导出失败 - {e}")
@@ -425,6 +439,7 @@ class FlaskToStaticConverter:
                 'grades': self.data_dir / 'grades.json',
                 'research_areas': self.data_dir / 'research_areas.json',
                 'notifications': self.data_dir / 'notifications.json',
+                'notifications_ordered': self.data_dir / 'notifications_ordered.json',
             }
             
             for key, file_path in data_files.items():
@@ -432,7 +447,12 @@ class FlaskToStaticConverter:
                     with open(file_path, 'r', encoding='utf-8') as f:
                         static_data[key] = json.load(f)
                 else:
-                    static_data[key] = [] if key != 'notification_details' else {}
+                    if key == 'notification_details':
+                        static_data[key] = {}
+                    elif key == 'notifications_ordered':
+                        static_data[key] = []
+                    else:
+                        static_data[key] = []
             
             # 将数据嵌入到HTML中，在原有script之前
             data_script = f'''
@@ -457,31 +477,131 @@ class FlaskToStaticConverter:
         return html_content
     
     def _convert_websocket_to_static(self, html_content: str) -> str:
-        """智能转换WebSocket为静态模式，保留原版代码结构"""
-        # 保留Socket.IO脚本但添加静态模式标记
+        """智能转换WebSocket为静态模式，完全禁用Socket.IO连接"""
+        # 完全禁用Socket.IO连接，避免WebSocket错误
         websocket_override = '''
     <script>
-    // WebSocket静态模式覆盖 - 保持原版兼容性
-    if (typeof io !== 'undefined') {
-        // 创建模拟Socket.IO对象
-        const originalIo = io;
-        window.io = function() {
+    // WebSocket静态模式完全禁用 - 避免连接错误
+    
+    // 在Socket.IO库加载之前就进行拦截
+    (function() {
+        // 保存原始的WebSocket构造函数
+        const OriginalWebSocket = window.WebSocket;
+        const OriginalEventSource = window.EventSource;
+        
+        // 完全禁用WebSocket连接
+        window.WebSocket = function() {
+            console.log('🚫 静态模式：WebSocket连接已禁用');
+            // 返回一个模拟的WebSocket对象，避免错误
             return {
-                on: function() { /* 静态模式：忽略Socket事件 */ },
+                close: function() {},
+                send: function() {},
+                addEventListener: function() {},
+                removeEventListener: function() {},
+                readyState: 3, // CLOSED状态
+                CONNECTING: 0,
+                OPEN: 1,
+                CLOSING: 2,
+                CLOSED: 3
+            };
+        };
+        
+        // 禁用EventSource
+        window.EventSource = function() {
+            console.log('🚫 静态模式：EventSource连接已禁用');
+            return {
+                close: function() {},
+                addEventListener: function() {},
+                removeEventListener: function() {},
+                readyState: 2 // CLOSED状态
+            };
+        };
+        
+        // 覆盖Socket.IO库
+        window.io = function() {
+            console.log('🔗 静态模式：Socket.IO已完全模拟，无实际连接');
+            return {
+                on: function(event, callback) { 
+                    // 对于连接事件，立即触发回调以模拟成功连接
+                    if (event === 'connect') {
+                        setTimeout(callback, 10);
+                    }
+                },
                 emit: function() { /* 静态模式：忽略发送事件 */ },
                 connect: function() { 
                     console.log('🔗 静态模式：模拟Socket.IO连接成功'); 
-                    return Promise.resolve();
+                    return this;
                 },
                 disconnect: function() { /* 静态模式：忽略断开 */ },
-                connected: true // 模拟连接状态
+                connected: true, // 模拟连接状态
+                id: 'static-mode-socket',
+                close: function() {},
+                open: function() { return this; }
             };
         };
         
         // 立即标记为已连接，避免等待
         window.socketConnected = true;
-        console.log('🚀 静态模式：Socket.IO已模拟连接');
-    }
+        console.log('🚀 静态模式：Socket.IO已完全禁用，无连接错误');
+        
+        // 隐藏连接状态相关的UI元素和外部资源加载错误
+        setTimeout(function() {
+            // 隐藏可能的连接状态提示元素
+            const connectionElements = [
+                '.connection-status',
+                '.socket-status', 
+                '.connection-error',
+                '.offline-indicator',
+                '[class*="connection"]',
+                '[class*="socket"]',
+                '[id*="connection"]',
+                '[id*="socket"]'
+            ];
+            
+            connectionElements.forEach(selector => {
+                const elements = document.querySelectorAll(selector);
+                elements.forEach(el => {
+                    if (el && el.style) {
+                        el.style.display = 'none';
+                        console.log('🚫 隐藏连接状态元素:', selector);
+                    }
+                });
+            });
+            
+            // 特别处理可能显示在左下角的连接错误提示
+            const errorMessages = document.querySelectorAll('*');
+            errorMessages.forEach(el => {
+                if (el.textContent && 
+                    (el.textContent.includes('WebSocket') || 
+                     el.textContent.includes('connection') || 
+                     el.textContent.includes('连接') ||
+                     el.textContent.includes('offline') ||
+                     el.textContent.includes('断开') ||
+                     el.textContent.includes('Failed to load') ||
+                     el.textContent.includes('ERR_FILE_NOT_FOUND'))) {
+                    const computedStyle = window.getComputedStyle(el);
+                    if (computedStyle.position === 'fixed' || 
+                        computedStyle.position === 'absolute') {
+                        el.style.display = 'none';
+                        console.log('🚫 隐藏连接错误提示:', el.textContent.substring(0, 50));
+                    }
+                }
+            });
+            
+            // 禁用外部统计脚本的错误提示
+            window.addEventListener('error', function(e) {
+                if (e.target && e.target.src && 
+                    (e.target.src.includes('busuanzi') || 
+                     e.target.src.includes('analytics') ||
+                     e.target.src.includes('track'))) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('🚫 静态模式：已忽略外部统计脚本加载错误');
+                    return false;
+                }
+            }, true);
+        }, 100);
+    })();
     
     // 覆盖fetch API，使其支持静态数据
     if (window.STATIC_MODE) {
@@ -533,9 +653,9 @@ class FlaskToStaticConverter:
                 '/api/innovation/frontend/enterprise-cooperations': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.enterprise_cooperations || [])}),
                 // 通知相关API端点
                 '/api/notifications': () => {
-                    const notificationDetails = window.STATIC_DATA.notification_details || {};
-                    const notifications = Object.values(notificationDetails);
-                    console.log('🔄 静态模式API调用 /api/notifications:', notifications.length, '条通知');
+                    // 使用有序数组而不是对象值，保持正确的排序
+                    const notifications = window.STATIC_DATA.notifications_ordered || [];
+                    console.log('🔄 静态模式API调用 /api/notifications:', notifications.length, '条通知（保持排序）');
                     return Promise.resolve({ok: true, json: () => Promise.resolve(notifications)});
                 }
             };
@@ -612,40 +732,53 @@ class FlaskToStaticConverter:
         return html_content
     
     def _fix_asset_paths_carefully(self, html_content: str, route: str = None) -> str:
-        """谨慎修复资源路径，保持相对路径"""
+        """谨慎修复资源路径，处理各种路径格式"""
         # 判断是否为通知详情页面
         is_notification_detail = route and route.startswith('/notification/')
+        prefix = "../" if is_notification_detail else "./"
         
-        if is_notification_detail:
-            # 通知详情页面需要返回上级目录访问静态资源
-            html_content = html_content.replace('src="/static/', 'src="../')
-            html_content = html_content.replace('href="/static/', 'href="../')
+        # 修复各种格式的静态资源路径
+        path_patterns = [
+            # 标准的/static/路径
+            (r'src="/static/', f'src="{prefix}'),
+            (r'href="/static/', f'href="{prefix}'),
             
-            # 保持上传文件路径的结构
-            html_content = re.sub(r'src="([^"]*)/static/uploads/', r'src="../uploads/', html_content)
-            html_content = re.sub(r'href="([^"]*)/static/uploads/', r'href="../uploads/', html_content)
+            # 绝对路径格式（如 /D:/static/ 或 C:\static\）
+            (r'src="[A-Za-z]:[/\\][^"]*[/\\]static[/\\]', f'src="{prefix}'),
+            (r'href="[A-Za-z]:[/\\][^"]*[/\\]static[/\\]', f'href="{prefix}'),
             
-            # 修复highlight.css路径问题
-            html_content = re.sub(r'href="[^"]*highlight\.css"', 'href="../highlight.css"', html_content)
-            html_content = re.sub(r'src="[^"]*highlight\.js"', 'src="../highlight.js"', html_content)
-        else:
-            # 其他页面使用当前目录的相对路径
-            html_content = html_content.replace('src="/static/', 'src="./')
-            html_content = html_content.replace('href="/static/', 'href="./')
+            # 处理包含完整路径的static引用
+            (r'src="[^"]*[/\\]static[/\\]', f'src="{prefix}'),
+            (r'href="[^"]*[/\\]static[/\\]', f'href="{prefix}'),
             
-            # 保持上传文件路径的结构
-            html_content = re.sub(r'src="([^"]*)/static/uploads/', r'src="./uploads/', html_content)
-            html_content = re.sub(r'href="([^"]*)/static/uploads/', r'href="./uploads/', html_content)
-            
-            # 修复highlight.css路径问题
-            html_content = re.sub(r'href="[^"]*highlight\.css"', 'href="./highlight.css"', html_content)
-            html_content = re.sub(r'src="[^"]*highlight\.js"', 'src="./highlight.js"', html_content)
+            # 修复uploads路径
+            (r'src="([^"]*)[/\\]static[/\\]uploads[/\\]', f'src="{prefix}uploads/'),
+            (r'href="([^"]*)[/\\]static[/\\]uploads[/\\]', f'href="{prefix}uploads/'),
+        ]
+        
+        for pattern, replacement in path_patterns:
+            html_content = re.sub(pattern, replacement, html_content, flags=re.IGNORECASE)
+        
+        # 特别处理highlight.css和highlight.js
+        html_content = re.sub(r'href="[^"]*highlight\.css"', f'href="{prefix}highlight.css"', html_content)
+        html_content = re.sub(r'src="[^"]*highlight\.js"', f'src="{prefix}highlight.js"', html_content)
         
         # 修复预加载资源路径
-        prefix = "../" if is_notification_detail else "./"
         html_content = re.sub(r'<link[^>]+rel="preload"[^>]+href="[^"]*(/static/[^"]*)"', 
                             lambda m: m.group(0).replace(m.group(1), prefix + m.group(1).replace('/static/', '')), 
                             html_content)
+        
+        # 修复可能的双斜杠问题
+        html_content = re.sub(r'(src|href)="([^"]*)//', r'\1="\2/', html_content)
+        
+        # 修复JavaScript中动态生成的路径
+        if is_notification_detail:
+            # 对于通知详情页面，修复JavaScript中的路径引用
+            html_content = re.sub(r"'/static/", "'../", html_content)
+            html_content = re.sub(r'"/static/', '"..', html_content)
+        else:
+            html_content = re.sub(r"'/static/", "'./", html_content)
+            html_content = re.sub(r'"/static/', '"./', html_content)
         
         return html_content
     
