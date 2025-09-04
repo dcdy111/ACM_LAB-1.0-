@@ -7,8 +7,9 @@
     "category": "前沿技术",
     "publish_date": "2025-09-01 10:36:26.565869",
     "reading_time": 5,
-    "view_count": 12,
-    "excerpt": "<h1 id=\"acm\"><a class=\"toclink\" href=\"acm\">ACM算法研究实验室管理系统</a></h1> <p>一个功能完整的基于 Flask 的实验室官网与后台管理系统，支持团队成员管理、论文展示、科创项目管理、实时统计等功能。"
+    "view_count": 20,
+    "excerpt": "<h1 id=\"acm\"><a class=\"toclink\" href=\"acm\">ACM算法研究实验室管理系统</a></h1> <p>一个功能完整的基于 Flask 的实验室官网与后台管理系统，支持团队成员管理、论文展示、科创项目管理、实时统计等功能。",
+    "status": "published"
   },
   "17": {
     "id": 17,
@@ -18,8 +19,9 @@
     "category": "机器学习",
     "publish_date": "2025-09-01 10:35:37.178094",
     "reading_time": 5,
-    "view_count": 13,
-    "excerpt": "2131"
+    "view_count": 21,
+    "excerpt": "2131",
+    "status": "published"
   },
   "16": {
     "id": 16,
@@ -29,8 +31,9 @@
     "category": "实验室制度",
     "publish_date": "2025-08-25 23:01:51.887363",
     "reading_time": 4,
-    "view_count": 13,
-    "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
+    "view_count": 21,
+    "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr...",
+    "status": "published"
   },
   "12": {
     "id": 12,
@@ -40,8 +43,9 @@
     "category": "实验室制度",
     "publish_date": "2025-08-25 22:52:35.794982",
     "reading_time": 4,
-    "view_count": 11,
-    "excerpt": "<h1 id=\"acm-\"><a class=\"toclink\" href=\"acm-\">ACM算法研究实验室管理系统 - 快速安装指南</a></h1> <h2 id=\"1\"><a class=\"toclink\" href=\"1\">🚀 快速开始</a></h2> <h3 id=\"1\"><a class=\"toclink\" href=\"1\">1. 环境准备</a></h3> <p>确保您的系统已安..."
+    "view_count": 19,
+    "excerpt": "<h1 id=\"acm-\"><a class=\"toclink\" href=\"acm-\">ACM算法研究实验室管理系统 - 快速安装指南</a></h1> <h2 id=\"1\"><a class=\"toclink\" href=\"1\">🚀 快速开始</a></h2> <h3 id=\"1\"><a class=\"toclink\" href=\"1\">1. 环境准备</a></h3> <p>确保您的系统已安...",
+    "status": "published"
   },
   "10": {
     "id": 10,
@@ -51,8 +55,9 @@
     "category": "实验室制度",
     "publish_date": "2025-08-25 22:48:35.108583",
     "reading_time": 1,
-    "view_count": 15,
-    "excerpt": "<h1 id=\"markdown\"><a class=\"toclink\" href=\"markdown\">测试 Markdown 文件</a></h1> <p>这是一个用于测试文件上传功能的示例 Markdown 文件。"
+    "view_count": 23,
+    "excerpt": "<h1 id=\"markdown\"><a class=\"toclink\" href=\"markdown\">测试 Markdown 文件</a></h1> <p>这是一个用于测试文件上传功能的示例 Markdown 文件。",
+    "status": "published"
   },
   "9": {
     "id": 9,
@@ -62,8 +67,9 @@
     "category": "前沿技术",
     "publish_date": "2025-08-25 22:46:53.225186",
     "reading_time": 4,
-    "view_count": 14,
-    "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
+    "view_count": 22,
+    "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr...",
+    "status": "published"
   },
   "8": {
     "id": 8,
@@ -73,8 +79,9 @@
     "category": "实验室制度",
     "publish_date": "2025-08-25 11:09:11.522242",
     "reading_time": 4,
-    "view_count": 22,
-    "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
+    "view_count": 30,
+    "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr...",
+    "status": "published"
   },
   "3": {
     "id": 3,
@@ -84,8 +91,9 @@
     "category": "机器学习",
     "publish_date": "2025-08-24 12:33:06.818489",
     "reading_time": 34,
-    "view_count": 21,
-    "excerpt": "eqw"
+    "view_count": 29,
+    "excerpt": "eqw",
+    "status": "published"
   },
   "6": {
     "id": 6,
@@ -95,8 +103,9 @@
     "category": "实验室制度",
     "publish_date": "2025-08-25 10:55:04.017137",
     "reading_time": 4,
-    "view_count": 15,
-    "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
+    "view_count": 23,
+    "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr...",
+    "status": "published"
   },
   "2": {
     "id": 2,
@@ -106,8 +115,9 @@
     "category": "竞赛分享",
     "publish_date": "2025-08-24 12:29:24.024661",
     "reading_time": 4,
-    "view_count": 32,
-    "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
+    "view_count": 40,
+    "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr...",
+    "status": "published"
   },
   "1": {
     "id": 1,
@@ -117,8 +127,9 @@
     "category": "竞赛分享",
     "publish_date": "2025-08-23 14:50:56.990013",
     "reading_time": 4,
-    "view_count": 26,
-    "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
+    "view_count": 34,
+    "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr...",
+    "status": "published"
   },
   "5": {
     "id": 5,
@@ -128,7 +139,8 @@
     "category": "机器学习",
     "publish_date": "2025-08-24 14:23:23.393261",
     "reading_time": 5,
-    "view_count": 22,
-    "excerpt": "打上大"
+    "view_count": 30,
+    "excerpt": "打上大",
+    "status": "published"
   }
 }

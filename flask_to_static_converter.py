@@ -98,6 +98,11 @@ class FlaskToStaticConverter:
             'training_projects': '/api/innovation/training-projects',
             'intellectual_properties': '/api/innovation/intellectual-properties',
             'enterprise_cooperations': '/api/innovation/enterprise-cooperations',
+            'research_data': '/api/research',
+            'research_categories': '/api/research/categories',
+            'grades': '/api/grades',
+            'research_areas': '/api/research-areas',
+            'notifications': '/api/notifications',
         }
         
         # 需要复制的静态资源目录
@@ -174,7 +179,7 @@ class FlaskToStaticConverter:
                 # 获取所有已发布的通知
                 cursor = conn.execute('''
                     SELECT id, title, content, author, category, publish_date, 
-                           reading_time, view_count, excerpt
+                           reading_time, view_count, excerpt, status
                     FROM notifications 
                     WHERE status = 'published'
                     ORDER BY order_index ASC, publish_date DESC
@@ -351,6 +356,11 @@ class FlaskToStaticConverter:
                 'intellectual_properties': self.data_dir / 'intellectual_properties.json',
                 'enterprise_cooperations': self.data_dir / 'enterprise_cooperations.json',
                 'notification_details': self.data_dir / 'notification_details.json',
+                'research_data': self.data_dir / 'research_data.json',
+                'research_categories': self.data_dir / 'research_categories.json',
+                'grades': self.data_dir / 'grades.json',
+                'research_areas': self.data_dir / 'research_areas.json',
+                'notifications': self.data_dir / 'notifications.json',
             }
             
             for key, file_path in data_files.items():
@@ -395,10 +405,18 @@ class FlaskToStaticConverter:
             return {
                 on: function() { /* 静态模式：忽略Socket事件 */ },
                 emit: function() { /* 静态模式：忽略发送事件 */ },
-                connect: function() { /* 静态模式：忽略连接 */ },
-                disconnect: function() { /* 静态模式：忽略断开 */ }
+                connect: function() { 
+                    console.log('🔗 静态模式：模拟Socket.IO连接成功'); 
+                    return Promise.resolve();
+                },
+                disconnect: function() { /* 静态模式：忽略断开 */ },
+                connected: true // 模拟连接状态
             };
         };
+        
+        // 立即标记为已连接，避免等待
+        window.socketConnected = true;
+        console.log('🚀 静态模式：Socket.IO已模拟连接');
     }
     
     // 覆盖fetch API，使其支持静态数据
@@ -420,13 +438,85 @@ class FlaskToStaticConverter:
                 '/api/innovation/achievements': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.achievements || [])}),
                 '/api/innovation/training-projects': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.training_projects || [])}),
                 '/api/innovation/intellectual-properties': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.intellectual_properties || [])}),
-                '/api/innovation/enterprise-cooperations': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.enterprise_cooperations || [])})
+                '/api/innovation/enterprise-cooperations': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.enterprise_cooperations || [])}),
+                '/api/research': () => {
+                    const researchDataRaw = window.STATIC_DATA.research_data || {};
+                    const data = Array.isArray(researchDataRaw) ? researchDataRaw : (researchDataRaw.data || []);
+                    return Promise.resolve({ok: true, json: () => Promise.resolve(data)});
+                },
+                '/api/research/categories': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.research_categories || [])}),
+                '/api/grades': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.grades || [])}),
+                '/api/research-areas': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.research_areas || [])}),
+                // 添加科创页面缺失的API端点
+                '/api/innovation/frontend/stats': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_stats || {})}),
+                '/api/innovation/frontend/achievements': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.achievements || [])}),
+                '/api/innovation/frontend/carousel': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_carousel || [])}),
+                '/api/innovation/frontend/training-projects': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.training_projects || [])}),
+                '/api/innovation/frontend/intellectual-properties': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.intellectual_properties || [])}),
+                '/api/innovation/frontend/enterprise-cooperations': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.enterprise_cooperations || [])}),
+                // 通知相关API端点
+                '/api/notifications': () => {
+                    const notificationDetails = window.STATIC_DATA.notification_details || {};
+                    const notifications = Object.values(notificationDetails);
+                    console.log('🔄 静态模式API调用 /api/notifications:', notifications.length, '条通知');
+                    return Promise.resolve({ok: true, json: () => Promise.resolve(notifications)});
+                }
             };
             
-            // 检查是否是API请求
-            if (typeof url === 'string' && apiMap[url]) {
-                console.log('🔄 静态模式API调用:', url);
-                return apiMap[url]();
+                            // 处理带参数的API请求
+            if (typeof url === 'string') {
+                // 处理research API的查询参数
+                if (url.startsWith('/api/research?') || url === '/api/research') {
+                    console.log('🔄 静态模式API调用 (带参数):', url);
+                    // 解析查询参数
+                    const urlObj = new URL(url, 'http://localhost');
+                    const category = urlObj.searchParams.get('category');
+                    const page = parseInt(urlObj.searchParams.get('page')) || 1;
+                    const perPage = parseInt(urlObj.searchParams.get('per_page')) || 6;
+                    
+                    // 修复数据结构 - 正确提取嵌套的data数组
+                    let researchDataRaw = window.STATIC_DATA.research_data || {};
+                    let data = [];
+                    
+                    if (Array.isArray(researchDataRaw)) {
+                        data = researchDataRaw;
+                    } else if (researchDataRaw.data && Array.isArray(researchDataRaw.data)) {
+                        data = researchDataRaw.data;
+                    }
+                    
+                    console.log('🔍 原始研究数据:', researchDataRaw);
+                    console.log('🔍 提取的数据数组:', data, '长度:', data.length);
+                    
+                    // 按分类过滤
+                    if (category && category !== 'all') {
+                        data = data.filter(item => item.category === category);
+                        console.log('🔍 按分类过滤后:', category, '数据长度:', data.length);
+                    }
+                    
+                    // 分页处理
+                    const startIndex = (page - 1) * perPage;
+                    const endIndex = startIndex + perPage;
+                    const paginatedData = data.slice(startIndex, endIndex);
+                    
+                    console.log('🔍 分页结果:', `第${page}页`, '从', startIndex, '到', endIndex, '共', paginatedData.length, '条');
+                    
+                    return Promise.resolve({
+                        ok: true, 
+                        json: () => Promise.resolve({
+                            items: paginatedData,
+                            total: data.length,
+                            page: page,
+                            per_page: perPage,
+                            pages: Math.ceil(data.length / perPage)
+                        })
+                    });
+                }
+                
+                // 检查是否是简单API请求
+                if (apiMap[url]) {
+                    console.log('🔄 静态模式API调用:', url);
+                    return apiMap[url]();
+                }
             }
             
             // 其他请求使用原版fetch
@@ -450,6 +540,15 @@ class FlaskToStaticConverter:
         # 保持上传文件路径的结构
         html_content = re.sub(r'src="([^"]*)/static/uploads/', r'src="./uploads/', html_content)
         html_content = re.sub(r'href="([^"]*)/static/uploads/', r'href="./uploads/', html_content)
+        
+        # 修复highlight.css路径问题
+        html_content = re.sub(r'href="[^"]*highlight\.css"', 'href="./highlight.css"', html_content)
+        html_content = re.sub(r'src="[^"]*highlight\.js"', 'src="./highlight.js"', html_content)
+        
+        # 修复预加载资源路径
+        html_content = re.sub(r'<link[^>]+rel="preload"[^>]+href="[^"]*(/static/[^"]*)"', 
+                            lambda m: m.group(0).replace(m.group(1), '.' + m.group(1).replace('/static', '')), 
+                            html_content)
         
         return html_content
     
@@ -1104,10 +1203,32 @@ class FlaskToStaticConverter:
         for old_link, new_link in navigation_links.items():
             html_content = html_content.replace(old_link, new_link)
         
-        # 修复通知详情链接
+        # 修复通知详情链接（HTML属性）
         html_content = re.sub(
             r"href=['\"]?/notification/(\d+)['\"]?",
             r"href='notification/\1.html'",
+            html_content
+        )
+        
+        # 修复JavaScript中动态生成的通知详情链接
+        # 修复href="/notification/${notification.id}"模式
+        html_content = re.sub(
+            r'href="/notification/\$\{notification\.id\}"',
+            r'href="notification/${notification.id}.html"',
+            html_content
+        )
+        
+        # 修复href="/notification/" + notification.id模式
+        html_content = re.sub(
+            r'href="/notification/" \+ notification\.id',
+            r'href="notification/" + notification.id + ".html"',
+            html_content
+        )
+        
+        # 修复模板字符串中的链接
+        html_content = re.sub(
+            r'"/notification/\$\{[^}]+\}"',
+            lambda m: m.group(0).replace('"/notification/', '"notification/').replace('"', '.html"'),
             html_content
         )
         
