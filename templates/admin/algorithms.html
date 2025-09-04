@@ -377,7 +377,7 @@ body {
 }
 
 /* 表单控件美化 - 调整背景色提高对比度 */
-input, select, textarea {
+input, select, textarea, .form-control, .form-select {
     background: rgba(255, 255, 255, 0.12);
     border: 2px solid rgba(255, 255, 255, 0.3);
     border-radius: 12px;
@@ -389,7 +389,7 @@ input, select, textarea {
     width: 100%;
 }
 
-input:focus, select:focus, textarea:focus {
+input:focus, select:focus, textarea:focus, .form-control:focus, .form-select:focus {
     outline: none;
     border-color: #667eea;
     box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
@@ -425,9 +425,10 @@ select option {
 }
 
 /* 表单验证样式 */
-.form-control.is-invalid {
-    border-color: #ef4444;
-    box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+.form-control.is-invalid, .form-select.is-invalid, input.is-invalid, select.is-invalid, textarea.is-invalid {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.3) !important;
+    background: rgba(239, 68, 68, 0.1) !important;
 }
 
 .invalid-feedback {
@@ -1673,32 +1674,88 @@ function renderOverviewTable(overviews) {
 
 // 编辑获奖记录
 function editAward(id) {
+    console.log(`🔧 开始编辑获奖记录 (ID: ${id})...`);
+    
+    if (!id) {
+        console.error('❌ 无效的记录ID');
+        showMessage('无效的记录ID', 'error');
+        return;
+    }
+    
+    // 显示加载提示
+    showMessage('正在加载获奖记录数据...', 'info');
+    
     fetch(`/api/admin/algorithm-awards/${id}`)
-        .then(response => response.json())
+        .then(response => {
+            console.log(`📡 编辑API响应状态: ${response.status}`);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            return response.json();
+        })
         .then(data => {
-            if (data.success) {
+            console.log('📋 编辑API响应数据:', data);
+            
+            if (data.success && data.award) {
                 const award = data.award;
-                document.getElementById('awardId').value = award.id;
-                document.getElementById('awardTitle').value = award.title;
-                document.getElementById('awardCompetitionName').value = award.competition_name;
-                document.getElementById('awardLevel').value = award.award_level;
-                document.getElementById('awardWinnerName').value = award.winner_name || '';
-                document.getElementById('awardCompetitionDate').value = award.competition_date || '';
-                document.getElementById('awardCompetitionLocation').value = award.competition_location || '';
-                document.getElementById('awardTeamScore').value = award.team_score || '';
-                document.getElementById('awardImageUrl').value = award.image_url || '';
-                document.getElementById('awardDescription').value = award.description || '';
-                document.getElementById('awardStatus').value = award.status;
-                document.getElementById('awardOrderIndex').value = award.order_index;
+                console.log('✅ 获奖记录数据加载成功');
                 
-                document.getElementById('awardModalLabel').textContent = '编辑获奖记录';
-                const modal = new bootstrap.Modal(document.getElementById('awardModal'));
-                modal.show();
+                // 填充表单数据
+                const fields = [
+                    { id: 'awardId', value: award.id },
+                    { id: 'awardTitle', value: award.title },
+                    { id: 'awardCompetitionName', value: award.competition_name },
+                    { id: 'awardLevel', value: award.award_level },
+                    { id: 'awardWinnerName', value: award.winner_name || '' },
+                    { id: 'awardCompetitionDate', value: award.competition_date || '' },
+                    { id: 'awardCompetitionLocation', value: award.competition_location || '' },
+                    { id: 'awardTeamScore', value: award.team_score || '' },
+                    { id: 'awardImageUrl', value: award.image_url || '' },
+                    { id: 'awardDescription', value: award.description || '' },
+                    { id: 'awardStatus', value: award.status },
+                    { id: 'awardOrderIndex', value: award.order_index }
+                ];
+                
+                fields.forEach(field => {
+                    const element = document.getElementById(field.id);
+                    if (element) {
+                        element.value = field.value;
+                        console.log(`✅ 设置 ${field.id}: ${field.value}`);
+                    } else {
+                        console.warn(`⚠️ 字段 ${field.id} 不存在`);
+                    }
+                });
+                
+                // 设置模态框标题
+                const modalLabel = document.getElementById('awardModalLabel');
+                if (modalLabel) {
+                    modalLabel.textContent = '编辑获奖记录';
+                }
+                
+                // 显示模态框
+                const modalElement = document.getElementById('awardModal');
+                if (modalElement) {
+                    try {
+                        const modal = new bootstrap.Modal(modalElement);
+                        modal.show();
+                        console.log('✅ 模态框已显示');
+                        showMessage('获奖记录数据加载成功', 'success');
+                    } catch (modalError) {
+                        console.error('❌ 模态框显示失败:', modalError);
+                        showMessage('模态框显示失败', 'error');
+                    }
+                } else {
+                    console.error('❌ 模态框元素不存在');
+                    showMessage('模态框元素不存在', 'error');
+                }
+            } else {
+                console.error('❌ 获奖记录数据格式错误:', data);
+                showMessage(data.error || '获取获奖记录数据失败', 'error');
             }
         })
         .catch(error => {
-            console.error('获取获奖记录数据出错:', error);
-            showMessage('获取获奖记录数据失败', 'error');
+            console.error('❌ 获取获奖记录数据出错:', error);
+            showMessage(`获取数据失败: ${error.message}`, 'error');
         });
 }
 
@@ -1730,64 +1787,132 @@ function editOverview(id) {
 
 
 
-// 保存获奖记录
+// 保存获奖记录 - 简化版本
 function saveAward() {
+    console.log('🔧 开始保存获奖记录...');
+    
     const form = document.getElementById('awardForm');
     const submitBtn = document.getElementById('saveAwardBtn');
     
-    // 表单验证
-    if (!form.checkValidity()) {
-        form.classList.add('was-validated');
+    // 检查关键元素
+    if (!form || !submitBtn) {
+        console.error('❌ 表单或按钮元素不存在');
+        showMessage('页面元素异常，请刷新页面重试', 'error');
         return;
     }
     
+    console.log('✅ 表单和按钮元素检查通过');
+    
+    // 简化的字段验证 - 只检查必填字段的值
+    const title = document.getElementById('awardTitle').value.trim();
+    const competitionName = document.getElementById('awardCompetitionName').value.trim();
+    const awardLevel = document.getElementById('awardLevel').value.trim();
+    
+    console.log('🔍 验证必填字段:');
+    console.log(`   - 标题: "${title}"`);
+    console.log(`   - 竞赛名称: "${competitionName}"`);
+    console.log(`   - 获奖等级: "${awardLevel}"`);
+    
+    // 简单直接的验证
+    if (!title) {
+        showMessage('请填写获奖标题', 'error');
+        document.getElementById('awardTitle').focus();
+        return;
+    }
+    
+    if (!competitionName) {
+        showMessage('请填写竞赛名称', 'error');
+        document.getElementById('awardCompetitionName').focus();
+        return;
+    }
+    
+    if (!awardLevel) {
+        showMessage('请选择获奖等级', 'error');
+        document.getElementById('awardLevel').focus();
+        return;
+    }
+    
+    console.log('✅ 必填字段验证通过');
+    
     // 显示加载状态
     submitBtn.classList.add('loading');
+    submitBtn.disabled = true;
     
-    const formData = new FormData(form);
-    const data = Object.fromEntries(formData.entries());
-    
-    const id = document.getElementById('awardId').value;
-    const url = id ? `/api/admin/algorithm-awards/${id}` : '/api/admin/algorithm-awards';
-    const method = id ? 'PUT' : 'POST';
-    
-    console.log('保存获奖记录数据:', data);
-    console.log('请求URL:', url);
-    console.log('请求方法:', method);
-    
-    fetch(url, {
-        method: method,
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data)
-    })
-    .then(response => {
-        console.log('保存获奖记录响应状态:', response.status);
-        return response.json();
-    })
-    .then(result => {
-        console.log('保存获奖记录响应数据:', result);
-        if (result.success) {
-            showMessage(result.message || '获奖记录保存成功', 'success');
-            bootstrap.Modal.getInstance(document.getElementById('awardModal')).hide();
-            resetAwardForm();
-            // 重新加载数据
-            loadAwards().then(() => {
-                console.log('获奖记录数据重新加载完成');
-            });
-        } else {
-            showMessage(result.error || '保存失败', 'error');
-        }
-    })
-    .catch(error => {
-        console.error('保存获奖记录出错:', error);
-        showMessage('保存失败，请重试', 'error');
-    })
-    .finally(() => {
-        // 隐藏加载状态
+    try {
+        // 直接收集表单数据
+        const data = {
+            title: title,
+            competition_name: competitionName,
+            award_level: awardLevel,
+            winner_name: document.getElementById('awardWinnerName').value.trim(),
+            competition_date: document.getElementById('awardCompetitionDate').value,
+            competition_location: document.getElementById('awardCompetitionLocation').value.trim(),
+            team_score: document.getElementById('awardTeamScore').value.trim(),
+            image_url: document.getElementById('awardImageUrl').value.trim(),
+            description: document.getElementById('awardDescription').value.trim(),
+            status: document.getElementById('awardStatus').value,
+            order_index: parseInt(document.getElementById('awardOrderIndex').value) || 0
+        };
+        
+        const id = document.getElementById('awardId').value;
+        const url = id ? `/api/admin/algorithm-awards/${id}` : '/api/admin/algorithm-awards';
+        const method = id ? 'PUT' : 'POST';
+        
+        console.log('📝 保存数据:', data);
+        console.log('🌐 请求:', method, url);
+        
+        fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => {
+            console.log('📡 响应状态:', response.status);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            return response.json();
+        })
+        .then(result => {
+            console.log('📋 响应数据:', result);
+            if (result.success) {
+                console.log('✅ 保存成功');
+                showMessage('获奖记录保存成功', 'success');
+                
+                // 关闭模态框
+                const modalInstance = bootstrap.Modal.getInstance(document.getElementById('awardModal'));
+                if (modalInstance) {
+                    modalInstance.hide();
+                }
+                
+                resetAwardForm();
+                
+                // 重新加载数据
+                loadAwards().then(() => {
+                    console.log('🔄 数据重新加载完成');
+                });
+            } else {
+                console.error('❌ 保存失败:', result.error);
+                showMessage(result.error || '保存失败', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('❌ 保存出错:', error);
+            showMessage(`保存失败: ${error.message}`, 'error');
+        })
+        .finally(() => {
+            // 恢复按钮状态
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+        });
+    } catch (error) {
+        console.error('❌ 保存异常:', error);
+        showMessage(`保存异常: ${error.message}`, 'error');
         submitBtn.classList.remove('loading');
-    });
+        submitBtn.disabled = false;
+    }
 }
 
 // 保存项目概览
@@ -2022,10 +2147,23 @@ function initializeModalEvents() {
         });
         
         awardModal.addEventListener('shown.bs.modal', function() {
+            // 修复焦点管理问题
             setTimeout(() => {
                 const firstInput = this.querySelector('input[type="text"]:not([type="hidden"])');
-                if (firstInput) firstInput.focus();
-            }, 100);
+                if (firstInput) {
+                    firstInput.focus();
+                    firstInput.select();
+                }
+            }, 150);
+        });
+        
+        // 修复模态框关闭时的焦点问题
+        awardModal.addEventListener('hide.bs.modal', function() {
+            // 移除可能导致焦点问题的aria-hidden
+            const closeBtn = this.querySelector('.btn-close');
+            if (closeBtn) {
+                closeBtn.blur();
+            }
         });
     }
     

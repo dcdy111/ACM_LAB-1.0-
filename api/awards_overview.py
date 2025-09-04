@@ -144,8 +144,9 @@ def create_admin_algorithm_award():
         print(f"Error creating algorithm award: {e}")
         return jsonify({'error': f'创建竞赛获奖记录失败: {str(e)}'}), 500
 
-@algorithm_bp.route('/admin/algorithm-awards/<int:award_id>', methods=['GET'])
-def get_admin_algorithm_award_detail(award_id):
+# 竞赛获奖管理路由已移至 api/algorithm.py 中，避免重复定义
+# @algorithm_bp.route('/admin/algorithm-awards/<int:award_id>', methods=['GET'])
+def get_admin_algorithm_award_detail_DISABLED(award_id):
     """获取单个竞赛获奖记录"""
     try:
         with get_db() as conn:
@@ -162,8 +163,8 @@ def get_admin_algorithm_award_detail(award_id):
         print(f"Error fetching algorithm award: {e}")
         return jsonify({'error': f'获取竞赛获奖记录失败: {str(e)}'}), 500
 
-@algorithm_bp.route('/admin/algorithm-awards/<int:award_id>', methods=['PUT'])
-def update_admin_algorithm_award(award_id):
+# @algorithm_bp.route('/admin/algorithm-awards/<int:award_id>', methods=['PUT'])
+def update_admin_algorithm_award_DISABLED(award_id):
     """更新竞赛获奖记录"""
     if 'username' not in session or session.get('role') != 'admin':
         return jsonify({"error": "未授权"}), 401
@@ -242,8 +243,8 @@ def update_admin_algorithm_award(award_id):
         print(f"Error updating algorithm award: {e}")
         return jsonify({'error': f'更新竞赛获奖记录失败: {str(e)}'}), 500
 
-@algorithm_bp.route('/admin/algorithm-awards/<int:award_id>', methods=['DELETE'])
-def delete_admin_algorithm_award(award_id):
+# @algorithm_bp.route('/admin/algorithm-awards/<int:award_id>', methods=['DELETE'])
+def delete_admin_algorithm_award_DISABLED(award_id):
     """删除竞赛获奖记录"""
     if 'username' not in session or session.get('role') != 'admin':
         return jsonify({"error": "未授权"}), 401
@@ -270,8 +271,8 @@ def delete_admin_algorithm_award(award_id):
         print(f"Error deleting algorithm award: {e}")
         return jsonify({'error': f'删除竞赛获奖记录失败: {str(e)}'}), 500
 
-@algorithm_bp.route('/admin/algorithm-awards/reorder', methods=['PUT'])
-def reorder_admin_algorithm_awards():
+# @algorithm_bp.route('/admin/algorithm-awards/reorder', methods=['PUT'])
+def reorder_admin_algorithm_awards_DISABLED():
     """重新排序竞赛获奖记录"""
     if 'username' not in session or session.get('role') != 'admin':
         return jsonify({"error": "未授权"}), 401
