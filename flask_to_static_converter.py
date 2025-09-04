@@ -936,6 +936,11 @@ class FlaskToStaticConverter:
                 return grid_start + new_content + pagination_start
             
             html_content = re.sub(awards_grid_pattern, replace_awards_grid, html_content, flags=re.DOTALL)
+            
+            # 重要：保留算法研究模块的静态内容，不移除
+            # algorithms-content 中的 competition-content, deep-learning-content, data-structures-content
+            # 这些是原始模板中的硬编码内容，需要在静态网站中保留显示
+            logger.info("✅ 保留algorithm页面算法研究模块的静态硬编码内容（深度学习、数据结构、竞赛算法）")
         
         return html_content
     
@@ -1001,10 +1006,11 @@ class FlaskToStaticConverter:
                 if (typeof window.loadPapers === 'function') window.loadPapers();
                 if (typeof window.loadInnovationProjects === 'function') window.loadInnovationProjects();
                 if (typeof window.loadActivities === 'function') window.loadActivities();
-                if (typeof window.loadAlgorithms === 'function') window.loadAlgorithms();
+                // 跳过 loadAlgorithms，保留algorithm页面的原始静态内容
+                // if (typeof window.loadAlgorithms === 'function') window.loadAlgorithms();
                 if (typeof window.loadInnovationData === 'function') window.loadInnovationData();
                 
-                console.log('✅ 静态数据增强完成，原版功能保持');
+                console.log('✅ 静态数据增强完成，algorithm页面保留原始静态内容');
             }, 500);
             
         }, 100);
@@ -1505,11 +1511,11 @@ class FlaskToStaticConverter:
                 }
             }
             
-            // 算法页面数据渲染
+            // 算法页面数据渲染 - 跳过，保留原始静态内容
+            // algorithm页面的算法研究模块使用原始模板的硬编码内容
             if (currentPath.includes('algorithm') || document.getElementById('algorithmsContainer')) {
-                if (document.getElementById('algorithmsContainer')) {
-                    window.StaticRenderer.renderAlgorithms('algorithmsContainer');
-                }
+                console.log('🎨 算法页面：保留原始静态算法研究内容，跳过动态渲染');
+                // 不执行 renderAlgorithms，保持原始模板的硬编码内容
             }
             
             console.log('✅ 静态数据渲染完成');
@@ -1521,6 +1527,7 @@ class FlaskToStaticConverter:
         html_content = html_content.replace('</body>', static_render_script + '\n</body>')
         
         # 移除动态加载相关的函数调用和定义
+        # 注意：为了保留algorithm页面的原始静态内容，不移除loadAlgorithms相关代码
         dynamic_patterns = [
             # 函数调用
             r'loadTeamMembers\(\);?',
@@ -1528,7 +1535,7 @@ class FlaskToStaticConverter:
             r'loadPapers\(\);?',
             r'loadInnovationProjects\(\);?',
             r'loadActivities\(\);?',
-            r'loadAlgorithms\(\);?',
+            # r'loadAlgorithms\(\);?',  # 保留算法相关代码
             r'loadInnovationData\(\);?',
             
             # 函数定义 - 更精确的匹配
@@ -1537,7 +1544,7 @@ class FlaskToStaticConverter:
             r'window\.loadPapers\s*=\s*async\s+function\s*\([^)]*\)\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\};?',
             r'window\.loadInnovationProjects\s*=\s*async\s+function\s*\([^)]*\)\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\};?',
             r'window\.loadActivities\s*=\s*async\s+function\s*\([^)]*\)\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\};?',
-            r'window\.loadAlgorithms\s*=\s*async\s+function\s*\([^)]*\)\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\};?',
+            # r'window\.loadAlgorithms\s*=\s*async\s+function\s*\([^)]*\)\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\};?',  # 保留算法相关代码
             r'window\.loadInnovationData\s*=\s*async\s+function\s*\([^)]*\)\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\};?',
             
             # fetch调用
