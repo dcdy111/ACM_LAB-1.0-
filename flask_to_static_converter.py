@@ -286,8 +286,8 @@ class FlaskToStaticConverter:
         # 1. 移除WebSocket相关代码
         html_content = self._remove_websocket_code(html_content)
         
-        # 2. 替换API调用为静态数据加载
-        html_content = self._replace_api_calls(html_content)
+        # 2. 嵌入静态数据到HTML中
+        html_content = self._embed_static_data(html_content, route)
         
         # 3. 修复资源路径
         html_content = self._fix_asset_paths(html_content)
@@ -295,8 +295,8 @@ class FlaskToStaticConverter:
         # 4. 修复页面跳转链接
         html_content = self._fix_navigation_links(html_content)
         
-        # 5. 添加静态数据加载脚本
-        html_content = self._add_static_data_loader(html_content)
+        # 5. 移除动态加载代码，添加静态数据渲染脚本
+        html_content = self._replace_dynamic_loading_with_static(html_content)
         
         return html_content
     
@@ -324,6 +324,587 @@ class FlaskToStaticConverter:
             '',
             html_content
         )
+        
+        return html_content
+    
+    def _embed_static_data(self, html_content: str, route: str) -> str:
+        """将静态数据直接嵌入HTML中"""
+        try:
+            # 加载所有需要的数据
+            static_data = {}
+            
+            # 读取数据文件
+            data_files = {
+                'team_members': self.data_dir / 'team_members.json',
+                'papers': self.data_dir / 'papers.json',
+                'frontend_papers': self.data_dir / 'frontend_papers.json',
+                'algorithms': self.data_dir / 'algorithms.json',
+                'algorithm_awards': self.data_dir / 'algorithm_awards.json',
+                'innovation_projects': self.data_dir / 'innovation_projects.json',
+                'advisors': self.data_dir / 'advisors.json',
+                'activities': self.data_dir / 'activities.json',
+                'notification_details': self.data_dir / 'notification_details.json',
+            }
+            
+            for key, file_path in data_files.items():
+                if file_path.exists():
+                    with open(file_path, 'r', encoding='utf-8') as f:
+                        static_data[key] = json.load(f)
+                else:
+                    static_data[key] = []
+            
+            # 将数据嵌入到HTML中
+            data_script = f'''
+            <script>
+            // 静态数据 - 由转换器自动生成
+            window.STATIC_DATA = {json.dumps(static_data, ensure_ascii=False, indent=2)};
+            console.log('✅ 静态数据已加载:', Object.keys(window.STATIC_DATA));
+            </script>
+            '''
+            
+            # 在</head>标签前插入数据脚本
+            html_content = html_content.replace('</head>', data_script + '\n</head>')
+            
+        except Exception as e:
+            logger.error(f"嵌入静态数据失败: {e}")
+        
+        return html_content
+    
+    def _replace_dynamic_loading_with_static(self, html_content: str) -> str:
+        """替换动态加载代码为静态数据渲染"""
+        
+        # 静态数据渲染脚本
+        static_render_script = '''
+        <script>
+        // 静态数据渲染器
+        window.StaticRenderer = {
+            // 渲染团队成员
+            renderTeamMembers: function(containerId, limit = null) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                
+                const teamData = window.STATIC_DATA.team_members || [];
+                let allMembers = [];
+                
+                // 处理年级分组数据
+                if (Array.isArray(teamData)) {
+                    teamData.forEach(grade => {
+                        if (grade.members && Array.isArray(grade.members)) {
+                            grade.members.forEach(member => {
+                                allMembers.push({
+                                    ...member,
+                                    grade: grade.grade || '未知年级'
+                                });
+                            });
+                        }
+                    });
+                }
+                
+                // 按order_index排序
+                allMembers.sort((a, b) => (a.order_index || 0) - (b.order_index || 0));
+                
+                // 限制数量
+                if (limit) {
+                    allMembers = allMembers.slice(0, limit);
+                }
+                
+                if (allMembers.length === 0) {
+                    container.innerHTML = '<div class="text-center py-8"><p class="text-gray-400">暂无团队成员数据</p></div>';
+                    return;
+                }
+                
+                const membersHtml = allMembers.map(member => `
+                    <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group w-full max-w-xs mx-auto">
+                        <div class="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 border-2 border-transparent group-hover:border-primary transition-colors">
+                            <img src="${member.img || member.image_url || 'https://picsum.photos/200/200?random=' + Math.floor(Math.random() * 100)}" 
+                                 alt="${member.name || '未知成员'}" 
+                                 class="w-full h-full object-cover" 
+                                 loading="lazy">
+                        </div>
+                        <h5 class="font-semibold text-white">${member.name || '未知成员'}</h5>
+                        <p class="text-sm text-secondary">${member.position || member.role || '成员'}</p>
+                        ${member.grade ? `<p class="text-xs text-gray-400 mt-1">${member.grade}</p>` : ''}
+                        ${member.desc ? `<p class="text-xs text-gray-400 mt-2 line-clamp-2" title="${member.desc}">${member.desc.length > 50 ? member.desc.substring(0, 50) + '...' : member.desc}</p>` : ''}
+                    </div>
+                `).join('');
+                
+                container.innerHTML = membersHtml;
+            },
+            
+            // 渲染指导老师
+            renderAdvisors: function(containerId) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                
+                const advisors = window.STATIC_DATA.advisors || [];
+                
+                if (advisors.length === 0) {
+                    container.innerHTML = '<div class="text-center py-8"><p class="text-gray-400">暂无指导老师数据</p></div>';
+                    return;
+                }
+                
+                const advisorsHtml = advisors.map(advisor => `
+                    <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group w-full max-w-sm mx-auto">
+                        <div class="flex justify-center mb-6">
+                            <div class="w-40 h-40 rounded-full overflow-hidden border-4 border-transparent group-hover:border-primary transition-colors">
+                                <img src="${advisor.image_url || 'https://picsum.photos/300/300?random=' + Math.floor(Math.random() * 100)}" alt="${advisor.name}" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                        <h4 class="text-xl font-bold text-center mb-1">${advisor.name}</h4>
+                        <p class="text-secondary text-center mb-4">${advisor.position}</p>
+                        <p class="text-gray-400 text-center text-sm">${advisor.description || '暂无研究方向'}</p>
+                        <div class="flex justify-center mt-6 space-x-4">
+                            ${advisor.email ? `<a href="mailto:${advisor.email}" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-primary transition-colors"><i class="fa fa-envelope-o"></i></a>` : ''}
+                            ${advisor.google_scholar ? `<a href="${advisor.google_scholar}" target="_blank" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-primary transition-colors"><i class="fa fa-google"></i></a>` : ''}
+                            ${advisor.github ? `<a href="${advisor.github}" target="_blank" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-primary transition-colors"><i class="fa fa-github"></i></a>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+                
+                container.innerHTML = advisorsHtml;
+            },
+            
+            // 渲染论文
+            renderPapers: function(containerId, limit = null) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                
+                let papers = window.STATIC_DATA.frontend_papers || window.STATIC_DATA.papers || [];
+                
+                if (limit) {
+                    papers = papers.slice(0, limit);
+                }
+                
+                if (papers.length === 0) {
+                    container.innerHTML = '<div class="text-center py-8"><p class="text-gray-400">暂无论文数据</p></div>';
+                    return;
+                }
+                
+                const papersHtml = papers.map(paper => `
+                    <div class="bg-dark rounded-xl overflow-hidden group hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 transform hover:-translate-y-2">
+                        <div class="h-48 bg-gray-custom flex items-center justify-center p-6 relative overflow-hidden">
+                            <div class="text-center relative z-10">
+                                <i class="fa fa-file-text-o text-6xl text-primary/70 group-hover:text-primary transition-colors"></i>
+                                <p class="mt-4 text-gray-400">${paper.journal || '暂无期刊信息'}</p>
+                            </div>
+                            <div class="absolute inset-0 bg-gradient-to-br from-primary/10 to-secondary/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="inline-block px-3 py-1 bg-primary/20 text-primary text-xs rounded-full">${paper.year || '未知年份'}</span>
+                                ${paper.pdf_url ? '<span class="inline-block px-2 py-1 bg-green-500/20 text-green-400 text-xs rounded-full">📄 PDF</span>' : ''}
+                                ${paper.code_url ? '<span class="inline-block px-2 py-1 bg-blue-500/20 text-blue-400 text-xs rounded-full">💻 代码</span>' : ''}
+                            </div>
+                            <h4 class="text-xl font-semibold mb-3 group-hover:text-primary transition-colors line-clamp-2">${paper.title || '未命名论文'}</h4>
+                            <div class="flex justify-between items-center">
+                                <p class="text-sm text-gray-500 truncate flex-1 mr-2">${(paper.authors || []).join(', ') || '未知作者'}</p>
+                                <a href="paper.html" class="text-secondary hover:text-white transition-colors flex-shrink-0">查看详情 →</a>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                container.innerHTML = papersHtml;
+            },
+            
+            // 渲染科创项目
+            renderInnovationProjects: function(containerId, limit = null) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                
+                let projects = window.STATIC_DATA.innovation_projects || [];
+                
+                if (limit) {
+                    projects = projects.slice(0, limit);
+                }
+                
+                if (projects.length === 0) {
+                    container.innerHTML = '<div class="text-center py-8"><p class="text-gray-400">暂无科创项目数据</p></div>';
+                    return;
+                }
+                
+                const projectsHtml = projects.map(project => `
+                    <div class="bg-dark rounded-xl overflow-hidden group">
+                        <div class="h-40 overflow-hidden">
+                            <img src="${project.image_url || 'https://picsum.photos/400/300?random=' + Math.floor(Math.random() * 100)}" 
+                                 alt="${project.title}" 
+                                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        </div>
+                        <div class="p-5">
+                            <h5 class="text-lg font-semibold mb-2">${project.title}</h5>
+                            <p class="text-gray-400 text-sm mb-3">${project.description}</p>
+                            ${project.detail_url ? `<a href="${project.detail_url}" class="text-sm text-secondary hover:text-white transition-colors">查看详情 →</a>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+                
+                container.innerHTML = projectsHtml;
+            },
+            
+            // 渲染活动
+            renderActivities: function(containerId, limit = null) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                
+                let activities = window.STATIC_DATA.activities || [];
+                
+                if (limit) {
+                    activities = activities.slice(0, limit);
+                }
+                
+                if (activities.length === 0) {
+                    container.innerHTML = '<div class="text-center py-8"><p class="text-gray-400">暂无活动数据</p></div>';
+                    return;
+                }
+                
+                const activitiesHtml = activities.map(activity => `
+                    <div class="timeline-item">
+                        <div class="timeline-date">${activity.formatted_date || '未知日期'}</div>
+                        <h3 class="timeline-title">${activity.title || '未命名活动'}</h3>
+                        <p class="timeline-desc">${activity.excerpt || '暂无描述'}</p>
+                    </div>
+                `).join('');
+                
+                container.innerHTML = activitiesHtml;
+            },
+            
+            // 渲染所有团队成员（团队页面用）
+            renderAllTeamMembers: function(containerId) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                
+                const teamData = window.STATIC_DATA.team_members || [];
+                let html = '';
+                
+                teamData.forEach(gradeGroup => {
+                    if (gradeGroup.members && gradeGroup.members.length > 0) {
+                        // 按order_index排序
+                        const sortedMembers = gradeGroup.members.sort((a, b) => (a.order_index || 0) - (b.order_index || 0));
+                        
+                        html += `
+                            <div class="mb-12">
+                                <h3 class="text-2xl font-bold mb-8 text-center text-primary">${gradeGroup.grade}</h3>
+                                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                    ${sortedMembers.map(member => `
+                                        <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
+                                            <div class="w-32 h-32 rounded-full overflow-hidden mx-auto mb-4 border-2 border-transparent group-hover:border-primary transition-colors">
+                                                <img src="${member.img || member.image_url || 'https://picsum.photos/200/200?random=' + Math.floor(Math.random() * 100)}" 
+                                                     alt="${member.name || '未知成员'}" 
+                                                     class="w-full h-full object-cover">
+                                            </div>
+                                            <h5 class="font-semibold text-white mb-2">${member.name || '未知成员'}</h5>
+                                            <p class="text-sm text-secondary mb-2">${member.position || member.role || '成员'}</p>
+                                            ${member.desc ? `<p class="text-xs text-gray-400 mb-4">${member.desc}</p>` : ''}
+                                            <div class="flex justify-center space-x-2">
+                                                ${member.email ? `<a href="mailto:${member.email}" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-primary transition-colors text-xs"><i class="fa fa-envelope"></i></a>` : ''}
+                                                ${member.qq ? `<span class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center text-xs" title="QQ: ${member.qq}"><i class="fa fa-qq"></i></span>` : ''}
+                                                ${member.wechat ? `<span class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center text-xs" title="微信: ${member.wechat}"><i class="fa fa-wechat"></i></span>` : ''}
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+                
+                if (html === '') {
+                    container.innerHTML = '<div class="text-center py-8"><p class="text-gray-400">暂无团队成员数据</p></div>';
+                } else {
+                    container.innerHTML = html;
+                }
+            },
+            
+            // 渲染所有论文（论文页面用）
+            renderAllPapers: function(containerId) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                
+                const papers = window.STATIC_DATA.papers || [];
+                
+                if (papers.length === 0) {
+                    container.innerHTML = '<div class="text-center py-8"><p class="text-gray-400">暂无论文数据</p></div>';
+                    return;
+                }
+                
+                const papersHtml = papers.map(paper => `
+                    <div class="bg-dark rounded-xl overflow-hidden hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 transform hover:-translate-y-2">
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="inline-block px-3 py-1 bg-primary/20 text-primary text-xs rounded-full">${paper.year || '未知年份'}</span>
+                                    ${paper.pdf_url ? '<span class="inline-block px-2 py-1 bg-green-500/20 text-green-400 text-xs rounded-full">📄 PDF</span>' : ''}
+                                    ${paper.code_url ? '<span class="inline-block px-2 py-1 bg-blue-500/20 text-blue-400 text-xs rounded-full">💻 代码</span>' : ''}
+                                </div>
+                                ${paper.citation_count ? `<span class="text-xs text-gray-400">引用: ${paper.citation_count}</span>` : ''}
+                            </div>
+                            <h4 class="text-xl font-semibold mb-3 hover:text-primary transition-colors">${paper.title || '未命名论文'}</h4>
+                            <p class="text-sm text-gray-500 mb-3">${(paper.authors || []).join(', ') || '未知作者'}</p>
+                            <p class="text-sm text-gray-400 mb-4">${paper.journal || '未知期刊'}</p>
+                            ${paper.abstract ? `<p class="text-sm text-gray-300 mb-4 line-clamp-3">${paper.abstract}</p>` : ''}
+                            <div class="flex justify-between items-center">
+                                <div class="flex gap-2">
+                                    ${paper.pdf_url ? `<a href="${paper.pdf_url}" target="_blank" class="px-3 py-1 bg-primary text-white text-xs rounded-full hover:bg-primary/80 transition-colors">查看PDF</a>` : ''}
+                                    ${paper.code_url ? `<a href="${paper.code_url}" target="_blank" class="px-3 py-1 bg-secondary text-dark text-xs rounded-full hover:bg-secondary/80 transition-colors">查看代码</a>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                container.innerHTML = `<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">${papersHtml}</div>`;
+            },
+            
+            // 渲染所有科创项目（科创页面用）
+            renderAllInnovation: function(containerId) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                
+                const projects = window.STATIC_DATA.innovation_projects || [];
+                
+                if (projects.length === 0) {
+                    container.innerHTML = '<div class="text-center py-8"><p class="text-gray-400">暂无科创项目数据</p></div>';
+                    return;
+                }
+                
+                const projectsHtml = projects.map(project => `
+                    <div class="bg-dark rounded-xl overflow-hidden group hover:shadow-lg hover:shadow-primary/20 transition-all duration-300">
+                        <div class="h-48 overflow-hidden">
+                            <img src="${project.image_url || 'https://picsum.photos/600/400?random=' + Math.floor(Math.random() * 100)}" 
+                                 alt="${project.title}" 
+                                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        </div>
+                        <div class="p-6">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="inline-block px-3 py-1 bg-accent/20 text-accent text-xs rounded-full">${project.category || '项目'}</span>
+                                ${project.status ? `<span class="inline-block px-2 py-1 bg-blue-500/20 text-blue-400 text-xs rounded-full">${project.status}</span>` : ''}
+                            </div>
+                            <h4 class="text-xl font-semibold mb-3 group-hover:text-primary transition-colors">${project.title}</h4>
+                            <p class="text-gray-300 mb-4">${project.description}</p>
+                            ${project.tags ? `
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    ${project.tags.split(',').map(tag => `<span class="px-2 py-1 bg-gray-custom rounded-full text-xs">${tag.trim()}</span>`).join('')}
+                                </div>
+                            ` : ''}
+                            <div class="flex justify-between items-center">
+                                <div class="text-sm text-gray-400">
+                                    ${project.start_date ? `开始时间: ${project.start_date}` : ''}
+                                </div>
+                                ${project.detail_url ? `<a href="${project.detail_url}" class="text-secondary hover:text-white transition-colors">查看详情 →</a>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                container.innerHTML = `<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">${projectsHtml}</div>`;
+            },
+            
+            // 渲染所有活动（动态页面用）
+            renderAllActivities: function(containerId) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                
+                const activities = window.STATIC_DATA.activities || [];
+                
+                if (activities.length === 0) {
+                    container.innerHTML = '<div class="text-center py-8"><p class="text-gray-400">暂无活动数据</p></div>';
+                    return;
+                }
+                
+                const activitiesHtml = activities.map(activity => `
+                    <div class="timeline-item bg-dark rounded-xl p-6 mb-6 hover:shadow-lg hover:shadow-primary/20 transition-all duration-300">
+                        <div class="flex items-start gap-4">
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
+                                    <i class="fa fa-calendar text-primary"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <span class="text-sm text-secondary font-mono">${activity.formatted_date || '未知日期'}</span>
+                                    ${activity.category ? `<span class="px-2 py-1 bg-accent/20 text-accent text-xs rounded-full">${activity.category}</span>` : ''}
+                                </div>
+                                <h3 class="text-xl font-semibold mb-3 text-primary">${activity.title || '未命名活动'}</h3>
+                                <p class="text-gray-300 mb-4">${activity.content || activity.excerpt || '暂无描述'}</p>
+                                ${activity.participants ? `<p class="text-sm text-gray-400">参与者: ${activity.participants}</p>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                container.innerHTML = activitiesHtml;
+            },
+            
+            // 渲染算法数据（算法页面用）
+            renderAlgorithms: function(containerId) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                
+                const algorithms = window.STATIC_DATA.algorithms || [];
+                const awards = window.STATIC_DATA.algorithm_awards || [];
+                
+                let html = '';
+                
+                // 渲染算法成果
+                if (algorithms.length > 0) {
+                    html += `
+                        <div class="mb-12">
+                            <h3 class="text-2xl font-bold mb-8 text-center text-primary">算法成果</h3>
+                            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                ${algorithms.map(algorithm => `
+                                    <div class="bg-dark rounded-xl p-6 hover:shadow-lg hover:shadow-primary/20 transition-all duration-300">
+                                        <h4 class="text-lg font-semibold mb-3 text-primary">${algorithm.name || '未命名算法'}</h4>
+                                        <p class="text-gray-300 mb-4">${algorithm.description || '暂无描述'}</p>
+                                        <div class="flex items-center gap-2 mb-3">
+                                            ${algorithm.complexity ? `<span class="px-2 py-1 bg-blue-500/20 text-blue-400 text-xs rounded-full">复杂度: ${algorithm.complexity}</span>` : ''}
+                                            ${algorithm.category ? `<span class="px-2 py-1 bg-green-500/20 text-green-400 text-xs rounded-full">${algorithm.category}</span>` : ''}
+                                        </div>
+                                        ${algorithm.code_url ? `<a href="${algorithm.code_url}" target="_blank" class="text-secondary hover:text-white transition-colors">查看代码 →</a>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // 渲染竞赛获奖
+                if (awards.length > 0) {
+                    html += `
+                        <div class="mb-12">
+                            <h3 class="text-2xl font-bold mb-8 text-center text-accent">竞赛获奖</h3>
+                            <div class="grid md:grid-cols-2 gap-6">
+                                ${awards.map(award => `
+                                    <div class="bg-dark rounded-xl p-6 hover:shadow-lg hover:shadow-accent/20 transition-all duration-300">
+                                        <div class="flex items-start gap-4">
+                                            <div class="flex-shrink-0">
+                                                <div class="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center">
+                                                    <i class="fa fa-trophy text-accent"></i>
+                                                </div>
+                                            </div>
+                                            <div class="flex-grow">
+                                                <h4 class="text-lg font-semibold mb-2 text-accent">${award.competition_name || '未知竞赛'}</h4>
+                                                <p class="text-secondary mb-2">${award.award_level || '未知奖项'}</p>
+                                                <p class="text-sm text-gray-400 mb-2">${award.year || '未知年份'}</p>
+                                                <p class="text-gray-300">${award.participants || '参赛者信息暂无'}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                if (html === '') {
+                    container.innerHTML = '<div class="text-center py-8"><p class="text-gray-400">暂无算法数据</p></div>';
+                } else {
+                    container.innerHTML = html;
+                }
+            }
+        };
+        
+        // 页面加载完成后自动渲染数据
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎨 开始渲染静态数据...');
+            
+            // 自动检测页面类型并渲染相应数据
+            const currentPath = window.location.pathname;
+            
+            // 首页数据渲染
+            if (document.getElementById('teamMembersContainer')) {
+                window.StaticRenderer.renderTeamMembers('teamMembersContainer', 8);
+            }
+            if (document.getElementById('teamLeadersContainer')) {
+                window.StaticRenderer.renderAdvisors('teamLeadersContainer');
+            }
+            if (document.getElementById('papersContainer')) {
+                window.StaticRenderer.renderPapers('papersContainer', 6);
+            }
+            if (document.getElementById('innovationProjectsContainer')) {
+                window.StaticRenderer.renderInnovationProjects('innovationProjectsContainer', 3);
+            }
+            if (document.getElementById('activitiesContainer')) {
+                window.StaticRenderer.renderActivities('activitiesContainer', 5);
+            }
+            
+            // 团队页面数据渲染
+            if (currentPath.includes('team') || document.getElementById('allTeamMembersContainer')) {
+                if (document.getElementById('allTeamMembersContainer')) {
+                    window.StaticRenderer.renderAllTeamMembers('allTeamMembersContainer');
+                }
+                if (document.getElementById('allAdvisorsContainer')) {
+                    window.StaticRenderer.renderAdvisors('allAdvisorsContainer');
+                }
+            }
+            
+            // 论文页面数据渲染
+            if (currentPath.includes('paper') || document.getElementById('allPapersContainer')) {
+                if (document.getElementById('allPapersContainer')) {
+                    window.StaticRenderer.renderAllPapers('allPapersContainer');
+                }
+            }
+            
+            // 科创页面数据渲染
+            if (currentPath.includes('innovation') || document.getElementById('allInnovationContainer')) {
+                if (document.getElementById('allInnovationContainer')) {
+                    window.StaticRenderer.renderAllInnovation('allInnovationContainer');
+                }
+            }
+            
+            // 动态页面数据渲染
+            if (currentPath.includes('dynamic') || document.getElementById('allActivitiesContainer')) {
+                if (document.getElementById('allActivitiesContainer')) {
+                    window.StaticRenderer.renderAllActivities('allActivitiesContainer');
+                }
+            }
+            
+            // 算法页面数据渲染
+            if (currentPath.includes('algorithm') || document.getElementById('algorithmsContainer')) {
+                if (document.getElementById('algorithmsContainer')) {
+                    window.StaticRenderer.renderAlgorithms('algorithmsContainer');
+                }
+            }
+            
+            console.log('✅ 静态数据渲染完成');
+        });
+        </script>
+        '''
+        
+        # 在</body>标签前插入静态渲染脚本
+        html_content = html_content.replace('</body>', static_render_script + '\n</body>')
+        
+        # 移除动态加载相关的函数调用和定义
+        dynamic_patterns = [
+            # 函数调用
+            r'loadTeamMembers\(\);?',
+            r'loadTeamLeaders\(\);?',
+            r'loadPapers\(\);?',
+            r'loadInnovationProjects\(\);?',
+            r'loadActivities\(\);?',
+            r'loadAlgorithms\(\);?',
+            r'loadInnovationData\(\);?',
+            
+            # 函数定义 - 更精确的匹配
+            r'window\.loadTeamMembers\s*=\s*async\s+function\s*\([^)]*\)\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\};?',
+            r'window\.loadTeamLeaders\s*=\s*async\s+function\s*\([^)]*\)\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\};?',
+            r'window\.loadPapers\s*=\s*async\s+function\s*\([^)]*\)\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\};?',
+            r'window\.loadInnovationProjects\s*=\s*async\s+function\s*\([^)]*\)\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\};?',
+            r'window\.loadActivities\s*=\s*async\s+function\s*\([^)]*\)\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\};?',
+            r'window\.loadAlgorithms\s*=\s*async\s+function\s*\([^)]*\)\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\};?',
+            r'window\.loadInnovationData\s*=\s*async\s+function\s*\([^)]*\)\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\};?',
+            
+            # fetch调用
+            r'fetch\s*\(\s*[\'\"]/api/[^\'\"]*[\'\"]\s*\)',
+            r'fetch\s*\(\s*[\'\"]/api/[^\'\"]*[\'\"]\s*,\s*\{[^}]*\}\s*\)',
+            
+            # 实时更新相关
+            r'setupRealtimeUpdates\(\);?',
+            r'setupPapersRealtimeUpdates\(\);?',
+            r'initSocketIO\(\);?',
+        ]
+        
+        for pattern in dynamic_patterns:
+            html_content = re.sub(pattern, '', html_content, flags=re.DOTALL | re.MULTILINE)
         
         return html_content
     

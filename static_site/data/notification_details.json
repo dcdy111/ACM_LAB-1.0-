@@ -7,7 +7,7 @@
     "category": "前沿技术",
     "publish_date": "2025-09-01 10:36:26.565869",
     "reading_time": 5,
-    "view_count": 1,
+    "view_count": 3,
     "excerpt": "<h1 id=\"acm\"><a class=\"toclink\" href=\"acm\">ACM算法研究实验室管理系统</a></h1> <p>一个功能完整的基于 Flask 的实验室官网与后台管理系统，支持团队成员管理、论文展示、科创项目管理、实时统计等功能。"
   },
   "17": {
@@ -18,7 +18,7 @@
     "category": "机器学习",
     "publish_date": "2025-09-01 10:35:37.178094",
     "reading_time": 5,
-    "view_count": 2,
+    "view_count": 4,
     "excerpt": "2131"
   },
   "16": {
@@ -29,7 +29,7 @@
     "category": "实验室制度",
     "publish_date": "2025-08-25 23:01:51.887363",
     "reading_time": 4,
-    "view_count": 2,
+    "view_count": 4,
     "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
   },
   "12": {
@@ -40,7 +40,7 @@
     "category": "实验室制度",
     "publish_date": "2025-08-25 22:52:35.794982",
     "reading_time": 4,
-    "view_count": 0,
+    "view_count": 2,
     "excerpt": "<h1 id=\"acm-\"><a class=\"toclink\" href=\"acm-\">ACM算法研究实验室管理系统 - 快速安装指南</a></h1> <h2 id=\"1\"><a class=\"toclink\" href=\"1\">🚀 快速开始</a></h2> <h3 id=\"1\"><a class=\"toclink\" href=\"1\">1. 环境准备</a></h3> <p>确保您的系统已安..."
   },
   "10": {
@@ -51,7 +51,7 @@
     "category": "实验室制度",
     "publish_date": "2025-08-25 22:48:35.108583",
     "reading_time": 1,
-    "view_count": 4,
+    "view_count": 6,
     "excerpt": "<h1 id=\"markdown\"><a class=\"toclink\" href=\"markdown\">测试 Markdown 文件</a></h1> <p>这是一个用于测试文件上传功能的示例 Markdown 文件。"
   },
   "9": {
@@ -62,7 +62,7 @@
     "category": "前沿技术",
     "publish_date": "2025-08-25 22:46:53.225186",
     "reading_time": 4,
-    "view_count": 3,
+    "view_count": 5,
     "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
   },
   "8": {
@@ -73,7 +73,7 @@
     "category": "实验室制度",
     "publish_date": "2025-08-25 11:09:11.522242",
     "reading_time": 4,
-    "view_count": 11,
+    "view_count": 13,
     "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
   },
   "3": {
@@ -84,7 +84,7 @@
     "category": "机器学习",
     "publish_date": "2025-08-24 12:33:06.818489",
     "reading_time": 34,
-    "view_count": 10,
+    "view_count": 12,
     "excerpt": "eqw"
   },
   "6": {
@@ -95,7 +95,7 @@
     "category": "实验室制度",
     "publish_date": "2025-08-25 10:55:04.017137",
     "reading_time": 4,
-    "view_count": 4,
+    "view_count": 6,
     "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
   },
   "2": {
@@ -106,7 +106,7 @@
     "category": "竞赛分享",
     "publish_date": "2025-08-24 12:29:24.024661",
     "reading_time": 4,
-    "view_count": 21,
+    "view_count": 23,
     "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
   },
   "1": {
@@ -117,7 +117,7 @@
     "category": "竞赛分享",
     "publish_date": "2025-08-23 14:50:56.990013",
     "reading_time": 4,
-    "view_count": 15,
+    "view_count": 17,
     "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
   },
   "5": {
@@ -128,7 +128,7 @@
     "category": "机器学习",
     "publish_date": "2025-08-24 14:23:23.393261",
     "reading_time": 5,
-    "view_count": 11,
+    "view_count": 13,
     "excerpt": "打上大"
   }
 }
