@@ -246,23 +246,34 @@ class FlaskToStaticConverter:
         
         try:
             with get_db() as conn:
+                # 按照与dynamic.html相同的排序方式获取通知ID列表
                 cursor = conn.execute('''
                     SELECT id FROM notifications 
                     WHERE status = 'published'
+                    ORDER BY order_index ASC, publish_date DESC
                 ''')
                 notification_ids = [row[0] for row in cursor.fetchall()]
+                
+                logger.info(f"    📋 按显示顺序获取到 {len(notification_ids)} 个通知: {notification_ids}")
                 
                 # 创建notifications目录
                 notifications_dir = self.output_dir / "notification"
                 notifications_dir.mkdir(exist_ok=True)
                 
-                for notification_id in notification_ids:
+                # 为每个通知生成页面，并正确计算上一页/下一页链接
+                for i, notification_id in enumerate(notification_ids):
                     try:
                         with self.app.test_client() as client:
                             response = client.get(f'/notification/{notification_id}')
                             
                             if response.status_code == 200:
                                 html_content = response.get_data(as_text=True)
+                                
+                                # 修复上一页/下一页链接为正确的顺序
+                                html_content = self._fix_notification_navigation(
+                                    html_content, notification_ids, i
+                                )
+                                
                                 html_content = self._process_html_content(html_content, f'/notification/{notification_id}')
                                 
                                 html_file = notifications_dir / f"{notification_id}.html"
@@ -276,6 +287,59 @@ class FlaskToStaticConverter:
                 
         except Exception as e:
             logger.error(f"  ❌ 渲染通知详情页面失败: {e}")
+    
+    def _fix_notification_navigation(self, html_content: str, notification_ids: list, current_index: int) -> str:
+        """
+        修复通知详情页面的上一页/下一页导航链接，按照dynamic.html的显示顺序
+        
+        Args:
+            html_content: 原始HTML内容
+            notification_ids: 按正确顺序排列的通知ID列表
+            current_index: 当前通知在列表中的索引
+            
+        Returns:
+            修复后的HTML内容
+        """
+        try:
+            current_id = notification_ids[current_index]
+            
+            # 计算上一篇和下一篇的ID（按照显示顺序）
+            prev_id = notification_ids[current_index - 1] if current_index > 0 else None
+            next_id = notification_ids[current_index + 1] if current_index < len(notification_ids) - 1 else None
+            
+            logger.info(f"    🔗 修复导航链接 - 当前: {current_id}, 上一篇: {prev_id}, 下一篇: {next_id}")
+            
+            # 修复上一篇链接
+            if prev_id:
+                # 查找并替换上一篇链接 - 匹配各种可能的格式
+                prev_patterns = [
+                    rf"href=['\"]?/notification/\d+['\"]?",  # 绝对路径格式
+                    rf"href=['\"]?\d+\.html['\"]?",         # 相对路径格式
+                ]
+                
+                # 先找到上一篇的区域，然后替换其中的链接
+                prev_section_pattern = r'(<article class="post-prev">.*?<a\s+href=[\'"]?)([^\'">]+)([\'"]?.*?</article>)'
+                prev_match = re.search(prev_section_pattern, html_content, re.DOTALL)
+                if prev_match:
+                    new_prev_link = f"{prev_match.group(1)}{prev_id}.html{prev_match.group(3)}"
+                    html_content = html_content.replace(prev_match.group(0), new_prev_link)
+                    logger.info(f"      ✅ 修复上一篇链接: {prev_id}.html")
+            
+            # 修复下一篇链接
+            if next_id:
+                # 先找到下一篇的区域，然后替换其中的链接
+                next_section_pattern = r'(<article class="post-next">.*?<a\s+href=[\'"]?)([^\'">]+)([\'"]?.*?</article>)'
+                next_match = re.search(next_section_pattern, html_content, re.DOTALL)
+                if next_match:
+                    new_next_link = f"{next_match.group(1)}{next_id}.html{next_match.group(3)}"
+                    html_content = html_content.replace(next_match.group(0), new_next_link)
+                    logger.info(f"      ✅ 修复下一篇链接: {next_id}.html")
+            
+            return html_content
+            
+        except Exception as e:
+            logger.error(f"    ❌ 修复通知导航链接失败: {e}")
+            return html_content
     
     def _get_output_filename(self, route: str) -> str:
         """
@@ -321,10 +385,10 @@ class FlaskToStaticConverter:
         html_content = self._convert_websocket_to_static(html_content)
         
         # 3. 修复资源路径（保持相对路径）
-        html_content = self._fix_asset_paths_carefully(html_content)
+        html_content = self._fix_asset_paths_carefully(html_content, route)
         
         # 4. 修复页面跳转链接
-        html_content = self._fix_navigation_links(html_content)
+        html_content = self._fix_navigation_links(html_content, route)
         
         # 5. 添加静态数据支持（渐进式增强，不破坏原有代码）
         html_content = self._add_static_data_support(html_content)
@@ -432,6 +496,7 @@ class FlaskToStaticConverter:
                 '/api/algorithm-awards': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.algorithm_awards || [])}),
                 '/api/frontend/innovation-projects': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_projects || [])}),
                 '/api/advisors': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.advisors || [])}),
+                '/api/frontend/advisors': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.advisors || [])}),
                 '/api/frontend/activities': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.activities || [])}),
                 '/api/innovation/stats': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_stats || {})}),
                 '/api/innovation/carousel': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_carousel || [])}),
@@ -441,15 +506,27 @@ class FlaskToStaticConverter:
                 '/api/innovation/enterprise-cooperations': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.enterprise_cooperations || [])}),
                 '/api/research': () => {
                     const researchDataRaw = window.STATIC_DATA.research_data || {};
-                    const data = Array.isArray(researchDataRaw) ? researchDataRaw : (researchDataRaw.data || []);
-                    return Promise.resolve({ok: true, json: () => Promise.resolve(data)});
+                    // 保持原始API响应格式，包含data和pagination信息
+                    return Promise.resolve({ok: true, json: () => Promise.resolve(researchDataRaw)});
                 },
-                '/api/research/categories': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.research_categories || [])}),
+                '/api/research/categories': () => {
+                    const categoriesData = window.STATIC_DATA.research_categories || {};
+                    // 保持原始API响应格式：{data: [...], success: true}
+                    return Promise.resolve({ok: true, json: () => Promise.resolve(categoriesData)});
+                },
                 '/api/grades': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.grades || [])}),
                 '/api/research-areas': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.research_areas || [])}),
                 // 添加科创页面缺失的API端点
                 '/api/innovation/frontend/stats': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_stats || {})}),
-                '/api/innovation/frontend/achievements': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.achievements || [])}),
+                '/api/innovation/frontend/achievements': () => {
+                    const achievementsData = window.STATIC_DATA.achievements || [];
+                    // 按type分组数据，符合前端期望的数据结构
+                    const groupedData = {
+                        awards: achievementsData.filter(item => item.type === 'award'),
+                        patents: achievementsData.filter(item => item.type === 'patent')
+                    };
+                    return Promise.resolve({ok: true, json: () => Promise.resolve(groupedData)});
+                },
                 '/api/innovation/frontend/carousel': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_carousel || [])}),
                 '/api/innovation/frontend/training-projects': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.training_projects || [])}),
                 '/api/innovation/frontend/intellectual-properties': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.intellectual_properties || [])}),
@@ -503,11 +580,14 @@ class FlaskToStaticConverter:
                     return Promise.resolve({
                         ok: true, 
                         json: () => Promise.resolve({
-                            items: paginatedData,
-                            total: data.length,
-                            page: page,
-                            per_page: perPage,
-                            pages: Math.ceil(data.length / perPage)
+                            data: paginatedData,
+                            pagination: {
+                                page: page,
+                                per_page: perPage,
+                                total: data.length,
+                                total_pages: Math.ceil(data.length / perPage)
+                            },
+                            success: true
                         })
                     });
                 }
@@ -531,23 +611,40 @@ class FlaskToStaticConverter:
         
         return html_content
     
-    def _fix_asset_paths_carefully(self, html_content: str) -> str:
+    def _fix_asset_paths_carefully(self, html_content: str, route: str = None) -> str:
         """谨慎修复资源路径，保持相对路径"""
-        # 只修复必要的静态资源路径
-        html_content = html_content.replace('src="/static/', 'src="./')
-        html_content = html_content.replace('href="/static/', 'href="./')
+        # 判断是否为通知详情页面
+        is_notification_detail = route and route.startswith('/notification/')
         
-        # 保持上传文件路径的结构
-        html_content = re.sub(r'src="([^"]*)/static/uploads/', r'src="./uploads/', html_content)
-        html_content = re.sub(r'href="([^"]*)/static/uploads/', r'href="./uploads/', html_content)
-        
-        # 修复highlight.css路径问题
-        html_content = re.sub(r'href="[^"]*highlight\.css"', 'href="./highlight.css"', html_content)
-        html_content = re.sub(r'src="[^"]*highlight\.js"', 'src="./highlight.js"', html_content)
+        if is_notification_detail:
+            # 通知详情页面需要返回上级目录访问静态资源
+            html_content = html_content.replace('src="/static/', 'src="../')
+            html_content = html_content.replace('href="/static/', 'href="../')
+            
+            # 保持上传文件路径的结构
+            html_content = re.sub(r'src="([^"]*)/static/uploads/', r'src="../uploads/', html_content)
+            html_content = re.sub(r'href="([^"]*)/static/uploads/', r'href="../uploads/', html_content)
+            
+            # 修复highlight.css路径问题
+            html_content = re.sub(r'href="[^"]*highlight\.css"', 'href="../highlight.css"', html_content)
+            html_content = re.sub(r'src="[^"]*highlight\.js"', 'src="../highlight.js"', html_content)
+        else:
+            # 其他页面使用当前目录的相对路径
+            html_content = html_content.replace('src="/static/', 'src="./')
+            html_content = html_content.replace('href="/static/', 'href="./')
+            
+            # 保持上传文件路径的结构
+            html_content = re.sub(r'src="([^"]*)/static/uploads/', r'src="./uploads/', html_content)
+            html_content = re.sub(r'href="([^"]*)/static/uploads/', r'href="./uploads/', html_content)
+            
+            # 修复highlight.css路径问题
+            html_content = re.sub(r'href="[^"]*highlight\.css"', 'href="./highlight.css"', html_content)
+            html_content = re.sub(r'src="[^"]*highlight\.js"', 'src="./highlight.js"', html_content)
         
         # 修复预加载资源路径
+        prefix = "../" if is_notification_detail else "./"
         html_content = re.sub(r'<link[^>]+rel="preload"[^>]+href="[^"]*(/static/[^"]*)"', 
-                            lambda m: m.group(0).replace(m.group(1), '.' + m.group(1).replace('/static', '')), 
+                            lambda m: m.group(0).replace(m.group(1), prefix + m.group(1).replace('/static/', '')), 
                             html_content)
         
         return html_content
@@ -1172,7 +1269,7 @@ class FlaskToStaticConverter:
     
     # 此方法已被_fix_asset_paths_carefully替代
     
-    def _fix_navigation_links(self, html_content: str) -> str:
+    def _fix_navigation_links(self, html_content: str, route: str = None) -> str:
         """修复页面间跳转链接为相对路径"""
         # 修复导航链接
         navigation_links = {
@@ -1200,37 +1297,81 @@ class FlaskToStaticConverter:
             'href="/blog-details"': 'href="blog-details.html"',
         }
         
-        for old_link, new_link in navigation_links.items():
-            html_content = html_content.replace(old_link, new_link)
+        # 判断是否为通知详情页面
+        is_notification_detail = route and route.startswith('/notification/')
         
-        # 修复通知详情链接（HTML属性）
-        html_content = re.sub(
-            r"href=['\"]?/notification/(\d+)['\"]?",
-            r"href='notification/\1.html'",
-            html_content
-        )
+        # 对于非通知详情页面，修复主导航链接
+        if not is_notification_detail:
+            for old_link, new_link in navigation_links.items():
+                html_content = html_content.replace(old_link, new_link)
+        else:
+            # 对于通知详情页面，修复主导航链接为返回上级目录
+            navigation_links_for_notification = {
+                "href='/'": "href='../index.html'",
+                'href="/"': 'href="../index.html"',
+                "href='/algorithm'": "href='../algorithm.html'",
+                'href="/algorithm"': 'href="../algorithm.html"',
+                "href='/matrix'": "href='../matrix.html'",
+                'href="/matrix"': 'href="../matrix.html"',
+                "href='/dynamic'": "href='../dynamic.html'",
+                'href="/dynamic"': 'href="../dynamic.html"',
+                "href='/paper'": "href='../paper.html'",
+                'href="/paper"': 'href="../paper.html"',
+                "href='/team'": "href='../team.html'",
+                'href="/team"': 'href="../team.html"',
+                "href='/innovation'": "href='../innovation.html'",
+                'href="/innovation"': 'href="../innovation.html"',
+                "href='/introduction'": "href='../introduction.html'",
+                'href="/introduction"': 'href="../introduction.html"',
+                "href='/algorithm-recruitment'": "href='../algorithm-recruitment.html'",
+                'href="/algorithm-recruitment"': 'href="../algorithm-recruitment.html"',
+                "href='/project-recruitment'": "href='../project-recruitment.html'",
+                'href="/project-recruitment"': 'href="../project-recruitment.html"',
+                "href='/blog-details'": "href='../blog-details.html'",
+                'href="/blog-details"': 'href="../blog-details.html"',
+            }
+            
+            for old_link, new_link in navigation_links_for_notification.items():
+                html_content = html_content.replace(old_link, new_link)
+        
+        # 修复通知详情链接
+        if is_notification_detail:
+            # 对于通知详情页面内的上一页/下一页链接，应该是同目录下的相对路径
+            html_content = re.sub(
+                r"href=['\"]?/notification/(\d+)['\"]?",
+                r"href='\1.html'",
+                html_content
+            )
+        else:
+            # 对于其他页面的通知详情链接，指向notification子目录
+            html_content = re.sub(
+                r"href=['\"]?/notification/(\d+)['\"]?",
+                r"href='notification/\1.html'",
+                html_content
+            )
         
         # 修复JavaScript中动态生成的通知详情链接
-        # 修复href="/notification/${notification.id}"模式
-        html_content = re.sub(
-            r'href="/notification/\$\{notification\.id\}"',
-            r'href="notification/${notification.id}.html"',
-            html_content
-        )
-        
-        # 修复href="/notification/" + notification.id模式
-        html_content = re.sub(
-            r'href="/notification/" \+ notification\.id',
-            r'href="notification/" + notification.id + ".html"',
-            html_content
-        )
-        
-        # 修复模板字符串中的链接
-        html_content = re.sub(
-            r'"/notification/\$\{[^}]+\}"',
-            lambda m: m.group(0).replace('"/notification/', '"notification/').replace('"', '.html"'),
-            html_content
-        )
+        if not is_notification_detail:
+            # 修复href="/notification/${notification.id}"模式
+            html_content = re.sub(
+                r'href="/notification/\$\{notification\.id\}"',
+                r'href="notification/${notification.id}.html"',
+                html_content
+            )
+            
+            # 修复href="/notification/" + notification.id模式
+            html_content = re.sub(
+                r'href="/notification/" \+ notification\.id',
+                r'href="notification/" + notification.id + ".html"',
+                html_content
+            )
+            
+            # 修复模板字符串中的链接
+            html_content = re.sub(
+                r'"/notification/\$\{[^}]+\}"',
+                lambda m: m.group(0).replace('"/notification/', '"notification/').replace('"', '.html"'),
+                html_content
+            )
         
         return html_content
     
