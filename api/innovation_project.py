@@ -1,159 +1,302 @@
-from flask import Blueprint, request, jsonify
-from models import db
-from models.innovation_project import InnovationProject
+from flask import Blueprint, request, jsonify, abort, session
+from db_utils import get_db
 import os
-from werkzeug.utils import secure_filename
 from socket_utils import notify_page_refresh
+from datetime import datetime
+from .utils import allowed_file
 
 innovation_project_bp = Blueprint('innovation_project', __name__)
 
 # 文件上传配置
 UPLOAD_FOLDER = 'static/uploads/innovation_projects'
-ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
-
-def allowed_file(filename):
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 @innovation_project_bp.route('/api/innovation-projects', methods=['GET'])
 def get_innovation_projects():
     """获取所有科创成果"""
     try:
-        projects = InnovationProject.query.filter_by(status='active').order_by(InnovationProject.sort_order).all()
-        return jsonify([project.to_dict() for project in projects])
+        with get_db() as conn:
+            cursor = conn.execute('''
+                SELECT * FROM innovation_projects 
+                WHERE status = 'active'
+                ORDER BY COALESCE(sort_order, 0) ASC, created_at DESC
+            ''')
+            projects = cursor.fetchall()
+            
+            result = []
+            for project in projects:
+                project_dict = dict(project)
+                result.append(project_dict)
+            
+            return jsonify(result)
     except Exception as e:
+        print(f"Error fetching innovation projects: {e}")
         return jsonify({'error': str(e)}), 500
 
 @innovation_project_bp.route('/api/innovation-projects/admin', methods=['GET'])
 def get_innovation_projects_admin():
     """管理员获取所有科创成果（包括非活跃状态）"""
     try:
-        projects = InnovationProject.query.order_by(InnovationProject.sort_order).all()
-        return jsonify([project.to_dict() for project in projects])
+        with get_db() as conn:
+            cursor = conn.execute('''
+                SELECT * FROM innovation_projects 
+                ORDER BY COALESCE(sort_order, 0) ASC, created_at DESC
+            ''')
+            projects = cursor.fetchall()
+            
+            result = []
+            for project in projects:
+                project_dict = dict(project)
+                result.append(project_dict)
+            
+            return jsonify(result)
     except Exception as e:
+        print(f"Error fetching innovation projects (admin): {e}")
         return jsonify({'error': str(e)}), 500
 
 @innovation_project_bp.route('/api/innovation-projects', methods=['POST'])
 def create_innovation_project():
-    """创建新的科创成果"""
+    """创建新科创成果"""
+    if 'username' not in session or session.get('role') != 'admin':
+        return jsonify({"error": "未授权"}), 401
+    
     try:
         data = request.get_json()
+        if not data:
+            return jsonify({"error": "请求数据为空"}), 400
         
-        # 获取最大排序值
-        max_order = db.session.query(db.func.max(InnovationProject.sort_order)).scalar() or 0
+        title = str(data.get('title', '')).strip()
+        description = str(data.get('description', '')).strip()
+        category = str(data.get('category', '')).strip()
+        image_url = str(data.get('image_url', '')).strip()
+        detail_url = str(data.get('detail_url', '')).strip()  # 修正字段名
+        tags = str(data.get('tags', '')).strip()  # 添加tags字段
+        status = str(data.get('status', 'active')).strip()
         
-        project = InnovationProject(
-            title=data['title'],
-            description=data.get('description', ''),
-            image_url=data.get('image_url', ''),
-            category=data.get('category', '国家级创新创业项目'),
-            tags=data.get('tags', ''),
-            detail_url=data.get('detail_url', ''),
-            status=data.get('status', 'active'),
-            sort_order=max_order + 1
-        )
+        # 验证必填字段
+        if not title:
+            return jsonify({"error": "项目标题不能为空"}), 400
         
-        db.session.add(project)
-        db.session.commit()
+        if not category:
+            category = '国家级创新创业项目'  # 设置默认类别
         
-        # 通知前端刷新创新项目页面
-        notify_page_refresh('innovation', project.to_dict())
-        
-        return jsonify(project.to_dict()), 201
+        with get_db() as conn:
+            # 获取最大排序索引
+            cursor = conn.execute('SELECT COALESCE(MAX(sort_order), 0) FROM innovation_projects')
+            max_order = cursor.fetchone()[0]
+            
+            # 插入新项目
+            cursor = conn.execute('''
+                INSERT INTO innovation_projects (title, description, category, image_url, 
+                                              detail_url, tags, status, sort_order,
+                                              created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ''', (
+                title, description, category, image_url, detail_url,
+                tags, status, max_order + 1,
+                datetime.now().isoformat(), datetime.now().isoformat()
+            ))
+            
+            project_id = cursor.lastrowid
+            conn.commit()
+            
+            print(f"✅ 科创成果创建成功: {title}")
+            
+            # 通知前端刷新
+            notify_page_refresh('innovation', {'action': 'created', 'project_id': project_id})
+            
+            return jsonify({
+                "success": True,
+                "message": "科创成果创建成功",
+                "project_id": project_id
+            }), 201
+            
     except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        print(f"Error creating innovation project: {e}")
+        return jsonify({"error": f"创建失败: {str(e)}"}), 500
 
 @innovation_project_bp.route('/api/innovation-projects/<int:project_id>', methods=['PUT'])
 def update_innovation_project(project_id):
-    """更新科创成果信息"""
+    """更新科创成果"""
+    if 'username' not in session or session.get('role') != 'admin':
+        return jsonify({"error": "未授权"}), 401
+    
     try:
-        project = InnovationProject.query.get_or_404(project_id)
         data = request.get_json()
+        if not data:
+            return jsonify({"error": "请求数据为空"}), 400
         
-        project.title = data['title']
-        project.description = data.get('description', '')
-        project.image_url = data.get('image_url', '')
-        project.category = data.get('category', '国家级创新创业项目')
-        project.tags = data.get('tags', '')
-        project.detail_url = data.get('detail_url', '')
-        project.status = data.get('status', 'active')
-        
-        db.session.commit()
-        
-        # 通知前端刷新创新项目页面
-        notify_page_refresh('innovation', project.to_dict())
-        
-        return jsonify(project.to_dict())
+        with get_db() as conn:
+            # 检查项目是否存在
+            cursor = conn.execute('SELECT * FROM innovation_projects WHERE id = ?', (project_id,))
+            if not cursor.fetchone():
+                return jsonify({"error": "科创成果不存在"}), 404
+            
+            # 构建更新字段
+            update_fields = []
+            update_values = []
+            
+            # 处理各个字段
+            if 'title' in data:
+                update_fields.append('title = ?')
+                update_values.append(str(data['title']).strip())
+            
+            if 'description' in data:
+                update_fields.append('description = ?')
+                update_values.append(str(data['description']).strip())
+            
+            if 'category' in data:
+                update_fields.append('category = ?')
+                update_values.append(str(data['category']).strip())
+            
+            if 'image_url' in data:
+                update_fields.append('image_url = ?')
+                update_values.append(str(data['image_url']).strip())
+            
+            if 'detail_url' in data:  # 修正字段名
+                update_fields.append('detail_url = ?')
+                update_values.append(str(data['detail_url']).strip())
+            
+            if 'tags' in data:  # 添加tags字段
+                update_fields.append('tags = ?')
+                update_values.append(str(data['tags']).strip())
+            
+            if 'status' in data:
+                update_fields.append('status = ?')
+                update_values.append(str(data['status']).strip())
+            
+            if 'sort_order' in data:
+                update_fields.append('sort_order = ?')
+                update_values.append(int(data['sort_order']))
+            
+            # 添加更新时间
+            update_fields.append('updated_at = ?')
+            update_values.append(datetime.now().isoformat())
+            
+            # 添加项目ID到值列表
+            update_values.append(project_id)
+            
+            # 执行更新
+            if update_fields:
+                sql = f'UPDATE innovation_projects SET {", ".join(update_fields)} WHERE id = ?'
+                conn.execute(sql, update_values)
+                conn.commit()
+                
+                print(f"✅ 科创成果更新成功: ID={project_id}")
+                
+                # 通知前端刷新
+                notify_page_refresh('innovation', {'action': 'updated', 'project_id': project_id})
+                
+                return jsonify({"success": True, "message": "更新成功"})
+            else:
+                return jsonify({"error": "没有需要更新的字段"}), 400
+                
     except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        print(f"Error updating innovation project: {e}")
+        return jsonify({"error": f"更新失败: {str(e)}"}), 500
 
 @innovation_project_bp.route('/api/innovation-projects/<int:project_id>', methods=['DELETE'])
 def delete_innovation_project(project_id):
     """删除科创成果"""
+    if 'username' not in session or session.get('role') != 'admin':
+        return jsonify({"error": "未授权"}), 401
+    
     try:
-        project = InnovationProject.query.get_or_404(project_id)
-        db.session.delete(project)
-        db.session.commit()
-        
-        # 通知前端刷新创新项目页面
-        notify_page_refresh('innovation', {'deleted': True, 'project_id': project_id})
-        
-        return jsonify({'message': '删除成功'})
+        with get_db() as conn:
+            # 检查项目是否存在
+            cursor = conn.execute('SELECT * FROM innovation_projects WHERE id = ?', (project_id,))
+            project = cursor.fetchone()
+            if not project:
+                return jsonify({"error": "科创成果不存在"}), 404
+            
+            # 删除项目
+            conn.execute('DELETE FROM innovation_projects WHERE id = ?', (project_id,))
+            conn.commit()
+            
+            print(f"✅ 科创成果删除成功: {project['title']}")
+            
+            # 通知前端刷新
+            notify_page_refresh('innovation', {'action': 'deleted', 'project_id': project_id})
+            
+            return jsonify({"success": True, "message": "删除成功"})
+            
     except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        print(f"Error deleting innovation project: {e}")
+        return jsonify({"error": f"删除失败: {str(e)}"}), 500
 
 @innovation_project_bp.route('/api/innovation-projects/reorder', methods=['POST'])
 def reorder_innovation_projects():
     """重新排序科创成果"""
+    if 'username' not in session or session.get('role') != 'admin':
+        return jsonify({"error": "未授权"}), 401
+    
     try:
         data = request.get_json()
-        project_ids = data.get('project_ids', [])
+        if not data or 'project_ids' not in data:
+            return jsonify({"error": "缺少排序数据"}), 400
         
-        for index, project_id in enumerate(project_ids):
-            project = InnovationProject.query.get(project_id)
-            if project:
-                project.sort_order = index + 1
+        project_ids = data['project_ids']
+        if not isinstance(project_ids, list):
+            return jsonify({"error": "排序数据格式错误"}), 400
         
-        db.session.commit()
-        
-        # 通知前端刷新创新项目页面
-        notify_page_refresh('innovation', {'reordered': True})
-        
-        return jsonify({'message': '排序更新成功'})
+        with get_db() as conn:
+            # 批量更新排序
+            for index, project_id in enumerate(project_ids):
+                conn.execute('UPDATE innovation_projects SET sort_order = ? WHERE id = ?', (index + 1, project_id))
+            
+            conn.commit()
+            
+            print(f"✅ 科创成果排序更新成功，共{len(project_ids)}个项目")
+            
+            # 通知前端刷新
+            notify_page_refresh('innovation', {'action': 'reordered', 'project_ids': project_ids})
+            
+            return jsonify({"success": True, "message": "排序更新成功"})
+            
     except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        print(f"Error reordering innovation projects: {e}")
+        return jsonify({"error": f"排序更新失败: {str(e)}"}), 500
 
-@innovation_project_bp.route('/api/innovation-projects/upload', methods=['POST'])
+@innovation_project_bp.route('/api/innovation-projects/upload-image', methods=['POST'])
 def upload_project_image():
-    """上传科创成果图片"""
+    """上传项目图片"""
+    if 'username' not in session or session.get('role') != 'admin':
+        return jsonify({"error": "未授权"}), 401
+    
+    if 'file' not in request.files:  # 修正字段名
+        return jsonify({"error": "未找到上传文件"}), 400
+    
+    file = request.files['file']  # 修正字段名
+    if file.filename == '':
+        return jsonify({"error": "文件名为空"}), 400
+    
+    if not allowed_file(file.filename):
+        return jsonify({"error": "不支持的文件类型"}), 400
+
     try:
-        if 'file' not in request.files:
-            return jsonify({'error': '没有文件'}), 400
+        # 确保上传目录存在
+        os.makedirs(UPLOAD_FOLDER, exist_ok=True)
         
-        file = request.files['file']
-        if file.filename == '':
-            return jsonify({'error': '没有选择文件'}), 400
+        # 生成安全的文件名
+        from werkzeug.utils import secure_filename
+        import secrets
+        filename = secure_filename(file.filename)
+        name, ext = os.path.splitext(filename)
+        new_filename = f"project_{secrets.token_hex(8)}{ext}"
+        save_path = os.path.join(UPLOAD_FOLDER, new_filename)
         
-        if file and allowed_file(file.filename):
-            # 确保上传目录存在
-            os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-            
-            filename = secure_filename(file.filename)
-            # 添加时间戳避免文件名冲突
-            import time
-            timestamp = int(time.time())
-            filename = f"{timestamp}_{filename}"
-            
-            file_path = os.path.join(UPLOAD_FOLDER, filename)
-            file.save(file_path)
-            
-            # 返回相对路径
-            relative_path = f"/static/uploads/innovation_projects/{filename}"
-            return jsonify({'image_url': relative_path})
+        # 保存文件
+        file.save(save_path)
         
-        return jsonify({'error': '不支持的文件类型'}), 400
+        # 返回相对URL
+        rel_url = f"/static/uploads/innovation_projects/{new_filename}"
+        
+        print(f"✅ 项目图片上传成功: {rel_url}")
+        
+        return jsonify({
+            "success": True, 
+            "image_url": rel_url,
+            "message": "图片上传成功"
+        })
     except Exception as e:
-        return jsonify({'error': str(e)}), 500 
+        print(f"Error uploading project image: {e}")
+        return jsonify({"error": f"图片上传失败: {str(e)}"}), 500 

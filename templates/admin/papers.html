@@ -16,7 +16,7 @@ body {
 }
 
 .main-content {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.05);
 }
 
 /* 消息提示系统 */
@@ -249,49 +249,7 @@ select option {
     padding: 8px;
 }
 
-/* 模态框美化 */
-.modal {
-    background: rgba(0,0,0,0.35);
-    backdrop-filter: blur(8px);
-}
-
-.modal-content {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 20px !important;
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
-    animation: modalSlideIn 0.3s ease;
-    color: #ffffff;
-}
-
-@keyframes modalSlideIn {
-    from {
-        opacity: 0;
-        transform: scale(0.9) translateY(-50px);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
-}
-
-.modal h3 {
-    color: #ffffff;
-    font-weight: 600;
-    margin-bottom: 20px;
-}
-
-.modal label {
-    color: rgba(255, 255, 255, 0.9);
-    font-weight: 500;
-    margin-bottom: 8px;
-}
-
-.modal label span {
-    color: #ffffff;
-    font-weight: 600;
-}
+/* 模态框样式已统一到base.html中 */
 
 /* 确保弹窗中所有文字都清晰可见 */
 .modal-content label span {
@@ -301,31 +259,6 @@ select option {
 
 .modal-content label {
     color: rgba(255, 255, 255, 0.95) !important;
-}
-
-/* 状态徽章美化 */
-.status {
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.status-published {
-    background: linear-gradient(135deg, #22c55e, #16a34a);
-    color: white;
-}
-
-.status-under_review {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
-    color: white;
-}
-
-.status-rejected {
-    background: linear-gradient(135deg, #ef4444, #dc2626);
-    color: white;
 }
 
 /* 类别徽章美化 */
@@ -350,25 +283,110 @@ select option {
     box-shadow: 0 2px 8px rgba(142, 45, 226, 0.2);
 }
 
-.badge-ai { 
-    background: linear-gradient(135deg, rgba(0, 198, 255, 0.2), rgba(0, 198, 255, 0.1)); 
-    color: #00c6ff; 
-    border-color: rgba(0, 198, 255, 0.4);
-    box-shadow: 0 2px 8px rgba(0, 198, 255, 0.2);
+.badge-all { 
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(0, 240, 255, 0.1)); 
+    color: #00F0FF; 
+    border-color: rgba(0, 240, 255, 0.4);
+    box-shadow: 0 2px 8px rgba(0, 240, 255, 0.2);
 }
 
-.badge-crypto { 
-    background: linear-gradient(135deg, rgba(255, 0, 204, 0.2), rgba(255, 0, 204, 0.1)); 
-    color: #ff00cc; 
-    border-color: rgba(255, 0, 204, 0.4);
-    box-shadow: 0 2px 8px rgba(255, 0, 204, 0.2);
+/* 新增：不同级别类别的样式 */
+.badge-ccf {
+    background: linear-gradient(135deg, rgba(255, 0, 0, 0.2), rgba(255, 0, 0, 0.1));
+    color: #ff6b6b;
+    border-color: rgba(255, 0, 0, 0.4);
+    box-shadow: 0 2px 8px rgba(255, 0, 0, 0.2);
 }
 
-.badge-theory { 
-    background: linear-gradient(135deg, rgba(0, 255, 157, 0.2), rgba(0, 255, 157, 0.1)); 
-    color: #00ff9d; 
-    border-color: rgba(0, 255, 157, 0.4);
-    box-shadow: 0 2px 8px rgba(0, 255, 157, 0.2);
+.badge-ccf-a {
+    background: linear-gradient(135deg, rgba(255, 0, 0, 0.3), rgba(255, 0, 0, 0.2));
+    color: #ff4444;
+    border-color: rgba(255, 0, 0, 0.5);
+    box-shadow: 0 2px 8px rgba(255, 0, 0, 0.3);
+}
+
+.badge-ccf-b {
+    background: linear-gradient(135deg, rgba(255, 69, 0, 0.3), rgba(255, 69, 0, 0.2));
+    color: #ff8c00;
+    border-color: rgba(255, 69, 0, 0.5);
+    box-shadow: 0 2px 8px rgba(255, 69, 0, 0.3);
+}
+
+.badge-ccf-c {
+    background: linear-gradient(135deg, rgba(255, 140, 0, 0.3), rgba(255, 140, 0, 0.2));
+    color: #ffa500;
+    border-color: rgba(255, 140, 0, 0.5);
+    box-shadow: 0 2px 8px rgba(255, 140, 0, 0.3);
+}
+
+.badge-cas {
+    background: linear-gradient(135deg, rgba(255, 165, 0, 0.2), rgba(255, 165, 0, 0.1));
+    color: #ffa500;
+    border-color: rgba(255, 165, 0, 0.4);
+    box-shadow: 0 2px 8px rgba(255, 165, 0, 0.2);
+}
+
+.badge-cas-1 {
+    background: linear-gradient(135deg, rgba(255, 69, 0, 0.3), rgba(255, 69, 0, 0.2));
+    color: #ff8c00;
+    border-color: rgba(255, 69, 0, 0.5);
+    box-shadow: 0 2px 8px rgba(255, 69, 0, 0.3);
+}
+
+.badge-cas-2 {
+    background: linear-gradient(135deg, rgba(255, 140, 0, 0.3), rgba(255, 140, 0, 0.2));
+    color: #ffa500;
+    border-color: rgba(255, 140, 0, 0.5);
+    box-shadow: 0 2px 8px rgba(255, 140, 0, 0.3);
+}
+
+.badge-cas-3 {
+    background: linear-gradient(135deg, rgba(255, 165, 0, 0.3), rgba(255, 165, 0, 0.2));
+    color: #ffb84d;
+    border-color: rgba(255, 165, 0, 0.5);
+    box-shadow: 0 2px 8px rgba(255, 165, 0, 0.3);
+}
+
+.badge-cas-4 {
+    background: linear-gradient(135deg, rgba(255, 180, 0, 0.3), rgba(255, 180, 0, 0.2));
+    color: #ffcc66;
+    border-color: rgba(255, 180, 0, 0.5);
+    box-shadow: 0 2px 8px rgba(255, 180, 0, 0.3);
+}
+
+.badge-jcr {
+    background: linear-gradient(135deg, rgba(255, 255, 0, 0.2), rgba(255, 255, 0, 0.1));
+    color: #ffff00;
+    border-color: rgba(255, 255, 0, 0.4);
+    box-shadow: 0 2px 8px rgba(255, 255, 0, 0.2);
+}
+
+.badge-jcr-1 {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 215, 0, 0.2));
+    color: #ffd700;
+    border-color: rgba(255, 215, 0, 0.5);
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+}
+
+.badge-jcr-2 {
+    background: linear-gradient(135deg, rgba(255, 255, 0, 0.3), rgba(255, 255, 0, 0.2));
+    color: #ffff00;
+    border-color: rgba(255, 255, 0, 0.5);
+    box-shadow: 0 2px 8px rgba(255, 255, 0, 0.3);
+}
+
+.badge-jcr-3 {
+    background: linear-gradient(135deg, rgba(255, 255, 69, 0.3), rgba(255, 255, 69, 0.2));
+    color: #ffff45;
+    border-color: rgba(255, 255, 69, 0.5);
+    box-shadow: 0 2px 8px rgba(255, 255, 69, 0.3);
+}
+
+.badge-jcr-4 {
+    background: linear-gradient(135deg, rgba(255, 255, 140, 0.3), rgba(255, 255, 140, 0.2));
+    color: #ffff8c;
+    border-color: rgba(255, 255, 140, 0.5);
+    box-shadow: 0 2px 8px rgba(255, 255, 140, 0.3);
 }
 
 /* 搜索和筛选区域美化 */
@@ -422,7 +440,7 @@ select option {
 .author-item input {
     flex: 1;
     border: none;
-    background: transparent;
+    background: rgba(255, 255, 255, 0.05);
     color: #ffffff;
     padding: 10px 0;
 }
@@ -464,6 +482,45 @@ select option {
 ::-webkit-scrollbar-thumb:hover {
     background: linear-gradient(135deg, #764ba2, #667eea);
 }
+
+/* 模态框内容样式 */
+.modal-content {
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .form-section {
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .modal-content {
+        min-width: 95vw;
+        padding: 12px;
+    }
+}
+
+
+
+
+
+/* 新增：表单部分样式 */
+.form-section {
+    grid-column: 1 / -1; /* 确保表单部分跨两列 */
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.form-section:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+```
 </style>
 {% endblock %}
 
@@ -476,20 +533,7 @@ select option {
     <h2 style="color: #ffffff; margin-bottom: 24px; font-size: 24px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">📚 论文管理中心</h2>
     <div class="table-actions" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
         <div style="display:flex;gap:8px;align-items:center;">
-            <input id="searchInput" type="text" placeholder="搜索论文标题、作者或期刊..." style="padding:10px 14px;min-width:220px;">
-            <select id="categoryFilter" style="padding:10px 14px;">
-                <option value="">所有类别</option>
-                <option value="quantum">量子计算</option>
-                <option value="ai">人工智能</option>
-                <option value="crypto">密码学</option>
-                <option value="theory">理论计算机</option>
-            </select>
-            <select id="statusFilter" style="padding:10px 14px;">
-                <option value="">所有状态</option>
-                <option value="published">已发表</option>
-                <option value="under_review">审稿中</option>
-                <option value="rejected">已拒稿</option>
-            </select>
+            <input id="searchInput" type="text" placeholder="搜索标题、作者、期刊..." style="padding:10px 14px;min-width:280px;">
         </div>
         <div class="btn-group">
             <button id="addPaperBtn" class="btn btn-primary">✨ 新增论文</button>
@@ -506,8 +550,8 @@ select option {
                     <th>期刊/会议</th>
                     <th>年份</th>
                     <th>类别</th>
-                    <th>状态</th>
-                    <th>引用</th>
+                    <th>PDF</th>
+                    <th>代码</th>
                     <th style="width:160px;">操作</th>
                 </tr>
             </thead>
@@ -519,89 +563,123 @@ select option {
 </div>
 
 <!-- 弹窗：新增/编辑论文 -->
-<div id="paperModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
-    <div class="modal-content" style="min-width:600px;max-width:800px;width:95vw;padding:16px 16px 8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h3 id="modalTitle" style="margin:0;font-size:18px;">新增论文</h3>
-            <button id="modalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
+<div id="paperModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;z-index:9999;">
+            <div class="modal-content" style="min-width:600px;max-width:800px;width:95vw;padding:16px 16px 8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h3 id="modalTitle" style="margin:0;font-size:18px;color:#ffffff;">新增论文</h3>
+                <button id="modalClose" class="btn" style="border:none;background:rgba(255,255,255,0.1);font-size:20px;cursor:pointer;color:#ffffff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">×</button>
         </div>
+        
+
+        
         <form id="paperForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
             <input type="hidden" id="paperId">
             
-            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
-                <span>标题 *</span>
-                <input id="titleInput" required placeholder="请输入论文标题">
-            </label>
+            <!-- 标题部分 -->
+            <div class="form-section" id="titleSection">
+                <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                    <span>标题 *</span>
+                    <input id="titleInput" required placeholder="请输入论文标题">
+                </label>
+            </div>
             
-            <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>期刊/会议</span>
-                <input id="journalInput" placeholder="如：IEEE Transactions on Computers">
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>发表年份</span>
-                <input id="yearInput" type="number" min="2000" max="2030" value="2024">
-            </label>
+            <!-- 基本信息部分 -->
+            <div class="form-section" id="basicSection">
+                <label style="display:flex;flex-direction:column;gap:6px;">
+                    <span>期刊/会议</span>
+                    <input id="journalInput" placeholder="如：IEEE Transactions on Computers">
+                </label>
+                <label style="display:flex;flex-direction:column;gap:6px;">
+                    <span>发表年份</span>
+                    <input id="yearInput" type="number" min="2000" max="2030" value="2024">
+                </label>
+            </div>
             
-            <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>类别</span>
-                <select id="categoryInput">
-                    <option value="theory">理论计算机</option>
-                    <option value="quantum">量子计算</option>
-                    <option value="ai">人工智能</option>
-                    <option value="crypto">密码学</option>
-                </select>
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>状态</span>
-                <select id="statusInput">
-                    <option value="published">已发表</option>
-                    <option value="under_review">审稿中</option>
-                    <option value="rejected">已拒稿</option>
-                </select>
-            </label>
-            
-            <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>引用次数</span>
-                <input id="citationInput" type="number" min="0" value="0">
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>DOI</span>
-                <input id="doiInput" placeholder="10.1000/182">
-            </label>
-            
-            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
-                <span>作者列表</span>
-                <div class="authors-container" id="authorsContainer">
-                    <div class="author-item">
-                        <input type="text" placeholder="作者姓名" class="author-input">
-                        <button type="button" class="btn-remove-author">删除</button>
+            <!-- 类别部分 -->
+            <div class="form-section" id="categorySection">
+                <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                    <span>类别 *</span>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px;">
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="16" class="category-checkbox"> CCF-A
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="17" class="category-checkbox"> CCF-B
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="18" class="category-checkbox"> CCF-C
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="19" class="category-checkbox"> 中科院一区
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="20" class="category-checkbox"> 中科院二区
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="21" class="category-checkbox"> 中科院三区
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="22" class="category-checkbox"> 中科院四区
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="23" class="category-checkbox"> JCR一区
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="24" class="category-checkbox"> JCR二区
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="25" class="category-checkbox"> JCR三区
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="26" class="category-checkbox"> JCR四区
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="27" class="category-checkbox"> EI源刊
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="28" class="category-checkbox"> EI会议
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="29" class="category-checkbox"> 南核
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="30" class="category-checkbox"> CSCD
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="31" class="category-checkbox"> 北核
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;">
+                            <input type="checkbox" value="32" class="category-checkbox"> 普刊
+                        </label>
                     </div>
-                </div>
-                <button type="button" id="addAuthorBtn" class="btn btn-sm">➕ 添加作者</button>
-            </label>
+                </label>
+            </div>
             
-            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
-                <span>摘要</span>
-                <textarea id="abstractInput" rows="3" placeholder="请输入论文摘要（可选）"></textarea>
-            </label>
+            <!-- 作者部分 -->
+            <div class="form-section" id="authorsSection">
+                <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                    <span>作者列表</span>
+                    <div class="authors-container" id="authorsContainer">
+                        <div class="author-item">
+                            <input type="text" placeholder="作者姓名" class="author-input">
+                            <button type="button" class="btn-remove-author">删除</button>
+                        </div>
+                    </div>
+                    <button type="button" id="addAuthorBtn" class="btn btn-sm">➕ 添加作者</button>
+                </label>
+            </div>
             
-            <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>PDF链接</span>
-                <input id="pdfUrlInput" type="url" placeholder="https://example.com/paper.pdf">
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>代码仓库</span>
-                <input id="codeUrlInput" type="url" placeholder="https://github.com/user/repo">
-            </label>
-            
-            <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>视频讲解</span>
-                <input id="videoUrlInput" type="url" placeholder="https://youtube.com/watch?v=...">
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>演示链接</span>
-                <input id="demoUrlInput" type="url" placeholder="https://demo.example.com">
-            </label>
+            <!-- 链接部分 -->
+            <div class="form-section" id="linksSection">
+                <label style="display:flex;flex-direction:column;gap:6px;">
+                    <span>PDF链接</span>
+                    <input id="pdfUrlInput" type="url" placeholder="https://example.com/paper.pdf">
+                </label>
+                <label style="display:flex;flex-direction:column;gap:6px;">
+                    <span>代码仓库</span>
+                    <input id="codeUrlInput" type="url" placeholder="https://github.com/user/repo">
+                </label>
+            </div>
             
             <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
                 <button type="button" id="cancelBtn" class="btn">❌ 取消</button>
@@ -655,22 +733,14 @@ function showMessage(text, type = 'info') {
     const form = document.getElementById('paperForm');
     const modalTitle = document.getElementById('modalTitle');
     const searchInput = document.getElementById('searchInput');
-    const categoryFilter = document.getElementById('categoryFilter');
-    const statusFilter = document.getElementById('statusFilter');
+
 
     const idInput = document.getElementById('paperId');
     const titleInput = document.getElementById('titleInput');
     const journalInput = document.getElementById('journalInput');
     const yearInput = document.getElementById('yearInput');
-    const categoryInput = document.getElementById('categoryInput');
-    const statusInput = document.getElementById('statusInput');
-    const citationInput = document.getElementById('citationInput');
-    const doiInput = document.getElementById('doiInput');
-    const abstractInput = document.getElementById('abstractInput');
     const pdfUrlInput = document.getElementById('pdfUrlInput');
     const codeUrlInput = document.getElementById('codeUrlInput');
-    const videoUrlInput = document.getElementById('videoUrlInput');
-    const demoUrlInput = document.getElementById('demoUrlInput');
     const authorsContainer = document.getElementById('authorsContainer');
     const addAuthorBtn = document.getElementById('addAuthorBtn');
 
@@ -741,33 +811,71 @@ function showMessage(text, type = 'info') {
         }
     }
 
-    // 状态徽章
-    function statusBadge(status) {
-        const map = {
-            'published': 'status-published',
-            'under_review': 'status-under_review',
-            'rejected': 'status-rejected'
+    // 类别徽章显示
+    function categoryBadge(categories) {
+        if (!categories || categories.length === 0) {
+            return '<span class="badge badge-all">未分类</span>';
+        }
+        
+        // 按级别排序（数字越小级别越高）
+        const sortedCategories = [...categories].sort((a, b) => a - b);
+        
+        // 获取最高级别类别显示
+        const topCategory = sortedCategories[0];
+        const categoryMap = {
+            16: 'CCF-A',
+            17: 'CCF-B',
+            18: 'CCF-C',
+            19: '中科院一区',
+            20: '中科院二区',
+            21: '中科院三区',
+            22: '中科院四区',
+            23: 'JCR一区',
+            24: 'JCR二区',
+            25: 'JCR三区',
+            26: 'JCR四区',
+            27: 'EI源刊',
+            28: 'EI会议',
+            29: '南核',
+            30: 'CSCD',
+            31: '北核',
+            32: '普刊'
         };
-        const cls = map[status] || 'status-published';
-        const textMap = {
-            'published': '已发表',
-            'under_review': '审稿中',
-            'rejected': '已拒稿'
-        };
-        const text = textMap[status] || status;
-        return `<span class="status ${cls}">${text}</span>`;
-    }
-
-    // 类别徽章
-    function categoryBadge(category) {
-        const map = {
-            'quantum': { class: 'badge-quantum', text: '量子计算' },
-            'ai': { class: 'badge-ai', text: '人工智能' },
-            'crypto': { class: 'badge-crypto', text: '密码学' },
-            'theory': { class: 'badge-theory', text: '理论计算机' }
-        };
-        const badge = map[category] || { class: 'badge-theory', text: '理论计算机' };
-        return `<span class="badge ${badge.class}">${badge.text}</span>`;
+        
+        const categoryText = categoryMap[topCategory] || '未知';
+        
+        // 根据级别选择样式
+        let badgeClass = 'badge-all';
+        if (topCategory === 16) {
+            badgeClass = 'badge-ccf-a';
+        } else if (topCategory === 17) {
+            badgeClass = 'badge-ccf-b';
+        } else if (topCategory === 18) {
+            badgeClass = 'badge-ccf-c';
+        } else if (topCategory === 19) {
+            badgeClass = 'badge-cas-1';
+        } else if (topCategory === 20) {
+            badgeClass = 'badge-cas-2';
+        } else if (topCategory === 21) {
+            badgeClass = 'badge-cas-3';
+        } else if (topCategory === 22) {
+            badgeClass = 'badge-cas-4';
+        } else if (topCategory === 23) {
+            badgeClass = 'badge-jcr-1';
+        } else if (topCategory === 24) {
+            badgeClass = 'badge-jcr-2';
+        } else if (topCategory === 25) {
+            badgeClass = 'badge-jcr-3';
+        } else if (topCategory === 26) {
+            badgeClass = 'badge-jcr-4';
+        } else if (topCategory >= 27 && topCategory <= 28) {
+            badgeClass = 'badge-quantum';
+        }
+        
+        // 构建悬停提示，显示所有类别
+        const allCategories = sortedCategories.map(c => categoryMap[c] || '未知').join(', ');
+        
+        return `<span class="badge ${badgeClass}" title="包含类别: ${allCategories}">${categoryText}</span>`;
     }
 
     // 截断文本
@@ -779,31 +887,27 @@ function showMessage(text, type = 'info') {
     // 打开模态框
     function openModal(editData) {
         modal.style.display = 'flex';
+        
         if (editData) {
             modalTitle.textContent = '编辑论文';
             idInput.value = editData.id;
             titleInput.value = editData.title || '';
             journalInput.value = editData.journal || '';
             yearInput.value = editData.year || 2024;
-            categoryInput.value = editData.category || 'theory';
-            statusInput.value = editData.status || 'published';
-            citationInput.value = editData.citation_count || 0;
-            doiInput.value = editData.doi || '';
-            abstractInput.value = editData.abstract || '';
             pdfUrlInput.value = editData.pdf_url || '';
             codeUrlInput.value = editData.code_url || '';
-            videoUrlInput.value = editData.video_url || '';
-            demoUrlInput.value = editData.demo_url || '';
             
             // 设置作者列表
             setAuthors(editData.authors || []);
+            // 设置类别
+            setCategories(editData.categories || []);
         } else {
             modalTitle.textContent = '新增论文';
             form.reset();
             idInput.value = '';
             yearInput.value = 2024;
-            citationInput.value = 0;
             setAuthors(['']);
+            setCategories([]); // 新增论文时类别为空
         }
     }
 
@@ -846,6 +950,26 @@ function showMessage(text, type = 'info') {
         return Array.from(inputs).map(input => input.value.trim()).filter(author => author);
     }
 
+    // 获取选中的类别
+    function getSelectedCategories() {
+        const checkboxes = document.querySelectorAll('.category-checkbox:checked');
+        return Array.from(checkboxes).map(cb => parseInt(cb.value)).sort((a, b) => a - b);
+    }
+
+    // 设置类别选中状态
+    function setCategories(categories) {
+        // 先清除所有选中状态
+        document.querySelectorAll('.category-checkbox').forEach(cb => cb.checked = false);
+        
+        // 设置选中的类别
+        if (categories && categories.length > 0) {
+            categories.forEach(categoryId => {
+                const checkbox = document.querySelector(`.category-checkbox[value="${categoryId}"]`);
+                if (checkbox) checkbox.checked = true;
+            });
+        }
+    }
+
     // 渲染表格
     function render(data) {
         tbody.innerHTML = data.map(item => `
@@ -853,11 +977,11 @@ function showMessage(text, type = 'info') {
                 <td><span class="sort-handle" title="拖拽排序"></span></td>
                 <td title="${(item.title||'').replace(/\"/g,'&quot;')}">${truncate(item.title, 40)}</td>
                 <td title="${(item.authors||[]).join(', ')}">${truncate((item.authors||[]).join(', '), 30)}</td>
-                <td>${item.journal || '-'}</td>
+                <td title="${item.journal || ''}">${truncate(item.journal || '-', 25)}</td>
                 <td>${item.year || '-'}</td>
-                <td>${categoryBadge(item.category)}</td>
-                <td>${statusBadge(item.status)}</td>
-                <td>${item.citation_count || 0}</td>
+                <td>${categoryBadge(item.categories)}</td>
+                <td title="${item.pdf_url || ''}">${item.pdf_url ? '📄' : '-'}</td>
+                <td title="${item.code_url || ''}">${item.code_url ? '💻' : '-'}</td>
                 <td>
                     <button class="btn btn-sm" data-action="edit" data-id="${item.id}">✏️ 编辑</button>
                     <button class="btn btn-sm btn-danger" data-action="delete" data-id="${item.id}">🗑️ 删除</button>
@@ -887,18 +1011,14 @@ function showMessage(text, type = 'info') {
     // 应用筛选
     function applyFilter() {
         const search = (searchInput.value || '').trim().toLowerCase();
-        const category = categoryFilter.value || '';
-        const status = statusFilter.value || '';
         
         const filtered = rawData.filter(item => {
             const matchSearch = !search || 
                 (item.title || '').toLowerCase().includes(search) ||
                 (item.authors || []).some(author => author.toLowerCase().includes(search)) ||
                 (item.journal || '').toLowerCase().includes(search);
-            const matchCategory = !category || item.category === category;
-            const matchStatus = !status || item.status === status;
             
-            return matchSearch && matchCategory && matchStatus;
+            return matchSearch;
         });
         
         render(filtered);
@@ -954,6 +1074,8 @@ function showMessage(text, type = 'info') {
         }
     });
 
+
+
     // 事件监听
     addBtn.addEventListener('click', () => openModal());
     modalClose.addEventListener('click', closeModal);
@@ -964,6 +1086,8 @@ function showMessage(text, type = 'info') {
         addAuthorInput();
         showMessage('已添加新作者输入框', 'info');
     });
+
+
 
     // 表单提交
     form.addEventListener('submit', async (e) => {
@@ -980,21 +1104,27 @@ function showMessage(text, type = 'info') {
             showMessage('请至少添加一位作者', 'error');
             return;
         }
+
+        const categories = getSelectedCategories();
+        if (categories.length === 0) {
+            showMessage('请至少选择一个类别', 'error');
+            return;
+        }
         
         const payload = {
             title: titleInput.value.trim(),
             authors: authors,
             journal: journalInput.value.trim(),
             year: parseInt(yearInput.value) || 2024,
-            category: categoryInput.value,
-            status: statusInput.value,
-            citation_count: parseInt(citationInput.value) || 0,
-            doi: doiInput.value.trim(),
-            abstract: abstractInput.value.trim(),
+            categories: categories, // 使用选中的类别
+            status: 'published', // Default status for new papers
+            citation_count: 0, // Default citation count
+            doi: '',
+            abstract: '',
             pdf_url: pdfUrlInput.value.trim(),
             code_url: codeUrlInput.value.trim(),
-            video_url: videoUrlInput.value.trim(),
-            demo_url: demoUrlInput.value.trim()
+            video_url: '', // This line was removed
+            demo_url: '' // This line was removed
         };
         
         const id = idInput.value;
@@ -1044,8 +1174,6 @@ function showMessage(text, type = 'info') {
 
     // 搜索和筛选
     searchInput.addEventListener('input', applyFilter);
-    categoryFilter.addEventListener('change', applyFilter);
-    statusFilter.addEventListener('change', applyFilter);
     
     // 保存排序
     document.getElementById('saveOrderBtn').addEventListener('click', saveOrder);

@@ -27,16 +27,10 @@
 						'sans': ['Inter', 'sans-serif'],
 					},
 					animation: {
-						'float': 'float 6s ease-in-out infinite',
-						'glow': 'glow 2s ease-in-out infinite alternate',
 						'fade-up': 'fade-up 0.8s ease-out forwards',
-						'bounce': 'bounce 2s infinite',
 					},
 					keyframes: {
-						float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } },
-						glow: { '0%': { textShadow: '0 0 5px #fff, 0 0 10px #00f7ff' }, '100%': { textShadow: '0 0 10px #fff, 0 0 20px #bf00ff' } },
-						'fade-up': { '0%': { opacity: 0, transform: 'translateY(20px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
-						bounce: { '0%, 20%, 53%, 80%, 100%': { transform: 'translateY(0)' }, '40%, 43%': { transform: 'translateY(-30px)' }, '70%': { transform: 'translateY(-15px)' }, '90%': { transform: 'translateY(-4px)' } }
+						'fade-up': { '0%': { opacity: 0, transform: 'translateY(20px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } }
 					}
 				}
 			}
@@ -96,6 +90,12 @@
 			color: transparent;
 			display: flex;
 			align-items: center;
+			transition: all 0.3s ease;
+		}
+		
+		.logo.active {
+			text-shadow: 0 0 15px rgba(58, 134, 255, 0.6);
+			transform: scale(1.05);
 		}
 		
 		.logo::before {
@@ -181,6 +181,12 @@
 			background: rgba(58, 134, 255, 0.12);
 			color: var(--primary);
 			padding-left: 1.5rem;
+		}
+		
+		.menu-toggle {
+			display: none;
+			cursor: pointer;
+			font-size: 1.5rem;
 		}
 		
 		/* 页脚 */
@@ -451,19 +457,134 @@
 			margin: 0 auto;
 		}
 		
-		/* 响应式设计 */
-		@media (max-width: 768px) {
-			.blog-main {
-				grid-template-columns: 1fr;
-			}
-			
-			.article-content {
-				padding: 20px;
-			}
-			
-					.article-meta {
+			/* 分页样式 */
+	.pagination-container {
+		margin-top: 40px;
+		padding: 20px 0;
+		border-top: 1px solid rgba(58, 134, 255, 0.2);
+	}
+	
+	.pagination-info {
+		text-align: center;
+		margin-bottom: 20px;
+		color: rgba(224, 224, 255, 0.7);
+		font-size: 14px;
+	}
+	
+	.pagination-controls {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 15px;
+		flex-wrap: wrap;
+	}
+	
+	.pagination-btn {
+		padding: 10px 20px;
+		background: rgba(58, 134, 255, 0.1);
+		border: 1px solid rgba(58, 134, 255, 0.3);
+		color: var(--text-light);
+		border-radius: 8px;
+		cursor: pointer;
+		transition: all 0.3s ease;
+		font-size: 14px;
+		font-weight: 500;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	
+	.pagination-btn:hover:not(:disabled) {
+		background: rgba(58, 134, 255, 0.2);
+		border-color: rgba(58, 134, 255, 0.5);
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(58, 134, 255, 0.3);
+	}
+	
+	.pagination-btn:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+		color: rgba(224, 224, 255, 0.4);
+	}
+	
+	.page-numbers {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+	}
+	
+	.page-number {
+		width: 40px;
+		height: 40px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: rgba(58, 134, 255, 0.1);
+		border: 1px solid rgba(58, 134, 255, 0.3);
+		color: var(--text-light);
+		border-radius: 8px;
+		cursor: pointer;
+		transition: all 0.3s ease;
+		font-size: 14px;
+		font-weight: 500;
+	}
+	
+	.page-number:hover {
+		background: rgba(58, 134, 255, 0.2);
+		border-color: rgba(58, 134, 255, 0.5);
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(58, 134, 255, 0.3);
+	}
+	
+	.page-number.active {
+		background: linear-gradient(135deg, var(--primary), var(--secondary));
+		border-color: var(--primary);
+		color: white;
+		box-shadow: 0 4px 15px rgba(58, 134, 255, 0.4);
+	}
+	
+	.page-number.ellipsis {
+		cursor: default;
+		background: transparent;
+		border: none;
+		color: rgba(224, 224, 255, 0.5);
+	}
+	
+	.page-number.ellipsis:hover {
+		background: transparent;
+		border: none;
+		transform: none;
+		box-shadow: none;
+	}
+	
+	/* 响应式设计 */
+	@media (max-width: 768px) {
+		.blog-main {
+			grid-template-columns: 1fr;
+		}
+		
+		.article-content {
+			padding: 20px;
+		}
+		
+		.article-meta {
 			flex-wrap: wrap;
 			gap: 10px;
+		}
+		
+		.pagination-controls {
+			gap: 10px;
+		}
+		
+		.pagination-btn {
+			padding: 8px 16px;
+			font-size: 13px;
+		}
+		
+		.page-number {
+			width: 35px;
+			height: 35px;
+			font-size: 13px;
 		}
 	}
 
@@ -703,76 +824,75 @@
 		<a href="/" class="logo">ACM LAB</a>
 		<div class="nav-links">
 			<div class="dropdown">
-				<a href="/introduction" class="nav-link">实验室概况</a>
-				<div class="dropdown-content">
-					<a href="/introduction" class="dropdown-link">实验室简介</a>
-					<a href="/charter" class="dropdown-link">实验室章程</a>
-				</div>
+				<a href="/introduction" class="nav-link">概况</a>
 			</div>
 			
 			<a href="/team" class="nav-link">团队</a>
 			
 			<div class="dropdown">
-				<a href="/paper" class="nav-link">成果性展示</a>
+				<a href="/algorithm" class="nav-link">成果</a>
 				<div class="dropdown-content">
-					<a href="/paper" class="dropdown-link">论文</a>
-					<a href="/algorithm" class="dropdown-link">算法</a>
-					<a href="/innovation" class="dropdown-link">科创</a>
+						<a href="/algorithm" class="dropdown-link">算法</a>
+						<a href="/paper" class="dropdown-link">论文</a>
+						<a href="/innovation" class="dropdown-link">科创</a>
 				</div>
 			</div>
 			
 			<a href="/dynamic" class="nav-link">动态</a>
 			
 			<div class="dropdown">
-				<a href="#footer" class="nav-link">加入我们</a>
+				<a href="/algorithm-recruitment" class="nav-link">加入我们</a>
 				<div class="dropdown-content">
 					<a href="/algorithm-recruitment" class="dropdown-link">算法组招生</a>
-					<a href="/project-recruitment" class="dropdown-link">项目组招生</a>
+						<a href="/project-recruitment" class="dropdown-link">项目组招生</a>
 				</div>
 			</div>
 			
-			            <a href="/admin" class="nav-link">管理员登录</a>
+
 		</div>
-	</nav>
+		<div class="menu-toggle">☰</div>
+		</nav>
 	
-	<!-- 英雄区 -->
-	<section class="relative min-h-screen flex items-center justify-center pt-16 overflow-hidden">
-		<div class="container mx-auto px-4 z-10 pt-12">
-			<div class="max-w-4xl mx-auto text-center">
-				<a href="#timeline" class="inline-flex items-center gap-2 px-8 py-3 bg-purple-500/20 border border-purple-500 text-purple-400 rounded-lg hover:bg-purple-500/30 transition-all duration-300 font-medium shadow-lg shadow-purple-500/20 mb-4">
-					探索活动历程 <i class="fa fa-arrow-down animate-bounce"></i>
-				</a>
-				<div class="inline-block px-4 py-1 mb-6 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-400 text-sm font-mono">
-					团队文化 · 协作创新
+	<!-- 主要内容包装器 -->
+	<main style="flex: 1;">
+	
+	<!-- 技术博客文章区 -->
+	<section class="blog-section">
+		<div class="blog-container">
+			<div class="blog-header">
+				<h2>资讯看板</h2>
+				<p class="subtitle">关于实验室的最新消息</p>
+			</div>
+			
+			<main class="blog-main">
+				<div class="content" id="notificationsContainer">
+					<!-- 加载中状态 -->
+					<div class="loading-container" style="text-align:center;padding:3rem;">
+						<div style="font-size:3rem;margin-bottom:1rem;">📡</div>
+						<h3 style="color:var(--primary);margin-bottom:1rem;">加载中...</h3>
+						<p style="color:rgba(255,255,255,0.7);">正在获取最新通知</p>
+					</div>
 				</div>
 				
-				<h1 class="text-[clamp(2rem,6vw,4rem)] font-bold leading-tight mb-6 animate-glow">
-					<span class="bg-clip-text text-transparent bg-gradient-to-r from-purple-500 to-cyan-400">
-						不止代码<br>更是团队
-					</span>
-				</h1>
-			</div>
+				<!-- 分页控件 -->
+				<div id="paginationContainer" class="pagination-container" style="display: none;">
+					<div class="pagination-info">
+						<span id="paginationInfo">显示第 1-6 条，共 0 条</span>
+					</div>
+					<div class="pagination-controls">
+						<button id="prevPage" class="pagination-btn" disabled>
+							<i class="fas fa-chevron-left"></i> 上一页
+						</button>
+						<div id="pageNumbers" class="page-numbers"></div>
+						<button id="nextPage" class="pagination-btn" disabled>
+							下一页 <i class="fas fa-chevron-right"></i>
+						</button>
+					</div>
+				</div>
+			</main>
 		</div>
-		
-		<!-- 动态活动照片装饰 -->
-		<div class="absolute -bottom-10 left-0 right-0 h-64 overflow-hidden pointer-events-none">
-			<div class="flex gap-2 justify-center">
-				<div class="w-32 h-48 rounded-lg overflow-hidden transform rotate-[-5deg] animate-float" style="animation-delay: 0s;">
-					<img src="https://picsum.photos/id/1048/300/400" alt="团建活动" class="w-full h-full object-cover">
-				</div>
-				<div class="w-40 h-56 rounded-lg overflow-hidden transform rotate-3 animate-float" style="animation-delay: 1s;">
-					<img src="https://picsum.photos/id/1071/300/400" alt="团建活动" class="w-full h-full object-cover">
-				</div>
-				<div class="w-36 h-52 rounded-lg overflow-hidden transform rotate-[-2deg] animate-float" style="animation-delay: 2s;">
-					<img src="https://picsum.photos/id/1060/300/400" alt="团建活动" class="w-full h-full object-cover">
-				</div>
-				<div class="w-34 h-44 rounded-lg overflow-hidden transform rotate-[4deg] animate-float" style="animation-delay: 3s;">
-					<img src="https://picsum.photos/id/1002/300/400" alt="团建活动" class="w-full h-full object-cover">
-				</div>
-			</div>
-		</div>
-		</section>
-
+	</section>
+	
 	<!-- 活动时间线 -->
 	<section id="timeline" class="py-20 relative bg-slate-800/20">
 		<div class="container mx-auto px-4">
@@ -866,40 +986,17 @@
 			</div>
 		</div>
 	</section>
-	
-	<!-- 技术博客文章区 -->
-	<section class="blog-section">
-		<div class="blog-container">
-			<div class="blog-header">
-				<h2>通知栏</h2>
-				<p class="subtitle">关于实验室的最新消息</p>
-			</div>
-			
-			<main class="blog-main">
-				<div class="content" id="notificationsContainer">
-					<!-- 加载中状态 -->
-					<div class="loading-container" style="text-align:center;padding:3rem;">
-						<div style="font-size:3rem;margin-bottom:1rem;">📡</div>
-						<h3 style="color:var(--primary);margin-bottom:1rem;">加载中...</h3>
-						<p style="color:rgba(255,255,255,0.7);">正在获取最新通知</p>
-							</div>
-				</div>
-			</main>
-		</div>
-	</section>
-	
+	</main>
 	<!-- 页脚 -->
 	<footer id="footer" class="footer">
 		<a href="/" class="footer-logo">ACM实验室</a>
 		
 		<div class="footer-links">
-			<a href="/introduction" class="footer-link">实验室简介</a>
-			<a href="/charter" class="footer-link">实验室章程</a>
+			<a href="/introduction" class="footer-link">概况</a>
 			<a href="/team" class="footer-link">团队</a>
-			<a href="/paper" class="footer-link">论文</a>
 			<a href="/algorithm" class="footer-link">算法</a>
+			<a href="/paper" class="footer-link">论文</a>
 			<a href="/innovation" class="footer-link">科创</a>
-			<a href="/enterprise" class="footer-link">企业</a>
 			<a href="/dynamic" class="footer-link">动态</a>
 			<a href="/algorithm-recruitment" class="footer-link">算法组招生</a>
 			<a href="/project-recruitment" class="footer-link">项目组招生</a>
@@ -907,8 +1004,8 @@
 		
 		<div class="footer-social">
 			<a href="#" class="social-icon" title="微信"><i class="fab fa-weixin"></i></a>
-			<a href="https://s1.imagehub.cc/images/2025/08/22/9315640750c8f60ec4617fdb9c250c51.jpg" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
-			<a href="https://s1.imagehub.cc/images/2025/08/22/45dc27e11b83feb736e0567c91bc4488.jpg" class="social-icon" title="小红书"><i class="fab fa-heart"></i></a>
+			            <a href="https://s1.imagehub.cc/images/2025/08/28/d80fe4abf0cd9a20fde76c7a3d5849a8.png" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
+            <a href="https://s1.imagehub.cc/images/2025/08/28/4859e46f5945f5d8210456ecc89f7494.jpeg" class="social-icon" title="小红书"><i class="fas fa-book-open"></i></a>
 			<a href="#" class="social-icon" title="GitHub"><i class="fab fa-github"></i></a>
 			<a href="https://mp.weixin.qq.com/s/your-wechat-official-account" class="social-icon" title="微信公众号"><i class="fas fa-newspaper"></i></a>
 			        <a href="https://space.bilibili.com/1599858052?spm_id_from=333.788.upinfo.head.click" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
@@ -946,35 +1043,25 @@
 		// 页面加载动画
 		document.addEventListener('DOMContentLoaded', () => {
 			// 设置当前页面
-			setCurrentPage('dynamic');
+			if (typeof setCurrentPage === 'function') {
+				setCurrentPage('dynamic');
+			}
 			
 			// 触发时间线动画
 			const animateElements = document.querySelectorAll('.animate-fade-up');
 			animateElements.forEach(el => {
 				el.style.opacity = '1';
 			});
-			
-			// 平滑滚动
-			document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-				anchor.addEventListener('click', function (e) {
-					e.preventDefault();
-					const targetId = this.getAttribute('href');
-					if (targetId === '#') return;
-					
-					const targetElement = document.querySelector(targetId);
-					if (targetElement) {
-						window.scrollTo({
-							top: targetElement.offsetTop - 80,
-							behavior: 'smooth'
-						});
-					}
-				});
-			});
 		});
 	</script>
 	
 	<!-- 动态加载通知内容 -->
 	<script>
+		// 分页相关变量
+		let allNotifications = [];
+		let currentPage = 1;
+		const itemsPerPage = 6;
+		
 		// 加载通知数据
 		async function loadNotifications() {
 			console.log('🔄 开始重新加载通知数据...');
@@ -983,7 +1070,15 @@
 				if (response.ok) {
 					const notifications = await response.json();
 					console.log('✅ 获取到通知数据:', notifications.length, '条');
-					renderNotifications(notifications);
+					
+					// 只显示已发布的通知
+					allNotifications = notifications.filter(n => n.status === 'published');
+					
+					// 重置到第一页
+					currentPage = 1;
+					
+					// 渲染分页内容
+					renderPagedNotifications();
 					console.log('✅ 通知数据渲染完成');
 				} else {
 					console.error('❌ 加载通知失败，状态码:', response.status);
@@ -995,11 +1090,12 @@
 			}
 		}
 
-		// 渲染通知列表
-		function renderNotifications(notifications) {
+		// 渲染分页通知列表
+		function renderPagedNotifications() {
 			const container = document.getElementById('notificationsContainer');
+			const paginationContainer = document.getElementById('paginationContainer');
 			
-			if (notifications.length === 0) {
+			if (allNotifications.length === 0) {
 				container.innerHTML = `
 					<div style="text-align:center;padding:3rem;">
 						<div style="font-size:3rem;margin-bottom:1rem;">📭</div>
@@ -1007,13 +1103,18 @@
 						<p style="color:rgba(255,255,255,0.7);">当前没有发布任何通知</p>
 					</div>
 				`;
+				paginationContainer.style.display = 'none';
 				return;
 			}
 
-			// 只显示已发布的通知
-			const publishedNotifications = notifications.filter(n => n.status === 'published');
+			// 计算分页
+			const totalPages = Math.ceil(allNotifications.length / itemsPerPage);
+			const startIndex = (currentPage - 1) * itemsPerPage;
+			const endIndex = Math.min(startIndex + itemsPerPage, allNotifications.length);
+			const currentPageNotifications = allNotifications.slice(startIndex, endIndex);
 			
-			const notificationsHtml = publishedNotifications.map(notification => {
+			// 渲染当前页的通知
+			const notificationsHtml = currentPageNotifications.map(notification => {
 				const publishDate = notification.publish_date ? new Date(notification.publish_date) : new Date();
 				const formattedDate = publishDate.toLocaleDateString('zh-CN', {
 					year: 'numeric',
@@ -1080,11 +1181,116 @@
 			}).join('');
 
 			container.innerHTML = notificationsHtml;
+			
+			// 渲染分页控件
+			renderPagination(totalPages, startIndex, endIndex);
+		}
+
+		// 渲染分页控件
+		function renderPagination(totalPages, startIndex, endIndex) {
+			const paginationContainer = document.getElementById('paginationContainer');
+			const paginationInfo = document.getElementById('paginationInfo');
+			const prevBtn = document.getElementById('prevPage');
+			const nextBtn = document.getElementById('nextPage');
+			const pageNumbers = document.getElementById('pageNumbers');
+			
+			// 显示分页信息
+			paginationInfo.textContent = `显示第 ${startIndex + 1}-${endIndex} 条，共 ${allNotifications.length} 条`;
+			
+			// 更新按钮状态
+			prevBtn.disabled = currentPage === 1;
+			nextBtn.disabled = currentPage === totalPages;
+			
+			// 生成页码按钮
+			pageNumbers.innerHTML = '';
+			
+			if (totalPages <= 7) {
+				// 如果总页数少于等于7页，显示所有页码
+				for (let i = 1; i <= totalPages; i++) {
+					pageNumbers.appendChild(createPageNumber(i, i === currentPage));
+				}
+			} else {
+				// 如果总页数大于7页，显示省略号
+				if (currentPage <= 4) {
+					// 当前页在前4页
+					for (let i = 1; i <= 5; i++) {
+						pageNumbers.appendChild(createPageNumber(i, i === currentPage));
+					}
+					pageNumbers.appendChild(createEllipsis());
+					pageNumbers.appendChild(createPageNumber(totalPages, false));
+				} else if (currentPage >= totalPages - 3) {
+					// 当前页在后4页
+					pageNumbers.appendChild(createPageNumber(1, false));
+					pageNumbers.appendChild(createEllipsis());
+					for (let i = totalPages - 4; i <= totalPages; i++) {
+						pageNumbers.appendChild(createPageNumber(i, i === currentPage));
+					}
+				} else {
+					// 当前页在中间
+					pageNumbers.appendChild(createPageNumber(1, false));
+					pageNumbers.appendChild(createEllipsis());
+					for (let i = currentPage - 1; i <= currentPage + 1; i++) {
+						pageNumbers.appendChild(createPageNumber(i, i === currentPage));
+					}
+					pageNumbers.appendChild(createEllipsis());
+					pageNumbers.appendChild(createPageNumber(totalPages, false));
+				}
+			}
+			
+			// 显示分页容器
+			paginationContainer.style.display = 'block';
+		}
+
+		// 创建页码按钮
+		function createPageNumber(pageNum, isActive) {
+			const button = document.createElement('button');
+			button.className = `page-number ${isActive ? 'active' : ''}`;
+			button.textContent = pageNum;
+			button.onclick = () => goToPage(pageNum);
+			return button;
+		}
+
+		// 创建省略号
+		function createEllipsis() {
+			const span = document.createElement('span');
+			span.className = 'page-number ellipsis';
+			span.textContent = '...';
+			return span;
+		}
+
+		// 跳转到指定页
+		function goToPage(pageNum) {
+			if (pageNum === currentPage) return;
+			currentPage = pageNum;
+			renderPagedNotifications();
+			
+			// 滚动到页面顶部
+			document.querySelector('.blog-section').scrollIntoView({ 
+				behavior: 'smooth',
+				block: 'start'
+			});
+		}
+
+		// 上一页
+		function prevPage() {
+			if (currentPage > 1) {
+				goToPage(currentPage - 1);
+			}
+		}
+
+		// 下一页
+		function nextPage() {
+			const totalPages = Math.ceil(allNotifications.length / itemsPerPage);
+			if (currentPage < totalPages) {
+				goToPage(currentPage + 1);
+			}
 		}
 
 		// 显示错误信息
 		function showError(message) {
 			const container = document.getElementById('notificationsContainer');
+			const paginationContainer = document.getElementById('paginationContainer');
+			
 			container.innerHTML = `
 				<div style="text-align:center;padding:3rem;">
 					<div style="font-size:3rem;margin-bottom:1rem;">⚠️</div>
@@ -1104,77 +1310,93 @@
 					</button>
 				</div>
 			`;
+			
+			paginationContainer.style.display = 'none';
 		}
 
 		// 页面加载完成后加载通知
 		document.addEventListener('DOMContentLoaded', function() {
 			// 延迟一点时间以确保页面完全加载
 			setTimeout(loadNotifications, 500);
+			
+			// 绑定分页按钮事件
+			document.getElementById('prevPage').addEventListener('click', prevPage);
+			document.getElementById('nextPage').addEventListener('click', nextPage);
 		});
 	</script>
 	
 	<!-- 导航栏和页脚高亮显示当前页面 -->
 	<script>
-		document.addEventListener('DOMContentLoaded', function() {
-			const currentPage = window.location.pathname || '/';
+		(function() {
+			// 定义setCurrentPage函数（如果不存在）
+			if (typeof window.setCurrentPage === 'undefined') {
+				window.setCurrentPage = function(pageName) {
+					console.log('设置当前页面:', pageName);
+					// 可以在这里添加页面特定的逻辑
+				};
+			}
 			
-			const pageMapping = {
-				'/': { navSelector: '.logo', footerText: 'ACM实验室' },
-				'/introduction': { navText: '实验室概况', dropdownText: '实验室简介', footerText: '实验室简介' },
-				'/charter': { navText: '实验室概况', dropdownText: '实验室章程', footerText: '实验室章程' },
-				'/team': { navText: '团队', footerText: '团队' },
-				'/paper': { navText: '成果性展示', dropdownText: '论文', footerText: '论文' },
-				'/algorithm': { navText: '成果性展示', dropdownText: '算法', footerText: '算法' },
-				'/innovation': { navText: '成果性展示', dropdownText: '科创', footerText: '科创' },
-				'/dynamic': { navText: '动态', footerText: '动态' },
-				'/algorithm-recruitment': { navText: '加入我们', dropdownText: '算法组招生', footerText: '算法组招生' },
-				'/project-recruitment': { navText: '加入我们', dropdownText: '项目组招生', footerText: '项目组招生' }
-			};
-			
-			const currentPageInfo = pageMapping[currentPage];
-			if (!currentPageInfo) return;
-			
-			// 处理导航栏高亮
-			if (currentPageInfo.navSelector) {
-				const element = document.querySelector(currentPageInfo.navSelector);
-				if (element) element.classList.add('active');
-			} else if (currentPageInfo.navText) {
-				const navLinks = document.querySelectorAll('.nav-link');
-				navLinks.forEach(link => {
-					if (link.textContent.trim() === currentPageInfo.navText) {
-						link.classList.add('active');
-					}
-				});
+			document.addEventListener('DOMContentLoaded', function() {
+				const currentPage = window.location.pathname || '/';
 				
-				if (currentPageInfo.dropdownText) {
-					const dropdownLinks = document.querySelectorAll('.dropdown-link');
-					dropdownLinks.forEach(link => {
-						if (link.textContent.trim() === currentPageInfo.dropdownText) {
+				const pageMapping = {
+					'/': { navSelector: '.logo', footerText: 'ACM实验室' },
+					'/introduction': { navText: '实验室概况', dropdownText: '实验室简介', footerText: '实验室简介' },
+					'/charter': { navText: '实验室概况', dropdownText: '实验室章程', footerText: '实验室章程' },
+					'/team': { navText: '团队', footerText: '团队' },
+					'/paper': { navText: '成果性展示', dropdownText: '论文', footerText: '论文' },
+					'/algorithm': { navText: '成果性展示', dropdownText: '算法', footerText: '算法' },
+					'/innovation': { navText: '成果性展示', dropdownText: '科创', footerText: '科创' },
+					'/dynamic': { navText: '动态', footerText: '动态' },
+					'/algorithm-recruitment': { navText: '加入我们', dropdownText: '算法组招生', footerText: '算法组招生' },
+					'/project-recruitment': { navText: '加入我们', dropdownText: '项目组招生', footerText: '项目组招生' }
+				};
+				
+				const currentPageInfo = pageMapping[currentPage];
+				if (!currentPageInfo) return;
+				
+				// 处理导航栏高亮
+				if (currentPageInfo.navSelector) {
+					const element = document.querySelector(currentPageInfo.navSelector);
+					if (element) element.classList.add('active');
+				} else if (currentPageInfo.navText) {
+					const navLinks = document.querySelectorAll('.nav-link');
+					navLinks.forEach(link => {
+						if (link.textContent.trim() === currentPageInfo.navText) {
+							link.classList.add('active');
+						}
+					});
+					
+					if (currentPageInfo.dropdownText) {
+						const dropdownLinks = document.querySelectorAll('.dropdown-link');
+						dropdownLinks.forEach(link => {
+							if (link.textContent.trim() === currentPageInfo.dropdownText) {
+								link.classList.add('active');
+							}
+						});
+					}
+				}
+				
+				// 处理页脚高亮
+				if (currentPageInfo.footerText) {
+					const footerLinks = document.querySelectorAll('.footer-link');
+					footerLinks.forEach(link => {
+						if (link.textContent.trim() === currentPageInfo.footerText) {
 							link.classList.add('active');
 						}
 					});
 				}
-			}
-			
-			// 处理页脚高亮
-			if (currentPageInfo.footerText) {
-				const footerLinks = document.querySelectorAll('.footer-link');
-				footerLinks.forEach(link => {
-					if (link.textContent.trim() === currentPageInfo.footerText) {
-						link.classList.add('active');
-					}
-				});
-			}
-			
-			// 首页特殊处理
-			if (currentPage === '/') {
-				const footerLogo = document.querySelector('.footer-logo');
-				if (footerLogo) footerLogo.classList.add('active');
-			}
-		});
+				
+				// 首页特殊处理
+				if (currentPage === '/') {
+					const footerLogo = document.querySelector('.footer-logo');
+					if (footerLogo) footerLogo.classList.add('active');
+				}
+			});
+		})();
 	</script>
 	
 	<!-- 访客统计追踪系统 -->
-	<script src="/static/js/analytics.js"></script>
+	<!-- 访问统计系统已移除 -->
 </body>
 </html>

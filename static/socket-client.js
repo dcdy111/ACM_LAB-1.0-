@@ -1,6 +1,9 @@
 // Socket.IO客户端脚本
 let socket = null;
-let currentPage = null;
+// 避免重复声明currentPage变量，使用window.currentPage或检查是否已存在
+if (typeof window.currentPage === 'undefined') {
+    window.currentPage = null;
+}
 let reconnectAttempts = 0;
 let maxReconnectAttempts = 10;
 let reconnectDelay = 2000;
@@ -45,8 +48,8 @@ function initSocketIO() {
             reconnectAttempts = 0; // 重置重连计数
             
             // 加入当前页面
-            if (currentPage) {
-                socket.emit('join_page', { page: currentPage });
+            if (window.currentPage) {
+                socket.emit('join_page', { page: window.currentPage });
             }
         });
         
@@ -88,7 +91,7 @@ function initSocketIO() {
         socket.on('page_refresh', function(data) {
             console.log('📡 收到页面刷新通知:', data);
             
-            if (data.page === currentPage || data.page === 'all') {
+            if (data.page === window.currentPage || data.page === 'all') {
                 handlePageRefresh(data);
             }
         });
@@ -107,7 +110,7 @@ function initSocketIO() {
 
 // 设置当前页面
 function setCurrentPage(page) {
-    currentPage = page;
+    window.currentPage = page;
     
     // 如果Socket已连接，加入页面
     if (socket && socket.connected) {
@@ -119,27 +122,27 @@ function setCurrentPage(page) {
 function handlePageRefresh(data) {
     const { type, payload } = data;
     
-    console.log('🔄 处理页面刷新:', { type, payload, currentPage });
+    console.log('🔄 处理页面刷新:', { type, payload, currentPage: window.currentPage });
     
     // 如果currentPage为空，尝试从URL推断页面类型
-    if (!currentPage) {
+    if (!window.currentPage) {
         const path = window.location.pathname;
         if (path === '/' || path === '/index') {
-            currentPage = 'home';
+            window.currentPage = 'home';
         } else if (path.includes('/team')) {
-            currentPage = 'team';
+            window.currentPage = 'team';
         } else if (path.includes('/paper')) {
-            currentPage = 'papers';
+            window.currentPage = 'papers';
         } else if (path.includes('/innovation')) {
-            currentPage = 'innovation';
+            window.currentPage = 'innovation';
         } else if (path.includes('/dynamic') || path.includes('/activities')) {
-            currentPage = 'dynamic';
+            window.currentPage = 'dynamic';
         }
-        console.log('📍 从URL推断的页面类型:', currentPage);
+        console.log('📍 从URL推断的页面类型:', window.currentPage);
     }
     
     // 根据当前页面类型执行相应的刷新
-    switch (currentPage) {
+    switch (window.currentPage) {
         case 'home':
             console.log('🏠 刷新首页数据');
             // 首页需要刷新所有数据

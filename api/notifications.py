@@ -7,31 +7,14 @@ import json
 import markdown
 from datetime import datetime
 from werkzeug.security import check_password_hash
-import PyPDF2
-import docx
 import tempfile
 import re
 from socket_utils import notify_page_refresh
 
-# 导入增强的PDF和Word处理库
-try:
-    import pdfplumber
-    PDFPLUMBER_AVAILABLE = True
-except ImportError:
-    PDFPLUMBER_AVAILABLE = False
-    print("pdfplumber not available, falling back to PyPDF2 only")
-
-try:
-    import docx2txt
-    DOCX2TXT_AVAILABLE = True
-except ImportError:
-    DOCX2TXT_AVAILABLE = False
-    print("docx2txt not available, using python-docx only")
-
 notifications_bp = Blueprint('notifications', __name__, url_prefix='/api/notifications')
 
-# 允许的文档文件扩展名
-ALLOWED_DOC_EXTENSIONS = {'pdf', 'doc', 'docx', 'md', 'txt'}
+# 允许的文档文件扩展名（只保留Markdown）
+ALLOWED_DOC_EXTENSIONS = {'md', 'markdown'}
 
 def allowed_doc_file(filename):
     if '.' not in filename:
@@ -58,243 +41,6 @@ def require_auth():
     """验证用户权限"""
     # 这里简化处理，实际项目中应该有完整的权限验证
     return True
-
-def extract_text_from_pdf(file_path):
-    """从PDF文件提取文本"""
-    try:
-        print(f"开始解析PDF文件: {file_path}")
-        
-        # 检查文件是否存在
-        if not os.path.exists(file_path):
-            print(f"PDF文件不存在: {file_path}")
-            return None
-            
-        # 检查文件大小
-        file_size = os.path.getsize(file_path)
-        print(f"PDF文件大小: {file_size} bytes")
-        
-        if file_size == 0:
-            print("PDF文件为空")
-            return None
-        
-        with open(file_path, 'rb') as file:
-            try:
-                reader = PyPDF2.PdfReader(file)
-                print(f"PDF页面数: {len(reader.pages)}")
-                
-                # 检查是否有页面
-                if len(reader.pages) == 0:
-                    print("PDF文件没有页面")
-                    return None
-                
-                text = ""
-                successful_pages = 0
-                
-                for page_num, page in enumerate(reader.pages):
-                    try:
-                        page_text = page.extract_text()
-                        if page_text and page_text.strip():
-                            text += page_text + "\n"
-                            successful_pages += 1
-                            print(f"成功解析页面 {page_num + 1}, 文本长度: {len(page_text)}")
-                        else:
-                            print(f"页面 {page_num + 1} 没有文本内容")
-                    except Exception as page_error:
-                        print(f"页面 {page_num + 1} 解析错误: {page_error}")
-                        continue
-                
-                print(f"成功解析页面数: {successful_pages}/{len(reader.pages)}")
-                print(f"提取的总文本长度: {len(text)}")
-                
-                if not text.strip():
-                    print("PyPDF2没有提取到文本，尝试使用pdfplumber")
-                    # 尝试使用pdfplumber作为备用方案
-                    if PDFPLUMBER_AVAILABLE:
-                        text = extract_text_with_pdfplumber(file_path)
-                        if text:
-                            return text
-                    
-                    print("PDF文件中没有可提取的文本内容")
-                    return "此PDF可能包含图片或受保护内容，无法直接提取文本。请提供文本格式的文档或手动输入内容。"
-                    
-                return text.strip()
-                
-            except PyPDF2.errors.PdfReadError as e:
-                print(f"PDF读取错误（可能是损坏或加密的PDF）: {e}")
-                return "PDF文件可能已损坏或受密码保护，无法读取。请检查文件完整性或提供未加密的版本。"
-            except Exception as e:
-                print(f"PDF解析过程中发生错误: {e}")
-                return None
-                
-    except Exception as e:
-        print(f"PDF文件处理错误: {e}")
-        return None
-
-def extract_text_with_pdfplumber(file_path):
-    """使用pdfplumber提取PDF文本（备用方案）"""
-    try:
-        print(f"使用pdfplumber解析PDF: {file_path}")
-        
-        with pdfplumber.open(file_path) as pdf:
-            text = ""
-            successful_pages = 0
-            
-            print(f"pdfplumber检测到页面数: {len(pdf.pages)}")
-            
-            for page_num, page in enumerate(pdf.pages):
-                try:
-                    page_text = page.extract_text()
-                    if page_text and page_text.strip():
-                        text += page_text + "\n"
-                        successful_pages += 1
-                        print(f"pdfplumber成功解析页面 {page_num + 1}")
-                    else:
-                        print(f"pdfplumber页面 {page_num + 1} 没有文本")
-                except Exception as page_error:
-                    print(f"pdfplumber页面 {page_num + 1} 解析错误: {page_error}")
-                    continue
-            
-            print(f"pdfplumber成功解析页面数: {successful_pages}/{len(pdf.pages)}")
-            print(f"pdfplumber提取的文本长度: {len(text)}")
-            
-            if text.strip():
-                return text.strip()
-            else:
-                return None
-                
-    except Exception as e:
-        print(f"pdfplumber解析错误: {e}")
-        return None
-
-def extract_text_from_docx(file_path):
-    """从Word文件提取文本"""
-    try:
-        print(f"开始解析Word文件: {file_path}")
-        
-        # 检查文件是否存在
-        if not os.path.exists(file_path):
-            print(f"Word文件不存在: {file_path}")
-            return None
-            
-        # 检查文件大小
-        file_size = os.path.getsize(file_path)
-        print(f"Word文件大小: {file_size} bytes")
-        
-        if file_size == 0:
-            print("Word文件为空")
-            return None
-        
-        # 检查文件扩展名，处理.doc和.docx
-        file_ext = os.path.splitext(file_path)[1].lower()
-        
-        if file_ext == '.doc':
-            print("检测到.doc文件，需要特殊处理")
-            # .doc文件需要特殊处理，建议用户转换为.docx
-            return "检测到.doc格式文件。请将文件转换为.docx格式后重新上传，或直接复制文档内容进行在线编辑。"
-        
-        doc = docx.Document(file_path)
-        text = ""
-        paragraph_count = 0
-        table_count = 0
-        
-        print(f"文档段落数: {len(doc.paragraphs)}")
-        print(f"文档表格数: {len(doc.tables)}")
-        
-        # 提取段落文本
-        for paragraph in doc.paragraphs:
-            if paragraph.text and paragraph.text.strip():
-                text += paragraph.text + "\n\n"
-                paragraph_count += 1
-        
-        print(f"提取到有效段落数: {paragraph_count}")
-        
-        # 提取表格文本
-        for table in doc.tables:
-            table_text = ""
-            for row in table.rows:
-                row_text = []
-                for cell in row.cells:
-                    if cell.text and cell.text.strip():
-                        row_text.append(cell.text.strip())
-                if row_text:
-                    table_text += " | ".join(row_text) + "\n"
-            
-            if table_text.strip():
-                text += "\n" + table_text + "\n"
-                table_count += 1
-        
-        print(f"提取到有效表格数: {table_count}")
-        print(f"提取的总文本长度: {len(text)}")
-        
-        if not text.strip():
-            print("python-docx没有提取到文本，尝试使用docx2txt")
-            # 尝试使用docx2txt作为备用方案
-            if DOCX2TXT_AVAILABLE:
-                text = extract_text_with_docx2txt(file_path)
-                if text:
-                    return text
-            
-            print("Word文档中没有可提取的文本内容")
-            return "Word文档中没有检测到文本内容。请检查文档是否包含文字内容，或尝试手动复制内容进行在线编辑。"
-            
-        return text.strip()
-        
-    except docx.opc.exceptions.PackageNotFoundError as e:
-        print(f"Word文件格式错误（不是有效的.docx文件）: {e}")
-        # 尝试作为文本文件处理
-        print("尝试将文件作为文本文件处理...")
-        try:
-            with open(file_path, 'r', encoding='utf-8') as f:
-                text_content = f.read()
-                if text_content.strip():
-                    print(f"成功作为文本文件读取，内容长度: {len(text_content)}")
-                    return text_content.strip()
-        except Exception as text_error:
-            print(f"作为文本文件处理也失败: {text_error}")
-        
-        return "文件不是有效的Word格式。请确保文件是.docx格式，或将.doc文件转换为.docx后重新上传。如果是文本内容，请直接使用在线编辑功能。"
-    except Exception as e:
-        print(f"Word解析错误: {e}")
-        # 如果是格式错误，也尝试作为文本文件处理
-        if "not a zip file" in str(e).lower() or "package" in str(e).lower():
-            print("检测到可能是文本文件，尝试文本方式读取...")
-            try:
-                with open(file_path, 'r', encoding='utf-8') as f:
-                    text_content = f.read()
-                    if text_content.strip():
-                        print(f"成功作为文本文件读取，内容长度: {len(text_content)}")
-                        return text_content.strip()
-            except Exception as text_error:
-                print(f"作为文本文件处理也失败: {text_error}")
-        
-        return f"Word文档解析失败: {str(e)}。请检查文件是否损坏或尝试重新保存文档。"
-
-def extract_text_with_docx2txt(file_path):
-    """使用docx2txt提取Word文档文本（备用方案）"""
-    try:
-        print(f"使用docx2txt解析Word文档: {file_path}")
-        
-        text = docx2txt.process(file_path)
-        
-        if text and text.strip():
-            print(f"docx2txt提取的文本长度: {len(text)}")
-            return text.strip()
-        else:
-            print("docx2txt没有提取到文本")
-            return None
-            
-    except Exception as e:
-        print(f"docx2txt解析错误: {e}")
-        return None
-
-def extract_text_from_markdown(file_path):
-    """从Markdown文件提取文本"""
-    try:
-        with open(file_path, 'r', encoding='utf-8') as file:
-            return file.read()
-    except Exception as e:
-        print(f"Markdown解析错误: {e}")
-        return None
 
 def markdown_to_html(content):
     """将Markdown内容转换为HTML"""
@@ -443,74 +189,6 @@ def optimize_html_content(html_content):
     html_content = re.sub(r'<p></p>', '', html_content)
     
     return html_content
-
-def extract_text_from_txt(file_path):
-    """从文本文件提取文本"""
-    try:
-        with open(file_path, 'r', encoding='utf-8') as file:
-            return file.read()
-    except UnicodeDecodeError:
-        # 尝试其他编码
-        try:
-            with open(file_path, 'r', encoding='gbk') as file:
-                return file.read()
-        except Exception as e:
-            print(f"文本文件解析错误: {e}")
-            return None
-
-def process_document(file_path, file_type):
-    """处理上传的文档"""
-    if file_type == 'pdf':
-        return extract_text_from_pdf(file_path)
-    elif file_type in ['doc', 'docx']:
-        return extract_text_from_docx(file_path)
-    elif file_type == 'md':
-        return extract_text_from_markdown(file_path)
-    elif file_type == 'txt':
-        return extract_text_from_txt(file_path)
-    else:
-        return None
-
-def auto_generate_excerpt(content, max_length=200):
-    """自动生成摘要"""
-    if not content:
-        return ""
-    
-    # 移除Markdown标记
-    text = re.sub(r'[#*`_~\[\]()]', '', content)
-    text = re.sub(r'\n+', ' ', text)
-    text = text.strip()
-    
-    if len(text) <= max_length:
-        return text
-    
-    # 尝试在句号处截断
-    sentences = text.split('。')
-    excerpt = ""
-    for sentence in sentences:
-        if len(excerpt + sentence + '。') <= max_length:
-            excerpt += sentence + '。'
-        else:
-            break
-    
-    if not excerpt:
-        excerpt = text[:max_length] + '...'
-    
-    return excerpt
-
-def calculate_reading_time(content):
-    """计算阅读时间（按300字/分钟）"""
-    if not content:
-        return 1
-    
-    # 计算字数（中文字符+英文单词）
-    chinese_chars = len(re.findall(r'[\u4e00-\u9fff]', content))
-    english_words = len(re.findall(r'\b[a-zA-Z]+\b', content))
-    
-    total_chars = chinese_chars + english_words
-    reading_time = max(1, round(total_chars / 300))
-    
-    return reading_time
 
 @notifications_bp.route('', methods=['GET'])
 def get_notifications():
@@ -842,9 +520,9 @@ def upload_document():
         
         file_type = file_parts[1].lower()
         
-        # 处理文档内容
-        print(f"开始处理文档，类型: {file_type}")
-        content = process_document(file_path, file_type)
+        # 处理文档内容（只支持Markdown）
+        print(f"开始处理Markdown文档")
+        content = extract_text_from_markdown(file_path)
         
         if not content:
             # 清理上传的文件
@@ -852,25 +530,9 @@ def upload_document():
                 os.remove(file_path)
             return jsonify({"error": "文档内容解析失败，请检查文件格式或内容"}), 400
         
-        # 检查内容是否为错误信息
-        error_keywords = ["检测到.doc格式", "PDF可能包含图片", "文件不是有效的", "没有检测到文本内容"]
-        if any(keyword in content for keyword in error_keywords):
-            # 这是一个错误提示，不是正常内容
-            if os.path.exists(file_path):
-                os.remove(file_path)
-            return jsonify({"error": content}), 400
-        
         # 处理内容格式
         raw_content = content
-        if file_type == 'md':
-            # 对于markdown文件，转换为HTML
-            html_content = markdown_to_html(content)
-        else:
-            # 对于其他文件，检测是否包含markdown语法
-            if is_markdown_content(content):
-                html_content = markdown_to_html(content)
-            else:
-                html_content = content
+        html_content = markdown_to_html(content)
         
         # 生成摘要和计算阅读时间
         excerpt = auto_generate_excerpt(html_content)
@@ -1034,3 +696,80 @@ def upload_card_image():
     except Exception as e:
         print(f"Error uploading card image: {e}")
         return jsonify({"error": "卡片背景图片上传失败"}), 500 
+
+def extract_text_from_markdown(file_path):
+    """从Markdown文件提取文本"""
+    try:
+        with open(file_path, 'r', encoding='utf-8') as file:
+            return file.read()
+    except Exception as e:
+        print(f"Markdown解析错误: {e}")
+        return None
+
+def is_markdown_content(content):
+    """检测内容是否包含Markdown语法"""
+    if not content:
+        return False
+    
+    # 检查常见的Markdown语法
+    markdown_patterns = [
+        r'^#{1,6}\s',  # 标题
+        r'\*\*.*?\*\*',  # 粗体
+        r'\*.*?\*',  # 斜体
+        r'`.*?`',  # 行内代码
+        r'```[\s\S]*?```',  # 代码块
+        r'^\s*[-*+]\s',  # 无序列表
+        r'^\s*\d+\.\s',  # 有序列表
+        r'\[.*?\]\(.*?\)',  # 链接
+        r'!\[.*?\]\(.*?\)',  # 图片
+        r'^\s*>\s',  # 引用
+        r'^\|.*\|$',  # 表格
+        r'^\s*---+\s*$',  # 分割线
+    ]
+    
+    for pattern in markdown_patterns:
+        if re.search(pattern, content, re.MULTILINE):
+            return True
+    
+    return False
+
+def auto_generate_excerpt(content, max_length=200):
+    """自动生成摘要"""
+    if not content:
+        return ""
+    
+    # 移除Markdown标记
+    text = re.sub(r'[#*`_~\[\]()]', '', content)
+    text = re.sub(r'\n+', ' ', text)
+    text = text.strip()
+    
+    if len(text) <= max_length:
+        return text
+    
+    # 尝试在句号处截断
+    sentences = text.split('。')
+    excerpt = ""
+    for sentence in sentences:
+        if len(excerpt + sentence + '。') <= max_length:
+            excerpt += sentence + '。'
+        else:
+            break
+    
+    if not excerpt:
+        excerpt = text[:max_length] + '...'
+    
+    return excerpt
+
+def calculate_reading_time(content):
+    """计算阅读时间（按300字/分钟）"""
+    if not content:
+        return 1
+    
+    # 计算字数（中文字符+英文单词）
+    chinese_chars = len(re.findall(r'[\u4e00-\u9fff]', content))
+    english_words = len(re.findall(r'\b[a-zA-Z]+\b', content))
+    
+    total_chars = chinese_chars + english_words
+    reading_time = max(1, round(total_chars / 300))
+    
+    return reading_time 

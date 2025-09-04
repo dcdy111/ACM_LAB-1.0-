@@ -78,4 +78,9 @@ def notify_innovation_update(data):
 def notify_dynamic_update(data):
     """通知动态更新"""
     notify_page_refresh('dynamic', data)
-    notify_page_refresh('home', data) 
+    notify_page_refresh('home', data)
+
+def notify_algorithms_update(data):
+    """通知算法更新"""
+    notify_page_refresh('algorithms', data)
+    notify_page_refresh('home', data)

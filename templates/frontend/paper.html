@@ -431,30 +431,91 @@
             opacity: 0.9;
         }
         
+        /* 筛选按钮样式 */
         .filter-buttons {
             display: flex;
-            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
             margin-bottom: 3rem;
             flex-wrap: wrap;
-            justify-content: center;
         }
         
         .filter-btn {
-            padding: 0.6rem 1.5rem;
-            background: rgba(74, 0, 224, 0.2);
-            color: white;
-            border: 1px solid rgba(142, 45, 226, 0.5);
-            border-radius: 50px;
+            padding: 1rem 2rem;
+            background: rgba(18, 18, 48, 0.6);
+            border-radius: 30px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 0.9rem;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            color: var(--text-light);
+            font-size: 1rem;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            min-width: 120px;
         }
         
-        .filter-btn:hover, .filter-btn.active {
-            background: linear-gradient(135deg, #8e2de2 0%, #4a00e0 100%);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(142, 45, 226, 0.3);
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(58, 134, 255, 0.3) 20%,
+                rgba(0, 255, 204, 0.6) 40%,
+                rgba(255, 45, 117, 0.8) 60%,
+                rgba(0, 255, 204, 0.6) 80%,
+                rgba(58, 134, 255, 0.3) 100%,
+                transparent 120%
+            );
+            background-size: 200% 100%;
+            animation: shimmer 2s ease-in-out infinite;
+            z-index: 1;
+        }
+        
+        .filter-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(58, 134, 255, 0.3);
+            border-color: rgba(58, 134, 255, 0.5);
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: #0a0a1a;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(58, 134, 255, 0.4);
+            border-color: var(--primary);
+            transform: scale(1.1);
+        }
+        
+        .filter-btn.active::before {
+            animation: shimmer 1.5s ease-in-out infinite;
+        }
+        
+        .filter-btn span {
+            position: relative;
+            z-index: 2;
+        }
+        
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+                opacity: 0.8;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                background-position: 200% 0;
+                opacity: 0.8;
+            }
         }
         
         .papers-container {
@@ -495,21 +556,7 @@
             opacity: 0.1;
         }
         
-        .paper-card.quantum {
-            border-left-color: #8e2de2;
-        }
-        
-        .paper-card.ai {
-            border-left-color: #00c6ff;
-        }
-        
-        .paper-card.crypto {
-            border-left-color: #ff00cc;
-        }
-        
-        .paper-card.theory {
-            border-left-color: #00ff9d;
-        }
+
         
         .paper-header {
             padding: 1.5rem;
@@ -615,17 +662,6 @@
             position: relative;
         }
         
-        .paper-abstract {
-            margin-bottom: 1.5rem;
-            line-height: 1.7;
-        }
-        
-        /* 新增样式：摘要容器 */
-        .paper-card .abstract {
-            margin-bottom: 1.5rem;
-            line-height: 1.7;
-        }
-        
         .paper-links {
             display: flex;
             gap: 1rem;
@@ -686,24 +722,9 @@
             text-transform: uppercase;
         }
         
-        .badge-quantum {
-            background: rgba(142, 45, 226, 0.2);
-            color: #c792ea;
-        }
-        
-        .badge-ai {
-            background: rgba(0, 198, 255, 0.2);
-            color: #00c6ff;
-        }
-        
-        .badge-crypto {
-            background: rgba(255, 0, 204, 0.2);
-            color: #ff00cc;
-        }
-        
-        .badge-theory {
-            background: rgba(0, 255, 157, 0.2);
-            color: #00ff9d;
+        .badge-all {
+            background: rgba(0, 240, 255, 0.2);
+            color: #00F0FF;
         }
         
         /* 新增渐变文字效果 */
@@ -757,10 +778,120 @@
             font-weight: bold;
         }
         
+        /* 分页样式 */
+        .pagination-container {
+            margin-top: 3rem;
+            padding: 2rem 0;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .pagination-info {
+            margin-bottom: 1.5rem;
+            color: rgba(224, 224, 255, 0.7);
+            font-size: 0.95rem;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .pagination-btn {
+            padding: 0.75rem 1.5rem;
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 8px;
+            color: #00F0FF;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .pagination-btn:hover:not(:disabled) {
+            background: rgba(0, 240, 255, 0.2);
+            border-color: rgba(0, 240, 255, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 240, 255, 0.2);
+        }
+        
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: rgba(224, 224, 255, 0.5);
+        }
+        
+        .page-numbers {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .page-number {
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            color: rgba(224, 224, 255, 0.8);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 40px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .page-number:hover {
+            background: rgba(0, 240, 255, 0.1);
+            border-color: rgba(0, 240, 255, 0.3);
+            color: #00F0FF;
+        }
+        
+        .page-number.active {
+            background: linear-gradient(135deg, #00F0FF, #b967ff);
+            border-color: #00F0FF;
+            color: var(--dark-bg);
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+        }
+        
+        .page-ellipsis {
+            padding: 0.75rem 0.5rem;
+            color: rgba(224, 224, 255, 0.5);
+            font-weight: bold;
+        }
+        
         /* 响应式设计 */
         @media (max-width: 768px) {
             .hero h1 {
                 font-size: 2.5rem;
+            }
+            
+            .filter-buttons {
+                gap: 1rem;
+                margin-bottom: 2rem;
+            }
+            
+            .filter-btn {
+                padding: 0.8rem 1.5rem;
+                font-size: 0.9rem;
+                min-width: 100px;
+            }
+            
+            .filter-btn:hover {
+                transform: translateY(-2px) scale(1.03);
+            }
+            
+            .filter-btn.active {
+                transform: scale(1.05);
             }
             
             .paper-header {
@@ -774,6 +905,21 @@
             .paper-badge {
                 top: 1rem;
                 right: 1rem;
+            }
+            
+            .pagination-controls {
+                gap: 0.5rem;
+            }
+            
+            .pagination-btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.9rem;
+            }
+            
+            .page-number {
+                padding: 0.6rem 0.8rem;
+                min-width: 35px;
+                font-size: 0.9rem;
             }
         }
 
@@ -949,6 +1095,115 @@
             }
         }
         /* ========================= 滚动条样式结束 ========================= */
+
+        .paper-card .link:hover {
+            background: var(--primary);
+            color: #0a0a1a;
+            transform: translateY(-3px);
+        }
+        
+        /* 类别标签样式 */
+        .paper-card .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .category-tag {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: rgba(58, 134, 255, 0.1);
+            border: 1px solid rgba(58, 134, 255, 0.3);
+            border-radius: 15px;
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .category-tag:hover {
+            background: rgba(58, 134, 255, 0.2);
+            border-color: rgba(58, 134, 255, 0.5);
+            transform: translateY(-1px);
+        }
+        
+        /* CCF类别样式 */
+        .category-tag.ccf-category {
+            background: rgba(255, 0, 0, 0.1);
+            border-color: rgba(255, 0, 0, 0.3);
+            color: #ff6b6b;
+        }
+        
+        .category-tag.ccf-category:hover {
+            background: rgba(255, 0, 0, 0.2);
+            border-color: rgba(255, 0, 0, 0.5);
+        }
+        
+        /* 中科院类别样式 */
+        .category-tag.cas-category {
+            background: rgba(255, 165, 0, 0.1);
+            border-color: rgba(255, 165, 0, 0.3);
+            color: #ffa500;
+        }
+        
+        .category-tag.cas-category:hover {
+            background: rgba(255, 165, 0, 0.2);
+            border-color: rgba(255, 165, 0, 0.5);
+        }
+        
+        /* JCR类别样式 */
+        .category-tag.jcr-category {
+            background: rgba(255, 255, 0, 0.1);
+            border-color: rgba(255, 255, 0, 0.3);
+            color: #ffff00;
+        }
+        
+        .category-tag.jcr-category:hover {
+            background: rgba(255, 255, 0, 0.2);
+            border-color: rgba(255, 255, 0, 0.5);
+        }
+        
+        /* 其他类别样式 */
+        .category-tag.other-category {
+            background: rgba(0, 240, 255, 0.1);
+            border-color: rgba(0, 240, 255, 0.3);
+            color: #00F0FF;
+        }
+        
+        .category-tag.other-category:hover {
+            background: rgba(0, 240, 255, 0.2);
+            border-color: rgba(0, 240, 255, 0.5);
+        }
+        
+        .no-categories {
+            color: rgba(224, 224, 255, 0.5);
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+        
+        /* 无作者信息样式 */
+        .no-authors {
+            color: rgba(224, 224, 255, 0.5);
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+        
+        /* 加载动画样式 */
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(58, 134, 255, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body>
@@ -960,35 +1215,31 @@
         <a href="/" class="logo">ACM LAB</a>
         <div class="nav-links">
             <div class="dropdown">
-                <a href="/introduction" class="nav-link">实验室概况</a>
-                <div class="dropdown-content">
-                    <a href="/introduction" class="dropdown-link">实验室简介</a>
-                    <a href="/charter" class="dropdown-link">实验室章程</a>
-                </div>
+                <a href="/introduction" class="nav-link">概况</a>
             </div>
             
             <a href="/team" class="nav-link">团队</a>
             
             <div class="dropdown">
-                <a href="/paper" class="nav-link">成果性展示</a>
+                <a href="/algorithm" class="nav-link">成果</a>
                 <div class="dropdown-content">
-                    <a href="/paper" class="dropdown-link">论文</a>
-                    <a href="/algorithm" class="dropdown-link">算法</a>
-                    <a href="/innovation" class="dropdown-link">科创</a>
+                        <a href="/algorithm" class="dropdown-link">算法</a>
+                        <a href="/paper" class="dropdown-link">论文</a>
+                        <a href="/innovation" class="dropdown-link">科创</a>
                 </div>
             </div>
             
             <a href="/dynamic" class="nav-link">动态</a>
             
             <div class="dropdown">
-                <a href="#footer" class="nav-link">加入我们</a>
+                <a href="/algorithm-recruitment" class="nav-link">加入我们</a>
                 <div class="dropdown-content">
                     <a href="/algorithm-recruitment" class="dropdown-link">算法组招生</a>
-                    <a href="/project-recruitment" class="dropdown-link">项目组招生</a>
+                        <a href="/project-recruitment" class="dropdown-link">项目组招生</a>
                 </div>
             </div>
             
-            <a href="/admin" class="nav-link">管理员登录</a>
+
         </div>
         <div class="menu-toggle">☰</div>
         </nav>
@@ -999,13 +1250,9 @@
     
     <section id="papers-section" class="hero">
         <h1>学术论文发表</h1>
-        <p>探索我们实验室在量子计算、人工智能和密码学等领域的前沿研究成果，所有论文均发表在顶级期刊和会议上。</p>
+        <p>展示我们实验室的学术研究成果，包括论文标题、作者、期刊/会议、年份、类别等信息，部分论文提供PDF全文和代码仓库链接。</p>
         <div class="filter-buttons">
-            <button class="filter-btn active" data-filter="all">全部论文</button>
-            <button class="filter-btn" data-filter="quantum">量子计算</button>
-            <button class="filter-btn" data-filter="ai">人工智能</button>
-            <button class="filter-btn" data-filter="crypto">密码学</button>
-            <button class="filter-btn" data-filter="theory">理论计算机</button>
+            <button class="filter-btn active" data-filter="all"><span>全部论文</span></button>
         </div>
     </section>
     
@@ -1018,28 +1265,45 @@
                 </div>
             </div>
         </div>
+        
+        <!-- 分页控件 -->
+        <div id="pagination" class="pagination-container" style="display: none;">
+            <div class="pagination-info">
+                <span id="pagination-info">显示第 1-6 篇，共 0 篇论文</span>
+            </div>
+            <div class="pagination-controls">
+                <button id="prev-page" class="pagination-btn" disabled>
+                    <i class="fas fa-chevron-left"></i> 上一页
+                </button>
+                <div id="page-numbers" class="page-numbers">
+                    <!-- 页码将通过JavaScript动态生成 -->
+                </div>
+                <button id="next-page" class="pagination-btn">
+                    下一页 <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
     </div>
     
  <!-- 页脚 -->
  <footer id="footer" class="footer">
     <a href="/" class="footer-logo">ACM实验室</a>
     
-    <div class="footer-links">
-        <a href="/introduction" class="footer-link">实验室简介</a>
-            <a href="/charter" class="footer-link">实验室章程</a>
-            <a href="/team" class="footer-link">团队</a>
-            <a href="/paper" class="footer-link">论文</a>
-            <a href="/algorithm" class="footer-link">算法</a>
-            <a href="/innovation" class="footer-link">科创</a>
-            <a href="/dynamic" class="footer-link">动态</a>
+        <div class="footer-links">
+        <a href="/introduction" class="footer-link">概况</a>
+        <a href="/team" class="footer-link">团队</a>
+        <a href="/algorithm" class="footer-link">算法</a>
+        <a href="/paper" class="footer-link">论文</a>
+        <a href="/innovation" class="footer-link">科创</a>
+        <a href="/dynamic" class="footer-link">动态</a>
         <a href="/algorithm-recruitment" class="footer-link">算法组招生</a>
-          <a href="/project-recruitment" class="footer-link">项目组招生</a>
+        <a href="/project-recruitment" class="footer-link">项目组招生</a>
     </div>
     
     <div class="footer-social">
         <a href="#" class="social-icon" title="微信"><i class="fab fa-weixin"></i></a>
-        <a href="https://s1.imagehub.cc/images/2025/08/22/9315640750c8f60ec4617fdb9c250c51.jpg" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
-        <a href="https://s1.imagehub.cc/images/2025/08/22/45dc27e11b83feb736e0567c91bc4488.jpg" class="social-icon" title="小红书"><i class="fab fa-heart"></i></a>
+                    <a href="https://s1.imagehub.cc/images/2025/08/28/d80fe4abf0cd9a20fde76c7a3d5849a8.png" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
+            <a href="https://s1.imagehub.cc/images/2025/08/28/4859e46f5945f5d8210456ecc89f7494.jpeg" class="social-icon" title="小红书"><i class="fas fa-book-open"></i></a>
         <a href="#" class="social-icon" title="GitHub"><i class="fab fa-github"></i></a>
         <a href="https://mp.weixin.qq.com/s/your-wechat-official-account" class="social-icon" title="微信公众号"><i class="fas fa-newspaper"></i></a>
         <a href="https://space.bilibili.com/1599858052?spm_id_from=333.788.upinfo.head.click" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
@@ -1090,10 +1354,14 @@
             retina_detect: true
         });
         
-        // 论文筛选功能
-        const filterButtons = document.querySelectorAll('.filter-btn');
+        // 论文数据
         let paperCards = [];
         let allPapers = [];
+        
+        // 分页相关变量
+        let currentPage = 1;
+        const papersPerPage = 6;
+        let totalPages = 1;
         
         // 消息提示系统
         function showMessage(text, type = 'info') {
@@ -1131,31 +1399,50 @@
         // 获取论文数据
         async function loadPapers() {
             try {
+                console.log('🚀 开始加载论文数据...');
+                
+                // 显示加载状态
+                const papersList = document.getElementById('papers-list');
+                papersList.innerHTML = `
+                    <div class="paper-card">
+                        <div class="paper-content" style="text-align: center; padding: 3rem;">
+                            <div class="loading-spinner"></div>
+                            <p style="color: rgba(224, 224, 255, 0.7); margin-top: 1rem;">正在加载论文数据...</p>
+                        </div>
+                    </div>
+                `;
+                
+                // 获取论文数据 - 修改为获取所有论文
                 const response = await fetch('/api/papers');
-                if (response.ok) {
-                    allPapers = await response.json();
-                    renderPapers(allPapers);
-                    updateFilterButtons();
-                    console.log('📚 论文数据加载成功，共', allPapers.length, '篇论文');
-                } else {
-                    console.error('Failed to load papers');
-                    if (window.ErrorHandler) {
-                        window.ErrorHandler.handleNetworkError(
-                            new Error(`HTTP ${response.status}`), 
-                            '加载论文数据', 
-                            showMessage
-                        );
-                    } else {
-                        showMessage('加载论文数据失败', 'error');
-                    }
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
                 }
+                
+                const papers = await response.json();
+                console.log('📚 获取到论文数据:', papers);
+                
+                if (!papers || papers.length === 0) {
+                    papersList.innerHTML = `
+                        <div class="paper-card">
+                            <div class="paper-content" style="text-align: center; padding: 3rem;">
+                                <p style="color: rgba(224, 224, 255, 0.7);">暂无论文数据</p>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // 保存所有论文数据用于分页
+                allPapers = papers;
+                
+                // 使用分页渲染函数显示论文
+                renderPapers(papers);
+                
+                console.log('✅ 论文数据加载完成');
+                
             } catch (error) {
-                console.error('Error loading papers:', error);
-                if (window.ErrorHandler) {
-                    window.ErrorHandler.handleNetworkError(error, '加载论文数据', showMessage);
-                } else {
-                    showMessage('加载论文数据时发生错误', 'error');
-                }
+                console.error('❌ 加载论文数据失败:', error);
+                showError('加载论文数据失败，请刷新页面重试');
             }
         }
         
@@ -1165,6 +1452,7 @@
         // 渲染论文卡片
         function renderPapers(papers) {
             const papersList = document.getElementById('papers-list');
+            const paginationContainer = document.getElementById('pagination');
             
             if (papers.length === 0) {
                 papersList.innerHTML = `
@@ -1174,20 +1462,39 @@
                         </div>
                     </div>
                 `;
+                paginationContainer.style.display = 'none';
                 return;
             }
             
-            papersList.innerHTML = papers.map(paper => createPaperCard(paper)).join('');
+            // 计算分页信息
+            totalPages = Math.ceil(papers.length / papersPerPage);
+            currentPage = Math.min(currentPage, totalPages);
+            currentPage = Math.max(currentPage, 1);
+            
+            // 获取当前页的论文
+            const startIndex = (currentPage - 1) * papersPerPage;
+            const endIndex = startIndex + papersPerPage;
+            const currentPagePapers = papers.slice(startIndex, endIndex);
+            
+            // 渲染当前页的论文
+            papersList.innerHTML = currentPagePapers.map(paper => createPaperCard(paper)).join('');
             
             // 更新paperCards引用
             paperCards = document.querySelectorAll('.paper-card');
+            
+            // 更新分页信息
+            updatePaginationInfo(papers.length);
+            
+            // 渲染分页控件
+            renderPagination();
+            
+            // 显示分页容器
+            paginationContainer.style.display = 'block';
         }
         
         // 创建论文卡片HTML
         function createPaperCard(paper) {
-            const categoryClass = paper.category || 'theory';
-            const categoryText = getCategoryText(paper.category);
-            const badgeClass = getBadgeClass(paper.category);
+            // 移除分类相关逻辑，统一显示所有论文
             
             // 处理作者列表
             const authors = paper.authors || [];
@@ -1198,16 +1505,22 @@
                 </div>
             `).join('');
             
-            // 处理链接
+            // 处理链接 - 只显示后端实际存在的字段
             const links = [];
             if (paper.pdf_url) links.push(`<a href="${paper.pdf_url}" class="link"><i class="fas fa-file-pdf"></i> PDF全文</a>`);
             if (paper.code_url) links.push(`<a href="${paper.code_url}" class="link"><i class="fas fa-code"></i> 代码仓库</a>`);
-            if (paper.video_url) links.push(`<a href="${paper.video_url}" class="link"><i class="fas fa-video"></i> 视频讲解</a>`);
-            if (paper.demo_url) links.push(`<a href="${paper.demo_url}" class="link"><i class="fas fa-external-link-alt"></i> 演示链接</a>`);
-            if (paper.doi) links.push(`<a href="https://doi.org/${paper.doi}" class="link"><i class="fas fa-bookmark"></i> DOI</a>`);
+            
+            // 处理类别标签
+            const categoriesHtml = paper.categories && paper.categories.length > 0
+                ? paper.categories.map(categoryId => {
+                    const categoryText = getCategoryText(categoryId);
+                    const categoryClass = getCategoryClass(categoryId);
+                    return `<span class="category-tag ${categoryClass}">${categoryText}</span>`;
+                }).join('')
+                : '<span class="no-categories">暂无分类</span>';
             
             return `
-                <div class="paper-card ${categoryClass}">
+                <div class="paper-card">
                     <div class="paper-header">
                         <h3 class="paper-title">${paper.title}</h3>
                         <div class="authors">
@@ -1224,48 +1537,23 @@
                                 <span>${paper.journal}</span>
                             </div>
                             ` : ''}
-                            <div class="meta-item">
-                                <i class="fas fa-quote-right"></i>
-                                <span>引用: ${paper.citation_count || 0}</span>
-                            </div>
                         </div>
-                        <div class="paper-badge ${badgeClass}">${categoryText}</div>
+                        <div class="categories">
+                            ${categoriesHtml}
+                        </div>
                     </div>
+                    ${links.length > 0 ? `
                     <div class="paper-content">
-                        <div class="abstract">
-                            <p>${paper.abstract || '暂无摘要'}</p>
-                        </div>
-                        ${links.length > 0 ? `
                         <div class="links">
                             ${links.join('')}
                         </div>
-                        ` : ''}
                     </div>
+                    ` : ''}
                 </div>
             `;
         }
         
-        // 获取类别文本
-        function getCategoryText(category) {
-            const categoryMap = {
-                'quantum': '量子计算',
-                'ai': '人工智能',
-                'crypto': '密码学',
-                'theory': '理论计算机'
-            };
-            return categoryMap[category] || '理论计算机';
-        }
-        
-        // 获取徽章样式
-        function getBadgeClass(category) {
-            const badgeMap = {
-                'quantum': 'badge-quantum',
-                'ai': 'badge-ai',
-                'crypto': 'badge-crypto',
-                'theory': 'badge-theory'
-            };
-            return badgeMap[category] || 'badge-theory';
-        }
+
         
         // 获取随机头像
         function getRandomGender() {
@@ -1288,38 +1576,122 @@
             `;
         }
         
-        // 更新筛选按钮状态
-        function updateFilterButtons() {
-            const categories = [...new Set(allPapers.map(p => p.category))];
-            // 确保所有类别按钮都可见
+        // 更新分页信息
+        function updatePaginationInfo(totalPapers) {
+            const startIndex = (currentPage - 1) * papersPerPage + 1;
+            const endIndex = Math.min(currentPage * papersPerPage, totalPapers);
+            const infoElement = document.getElementById('pagination-info');
+            infoElement.textContent = `显示第 ${startIndex}-${endIndex} 篇，共 ${totalPapers} 篇论文`;
         }
         
-        filterButtons.forEach(button => {
-            button.addEventListener('click', () => {
-                // 更新按钮状态
-                filterButtons.forEach(btn => btn.classList.remove('active'));
-                button.classList.add('active');
-                
-                const filter = button.dataset.filter;
-                
-                // 筛选论文
-                if (filter === 'all') {
-                    renderPapers(allPapers);
-                } else {
-                    const filtered = allPapers.filter(paper => paper.category === filter);
-                    renderPapers(filtered);
+        // 渲染分页控件
+        function renderPagination() {
+            const pageNumbersContainer = document.getElementById('page-numbers');
+            const prevButton = document.getElementById('prev-page');
+            const nextButton = document.getElementById('next-page');
+            
+            // 更新上一页/下一页按钮状态
+            prevButton.disabled = currentPage === 1;
+            nextButton.disabled = currentPage === totalPages;
+            
+            // 生成页码
+            let pageNumbersHtml = '';
+            
+            if (totalPages <= 7) {
+                // 如果总页数少于等于7页，显示所有页码
+                for (let i = 1; i <= totalPages; i++) {
+                    pageNumbersHtml += `
+                        <button class="page-number ${i === currentPage ? 'active' : ''}" 
+                                onclick="goToPage(${i})">${i}</button>
+                    `;
                 }
+            } else {
+                // 如果总页数大于7页，显示智能分页
+                if (currentPage <= 4) {
+                    // 当前页在前4页
+                    for (let i = 1; i <= 5; i++) {
+                        pageNumbersHtml += `
+                            <button class="page-number ${i === currentPage ? 'active' : ''}" 
+                                    onclick="goToPage(${i})">${i}</button>
+                        `;
+                    }
+                    pageNumbersHtml += '<span class="page-ellipsis">...</span>';
+                    pageNumbersHtml += `
+                        <button class="page-number" onclick="goToPage(${totalPages})">${totalPages}</button>
+                    `;
+                } else if (currentPage >= totalPages - 3) {
+                    // 当前页在后4页
+                    pageNumbersHtml += `
+                        <button class="page-number" onclick="goToPage(1)">1</button>
+                    `;
+                    pageNumbersHtml += '<span class="page-ellipsis">...</span>';
+                    for (let i = totalPages - 4; i <= totalPages; i++) {
+                        pageNumbersHtml += `
+                            <button class="page-number ${i === currentPage ? 'active' : ''}" 
+                                    onclick="goToPage(${i})">${i}</button>
+                        `;
+                    }
+                } else {
+                    // 当前页在中间
+                    pageNumbersHtml += `
+                        <button class="page-number" onclick="goToPage(1)">1</button>
+                    `;
+                    pageNumbersHtml += '<span class="page-ellipsis">...</span>';
+                    for (let i = currentPage - 1; i <= currentPage + 1; i++) {
+                        pageNumbersHtml += `
+                            <button class="page-number ${i === currentPage ? 'active' : ''}" 
+                                    onclick="goToPage(${i})">${i}</button>
+                        `;
+                    }
+                    pageNumbersHtml += '<span class="page-ellipsis">...</span>';
+                    pageNumbersHtml += `
+                        <button class="page-number" onclick="goToPage(${totalPages})">${totalPages}</button>
+                    `;
+                }
+            }
+            
+            pageNumbersContainer.innerHTML = pageNumbersHtml;
+        }
+        
+        // 跳转到指定页面
+        function goToPage(page) {
+            if (page < 1 || page > totalPages || page === currentPage) {
+                return;
+            }
+            
+            currentPage = page;
+            renderPapers(allPapers);
+            
+            // 平滑滚动到论文列表顶部
+            document.getElementById('papers-list').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
             });
-        });
+        }
+        
+        // 上一页
+        function goToPrevPage() {
+            if (currentPage > 1) {
+                goToPage(currentPage - 1);
+            }
+        }
+        
+        // 下一页
+        function goToNextPage() {
+            if (currentPage < totalPages) {
+                goToPage(currentPage + 1);
+            }
+        }
+        
+        // 更新论文数据
+        function updatePapersData() {
+            // 直接显示所有论文，无需筛选
+        }
         
         // 查看更多论文按钮点击事件
         const viewMoreButton = document.getElementById('view-more-papers');
         if (viewMoreButton) {
             viewMoreButton.addEventListener('click', function() {
-                // 确保显示全部论文
-                filterButtons.forEach(btn => btn.classList.remove('active'));
-                document.querySelector('.filter-btn[data-filter="all"]').classList.add('active');
-                
                 // 显示所有论文卡片
                 renderPapers(allPapers);
                 
@@ -1341,184 +1713,10 @@
             });
         });
         
-        // 初始化：加载论文数据
-        loadPapers();
-        
-        // 新增：图表初始化代码
-        // 论文发表统计图表
-        const pubsChart = document.getElementById('publicationsChart');
-        if (pubsChart) {
-            const pubsCtx = pubsChart.getContext('2d');
-            new Chart(pubsCtx, {
-                type: 'line',
-                data: {
-                    labels: ['2018', '2019', '2020', '2021', '2022', '2023'],
-                    datasets: [{
-                        label: '论文数量',
-                        data: [12, 18, 22, 25, 28, 33],
-                        fill: true,
-                        backgroundColor: 'rgba(0, 240, 255, 0.1)',
-                        borderColor: 'rgba(0, 240, 255, 1)',
-                        tension: 0.4,
-                        pointBackgroundColor: 'rgba(0, 240, 255, 1)',
-                        pointBorderColor: '#050A1A',
-                        pointRadius: 4,
-                        pointHoverRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: {
-                                color: 'rgba(230, 230, 250, 0.1)'
-                            },
-                            ticks: {
-                                color: 'rgba(230, 230, 250, 0.7)'
-                            }
-                        },
-                        x: {
-                            grid: {
-                                color: 'rgba(230, 230, 250, 0.1)'
-                            },
-                            ticks: {
-                                color: 'rgba(230, 230, 250, 0.7)'
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            labels: {
-                                color: 'rgba(230, 230, 250, 0.7)',
-                                font: {
-                                    family: 'Orbitron'
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
-        
-        // 新增：详情模态框功能
-        const modal = document.getElementById('detail-modal');
-        const modalContent = document.getElementById('modal-content');
-        const publicationItems = document.querySelectorAll('.publication-item');
-        
-        // 关闭模态框
-        function closeModal() {
-            if (modal) {
-                modal.classList.add('hidden');
-                modalContent.classList.remove('scale-100', 'opacity-100');
-                modalContent.classList.add('scale-95', 'opacity-0');
-                document.body.style.overflow = 'auto';
-            }
-        }
-        
-        // 点击模态框背景关闭
-        if (modal) {
-            modal.addEventListener('click', function(e) {
-                if (e.target === modal) {
-                    closeModal();
-                }
-            });
-        }
-        
-        // 点击ESC关闭
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
-                closeModal();
-            }
-        });
-        
-        // 打开论文详情
-        publicationItems.forEach(item => {
-            item.addEventListener('click', function() {
-                const title = this.querySelector('h4').textContent;
-                const year = this.querySelector('.bg-cyber-purple\\/20').textContent;
-                const description = this.querySelector('p').textContent;
-                const authors = this.querySelector('.text-sm.text-cyber-silver\\/60 span').textContent;
-                const tags = Array.from(this.querySelectorAll('.text-xs.bg-cyber-blue\\/50')).map(tag => tag.textContent);
-                
-                // 填充模态框内容
-                modalContent.innerHTML = `
-                    <div class="p-6">
-                        <div class="flex justify-between items-center mb-6">
-                            <h3 class="text-2xl font-bold text-cyber-cyan">${title}</h3>
-                            <button class="close-modal text-cyber-silver hover:text-cyber-cyan">
-                                <i class="fa fa-times text-xl"></i>
-                            </button>
-                        </div>
-                        
-                        <div class="flex flex-wrap gap-2 mb-6">
-                            <span class="text-xs bg-cyber-purple/20 text-cyber-purple px-2 py-1 rounded">${year}</span>
-                            ${tags.map(tag => `<span class="text-xs bg-cyber-blue/50 text-cyber-silver/80 px-2 py-1 rounded">${tag}</span>`).join('')}
-                        </div>
-                        
-                        <div class="mb-6">
-                            <h4 class="text-lg font-semibold mb-3">作者</h4>
-                            <p class="text-cyber-silver/80">${authors}</p>
-                        </div>
-                        
-                        <div class="mb-6">
-                            <h4 class="text-lg font-semibold mb-3">摘要</h4>
-                            <p class="text-cyber-silver/80 leading-relaxed">
-                                ${description} 本文提出的方法在多个标准测试集上进行了验证，
-                                实验结果表明，与现有方法相比，我们的方法在精度和效率上都有显著提升。
-                                这项研究为相关领域的进一步发展提供了新的思路和方向，
-                                具有重要的理论意义和应用价值。
-                            </p>
-                        </div>
-                        
-                        <div class="mb-6">
-                            <h4 class="text-lg font-semibold mb-3">研究贡献</h4>
-                            <ul class="space-y-2 text-cyber-silver/80">
-                                <li class="flex items-start">
-                                    <i class="fa fa-star text-cyber-cyan mt-1 mr-2"></i>
-                                    <span>提出了一种新的算法框架，解决了现有方法存在的局限性</span>
-                                </li>
-                                <li class="flex items-start">
-                                    <i class="fa fa-star text-cyber-cyan mt-1 mr-2"></i>
-                                    <span>通过理论分析证明了所提方法的收敛性和复杂度</span>
-                                </li>
-                                <li class="flex items-start">
-                                    <i class="fa fa-star text-cyber-cyan mt-1 mr-2"></i>
-                                    <span>在多个数据集上进行了广泛实验，验证了方法的有效性</span>
-                                </li>
-                                <li class="flex items-start">
-                                    <i class="fa fa-star text-cyber-cyan mt-1 mr-2"></i>
-                                    <span>开源了代码和实验数据，便于其他研究者复现和扩展</span>
-                                </li>
-                            </ul>
-                        </div>
-                        
-                        <div class="flex justify-center">
-                            <a href="#" class="px-6 py-2 bg-cyber-cyan text-cyber-dark font-bold rounded hover:bg-cyber-silver transition-colors flex items-center">
-                                <i class="fa fa-file-pdf-o mr-2"></i> 下载论文PDF
-                            </a>
-                        </div>
-                    </div>
-                `;
-                
-                // 显示模态框
-                modal.classList.remove('hidden');
-                setTimeout(() => {
-                    modalContent.classList.remove('scale-95', 'opacity-0');
-                    modalContent.classList.add('scale-100', 'opacity-100');
-                }, 10);
-                
-                // 禁止背景滚动
-                document.body.style.overflow = 'hidden';
-                
-                // 添加关闭按钮事件
-                modalContent.querySelector('.close-modal').addEventListener('click', closeModal);
-            });
-        });
-        
         // 页面加载完成后初始化
         document.addEventListener('DOMContentLoaded', function() {
+            console.log('📄 论文页面初始化开始...');
+            
             // 设置当前页面
             setCurrentPage('papers');
             
@@ -1526,6 +1724,19 @@
             if (typeof initSocketIO === 'function') {
                 initSocketIO();
             }
+            
+            // 绑定分页按钮事件
+            document.getElementById('prev-page').addEventListener('click', goToPrevPage);
+            document.getElementById('next-page').addEventListener('click', goToNextPage);
+            
+            // 加载论文数据
+            loadPapers();
+            
+            // 设置自动刷新（每5分钟）
+            setInterval(() => {
+                console.log('🔄 自动刷新论文数据...');
+                loadPapers();
+            }, 5 * 60 * 1000);
             
             // 添加实时数据更新监听
             function setupRealtimeUpdates() {
@@ -1536,29 +1747,31 @@
                 window.addEventListener('message', function(event) {
                     console.log('🔔 收到postMessage消息:', event.data);
                     
-                    if (event.data && event.data.type === 'PAPERS_UPDATED') {
-                        const now = Date.now();
-                        if (now - lastUpdateTime < updateCooldown) {
-                            console.log('⏱️ 更新过于频繁，跳过此次更新');
-                            return;
+                                            if (event.data && event.data.type === 'PAPERS_UPDATED') {
+                            const now = Date.now();
+                            if (now - lastUpdateTime < updateCooldown) {
+                                console.log('⏱️ 更新过于频繁，跳过此次更新');
+                                return;
+                            }
+                            lastUpdateTime = now;
+                            
+                            console.log('✅ 收到论文数据更新通知，操作类型:', event.data.operation);
+                            
+                            // 检查是否是排序操作
+                            if (event.data.operation === 'papers_reordered') {
+                                console.log('🔄 检测到排序操作，延迟更新数据...');
+                                setTimeout(() => {
+                                    currentPage = 1; // 重置到第一页
+                                    loadPapers(); // 延迟重新加载论文数据
+                                }, 1500);
+                            } else {
+                                console.log('🔄 开始重新加载论文数据...');
+                                currentPage = 1; // 重置到第一页
+                                loadPapers(); // 立即重新加载论文数据
+                            }
+                            
+                            showMessage(`论文数据已更新 (${event.data.operation})`, 'info');
                         }
-                        lastUpdateTime = now;
-                        
-                        console.log('✅ 收到论文数据更新通知，操作类型:', event.data.operation);
-                        
-                        // 检查是否是排序操作
-                        if (event.data.operation === 'papers_reordered') {
-                            console.log('🔄 检测到排序操作，延迟更新数据...');
-                            setTimeout(() => {
-                                loadPapers(); // 延迟重新加载论文数据
-                            }, 1500);
-                        } else {
-                            console.log('🔄 开始重新加载论文数据...');
-                            loadPapers(); // 立即重新加载论文数据
-                        }
-                        
-                        showMessage(`论文数据已更新 (${event.data.operation})`, 'info');
-                    }
                 });
 
                 // Socket.IO实时刷新
@@ -1578,10 +1791,12 @@
                             if (data.isReorder || data.type === 'papers_reordered') {
                                 console.log('🔄 检测到排序操作，延迟更新数据...');
                                 setTimeout(() => {
+                                    currentPage = 1; // 重置到第一页
                                     loadPapers(); // 延迟重新加载论文数据
                                 }, 1500);
                             } else {
                                 console.log('🔄 刷新前端论文数据...');
+                                currentPage = 1; // 重置到第一页
                                 loadPapers(); // 立即重新加载论文数据
                             }
                             showMessage('论文数据实时更新中...', 'info');
@@ -1625,10 +1840,12 @@
                             if (isReorder || operation === 'papers_reordered') {
                                 console.log('🔄 检测到排序操作，延迟更新数据...');
                                 setTimeout(() => {
+                                    currentPage = 1; // 重置到第一页
                                     loadPapers(); // 延迟重新加载论文数据
                                 }, 1500);
                             } else {
                                 console.log('🔄 检测到其他标签页论文数据更新，刷新当前页面论文数据');
+                                currentPage = 1; // 重置到第一页
                                 loadPapers(); // 立即重新加载论文数据
                             }
                         } catch (error) {
@@ -1675,8 +1892,9 @@
                                     console.log('🔄 检测到论文数据变化，自动更新...');
                                     window.lastPapersData = newData;
                                     allPapers = newData;
+                                    currentPage = 1; // 重置到第一页
                                     renderPapers(allPapers);
-                                    updateFilterButtons();
+                                    updatePapersData();
                                     showMessage('论文数据已自动更新', 'info');
                                 } else if (!window.lastPapersData) {
                                     window.lastPapersData = newData;
@@ -1737,10 +1955,110 @@
             
             // 暴露loadPapers函数供外部调用
             window.refreshPapersData = loadPapers;
+            
+            console.log('✅ 论文页面初始化完成');
         });
+
+        // 渲染论文卡片
+        function renderPaperCard(paper) {
+            const authorsHtml = paper.authors && paper.authors.length > 0 
+                ? paper.authors.map(author => `
+                    <div class="author">
+                        <img src="https://randomuser.me/api/portraits/${getRandomGender()}/${getRandomPortrait()}.jpg" 
+                             alt="${author}" class="author-avatar">
+                        <span>${author}</span>
+                    </div>
+                `).join('')
+                : '<span class="no-authors">暂无作者信息</span>';
+            
+            // 构建类别标签HTML - 使用新的类别系统
+            const categoriesHtml = paper.categories && paper.categories.length > 0
+                ? paper.categories.map(categoryId => {
+                    const categoryText = getCategoryText(categoryId);
+                    const categoryClass = getCategoryClass(categoryId);
+                    return `<span class="category-tag ${categoryClass}">${categoryText}</span>`;
+                }).join('')
+                : '<span class="no-categories">暂无分类</span>';
+            
+            // 构建链接HTML
+            const links = [];
+            if (paper.pdf_url) {
+                links.push(`
+                    <a href="${paper.pdf_url}" class="link pdf-link" target="_blank">
+                        <i class="fas fa-file-pdf"></i>
+                        <span>PDF</span>
+                    </a>
+                `);
+            }
+            
+            return `
+                <div class="paper-card">
+                    <div class="paper-header">
+                        <h3 class="paper-title">${paper.title}</h3>
+                        <div class="authors">
+                            ${authorsHtml}
+                        </div>
+                        <div class="meta">
+                            <div class="meta-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>${paper.year}年</span>
+                            </div>
+                            ${paper.journal ? `
+                            <div class="meta-item">
+                                <i class="fas fa-book"></i>
+                                <span>${paper.journal}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                        <div class="categories">
+                            ${categoriesHtml}
+                        </div>
+                    </div>
+                    ${links.length > 0 ? `
+                    <div class="paper-content">
+                        <div class="links">
+                            ${links.join('')}
+                        </div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // 类别映射函数
+        function getCategoryText(categoryId) {
+            const categoryMap = {
+                16: 'CCF-A',
+                17: 'CCF-B', 
+                18: 'CCF-C',
+                19: '中科院一区',
+                20: '中科院二区',
+                21: '中科院三区',
+                22: '中科院四区',
+                23: 'JCR一区',
+                24: 'JCR二区',
+                25: 'JCR三区',
+                26: 'JCR四区',
+                27: 'EI源刊',
+                28: 'EI会议',
+                29: '南核',
+                30: 'CSCD',
+                31: '北核',
+                32: '普刊'
+            };
+            return categoryMap[categoryId] || '未知';
+        }
+        
+        // 获取类别样式类
+        function getCategoryClass(categoryId) {
+            if (categoryId >= 16 && categoryId <= 18) return 'ccf-category';
+            if (categoryId >= 19 && categoryId <= 22) return 'cas-category';
+            if (categoryId >= 23 && categoryId <= 26) return 'jcr-category';
+            return 'other-category';
+        }
 </script>
 
 <!-- 访客统计追踪系统 -->
-<script src="/static/js/analytics.js"></script>
+<!-- 访问统计系统已移除 -->
 </body>
 </html>

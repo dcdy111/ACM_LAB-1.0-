@@ -535,6 +535,50 @@
         .text-xs { font-size: 0.75rem; line-height: 1rem; }
         .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
         
+        /* 大学生创新创业训练计划轮播容器自适应高度 */
+        #projectCarousel {
+            transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 400px; /* 最小高度，确保基本显示 */
+            overflow: hidden; /* 确保内容不会溢出 */
+        }
+        
+        #carouselWrapper {
+            min-height: inherit;
+            transition: transform 0.5s ease-in-out;
+        }
+        
+        .project-slide {
+            min-height: inherit;
+            transition: opacity 0.3s ease-in-out;
+        }
+        
+        .project-slide .bg-darker {
+            height: auto; /* 移除固定高度，让内容决定高度 */
+            min-height: 400px; /* 设置最小高度确保美观 */
+            transition: all 0.3s ease-in-out;
+        }
+        
+        /* 响应式优化 */
+        @media (max-width: 768px) {
+            #projectCarousel {
+                min-height: 350px;
+            }
+            
+            .project-slide .bg-darker {
+                min-height: 350px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            #projectCarousel {
+                min-height: 300px;
+            }
+            
+            .project-slide .bg-darker {
+                min-height: 300px;
+            }
+        }
+        
         /* 加载动画样式 */
         .animate-spin {
             animation: spin 1s linear infinite;
@@ -559,12 +603,120 @@
             margin-bottom: 1rem;
         }
         
+        /* 分页控件样式 */
+        .pagination-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+            border: 1px solid rgba(58, 134, 255, 0.3);
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            min-width: 100px;
+        }
+        
+        .pagination-btn:hover:not(:disabled) {
+            background: rgba(58, 134, 255, 0.2);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(58, 134, 255, 0.2);
+        }
+        
+        .pagination-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .pagination-btn:disabled:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(58, 134, 255, 0.3);
+            color: var(--text-light);
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .pagination-info {
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-light);
+            min-width: 80px;
+            justify-content: center;
+        }
+        
+        .pagination-info .current-page {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .pagination-info .total-pages {
+            color: var(--text-secondary);
+        }
+        
+        /* 分页容器过渡动画 */
+        .pagination-container {
+            transition: all 0.3s ease;
+        }
+        
+        .pagination-container.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .pagination-container.hide {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        
+        /* 卡片进入动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
         /* 媒体查询 */
         @media (min-width: 768px) {
             .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .md\:text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
             .md\:text-7xl { font-size: 4.5rem; line-height: 1; }
             .md\:p-8 { padding: 2rem; }
+        }
+        
+        /* 分页控件响应式优化 */
+        @media (max-width: 640px) {
+            .pagination-btn {
+                padding: 8px 12px;
+                font-size: 12px;
+                min-width: 80px;
+            }
+            
+            .pagination-btn span {
+                display: none;
+            }
+            
+            .pagination-info {
+                padding: 8px 16px;
+                font-size: 12px;
+                min-width: 60px;
+            }
         }
         
         @media (min-width: 1024px) {
@@ -725,35 +877,31 @@
         <a href="/" class="logo">ACM LAB</a>
         <div class="nav-links">
             <div class="dropdown">
-                <a href="/introduction" class="nav-link">实验室概况</a>
-                <div class="dropdown-content">
-                    <a href="/introduction" class="dropdown-link">实验室简介</a>
-                    <a href="/charter" class="dropdown-link">实验室章程</a>
-                </div>
+                <a href="/introduction" class="nav-link">概况</a>
             </div>
             
             <a href="/team" class="nav-link">团队</a>
             
             <div class="dropdown">
-                <a href="/paper" class="nav-link">成果性展示</a>
+                <a href="/algorithm" class="nav-link">成果</a>
                 <div class="dropdown-content">
-                    <a href="/paper" class="dropdown-link">论文</a>
-                    <a href="/algorithm" class="dropdown-link">算法</a>
-                    <a href="/innovation" class="dropdown-link">科创</a>
+                        <a href="/algorithm" class="dropdown-link">算法</a>
+                        <a href="/paper" class="dropdown-link">论文</a>
+                        <a href="/innovation" class="dropdown-link">科创</a>
                 </div>
             </div>
             
             <a href="/dynamic" class="nav-link">动态</a>
             
             <div class="dropdown">
-                <a href="#footer" class="nav-link">加入我们</a>
+                <a href="/algorithm-recruitment" class="nav-link">加入我们</a>
                 <div class="dropdown-content">
                     <a href="/algorithm-recruitment" class="dropdown-link">算法组招生</a>
-                    <a href="/project-recruitment" class="dropdown-link">项目组招生</a>
+                        <a href="/project-recruitment" class="dropdown-link">项目组招生</a>
                 </div>
             </div>
             
-            <a href="/admin" class="nav-link">管理员登录</a>
+
         </div>
         <div class="menu-toggle">☰</div>
         </nav>
@@ -801,217 +949,35 @@
                         <p>加载中...</p>
                     </div>
                 </div>
-                <!-- 项目分类 -->
-                <div class="mt-16 max-w-6xl mx-auto">
-                    <div class="bg-darker rounded-2xl border border-primary/20 p-6 md:p-8">
-                        <h3 class="text-xl font-semibold mb-8 text-center">项目领域分布</h3>
-                        <div class="flex flex-wrap justify-center items-center gap-6" id="projectFieldsContainer">
-                            <!-- 动态加载项目领域分布 -->
-                            <div class="text-center text-gray-300">
-                                <i class="fa fa-spinner fa-spin text-2xl mb-2"></i>
-                                <p>加载中...</p>
-                                    </div>
-                                </div>
-                    </div>
-                </div>
+
             </div>
         </section>
         
-        <!-- 重点项目展示 -->
+        <!-- 大学生创新创业训练计划 -->
         <section class="py-16 bg-darker/50">
             <div class="container mx-auto px-4">
                 <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">
-                    重点<span class="text-primary">项目</span>
+                    大学生<span class="text-primary">创新创业训练计划</span>
                 </h2>
                 
                 <div class="max-w-6xl mx-auto">
                     <!-- 项目轮播容器 -->
                     <div class="relative overflow-hidden" id="projectCarousel">
                         <div class="carousel-wrapper flex transition-transform duration-500 ease-in-out" id="carouselWrapper">
-                            <!-- 项目1 -->
+                            <!-- 动态加载的项目内容将在这里显示 -->
                             <div class="project-slide w-full flex-shrink-0">
                                 <div class="bg-darker rounded-2xl border border-primary/20 overflow-hidden">
                                     <div class="grid md:grid-cols-2">
                                         <div class="relative overflow-hidden">
-                                            <img src="https://picsum.photos/seed/project1/800/600" alt="智能视觉分析系统" class="w-full h-full object-cover">
-                                            <div class="absolute inset-0 bg-gradient-to-r from-darker to-transparent md:bg-gradient-to-l"></div>
-                                            <div class="absolute top-6 left-6 md:left-auto md:right-6">
-                                                <span class="px-3 py-1 bg-primary/90 text-white text-xs font-bold rounded-full">
-                                                    人工智能
-                                                </span>
+                                            <div class="w-full h-full bg-gray-600 flex items-center justify-center">
+                                                <p class="text-gray-300">正在加载项目数据...</p>
                                             </div>
                                         </div>
                                         <div class="p-8">
-                                            <h3 class="text-2xl font-bold mb-4">智能视觉分析系统</h3>
+                                            <h3 class="text-2xl font-bold mb-4">正在加载...</h3>
                                             <p class="text-gray-300 mb-6">
-                                                基于深度学习的新一代视觉分析平台，能够实时处理多路视频流，实现目标检测、行为分析、异常预警等功能，广泛应用于智慧安防、智能交通等领域。
+                                                项目数据正在从数据库加载中，请稍候...
                                             </p>
-                                            
-                                            <div class="space-y-4 mb-6">
-                                                <div>
-                                                    <div class="flex justify-between mb-1">
-                                                        <span class="text-sm">项目进度</span>
-                                                        <span class="text-sm font-medium text-primary">85%</span>
-                                                    </div>
-                                                    <div class="w-full bg-dark rounded-full h-2">
-                                                        <div class="bg-primary h-2 rounded-full" style="width: 85%"></div>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div class="grid grid-cols-2 gap-4 text-sm">
-                                                    <div>
-                                                        <span class="text-gray-400">起止时间</span>
-                                                        <p>2022.03 - 2023.12</p>
-                                                    </div>
-                                                    <div>
-                                                        <span class="text-gray-400">项目经费</span>
-                                                        <p>¥2,800,000</p>
-                                                    </div>
-                                                    <div>
-                                                        <span class="text-gray-400">负责人</span>
-                                                        <p>李教授</p>
-                                                    </div>
-                                                    <div>
-                                                        <span class="text-gray-400">参与人员</span>
-                                                        <p>12人</p>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            
-                                            <button class="contact-btn px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all duration-300 font-medium" 
-                                                data-contact-name="李教授" 
-                                                data-contact-email="li@acmlab.edu.cn" 
-                                                data-contact-phone="138-1234-5678"
-                                                data-contact-wechat="li_professor_2024"
-                                                data-project-title="AI驱动的智能推荐系统">
-                                                联系项目负责人
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <!-- 项目2 -->
-                            <div class="project-slide w-full flex-shrink-0">
-                                <div class="bg-darker rounded-2xl border border-primary/20 overflow-hidden">
-                                    <div class="grid md:grid-cols-2">
-                                        <div class="relative overflow-hidden">
-                                            <img src="https://picsum.photos/seed/project2/800/600" alt="联邦学习隐私计算平台" class="w-full h-full object-cover">
-                                            <div class="absolute inset-0 bg-gradient-to-r from-darker to-transparent md:bg-gradient-to-l"></div>
-                                            <div class="absolute top-6 left-6 md:left-auto md:right-6">
-                                                <span class="px-3 py-1 bg-secondary/90 text-darker text-xs font-bold rounded-full">
-                                                    大数据
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div class="p-8">
-                                            <h3 class="text-2xl font-bold mb-4">联邦学习隐私计算平台</h3>
-                                            <p class="text-gray-300 mb-6">
-                                                基于联邦学习技术的隐私保护计算平台，实现数据"可用不可见"，解决数据孤岛问题，为医疗、金融等敏感数据领域提供安全的数据协作解决方案。
-                                            </p>
-                                            
-                                            <div class="space-y-4 mb-6">
-                                                <div>
-                                                    <div class="flex justify-between mb-1">
-                                                        <span class="text-sm">项目进度</span>
-                                                        <span class="text-sm font-medium text-secondary">70%</span>
-                                                    </div>
-                                                    <div class="w-full bg-dark rounded-full h-2">
-                                                        <div class="bg-secondary h-2 rounded-full" style="width: 70%"></div>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div class="grid grid-cols-2 gap-4 text-sm">
-                                                    <div>
-                                                        <span class="text-gray-400">起止时间</span>
-                                                        <p>2023.01 - 2024.06</p>
-                                                    </div>
-                                                    <div>
-                                                        <span class="text-gray-400">项目经费</span>
-                                                        <p>¥3,200,000</p>
-                                                    </div>
-                                                    <div>
-                                                        <span class="text-gray-400">负责人</span>
-                                                        <p>王教授</p>
-                                                    </div>
-                                                    <div>
-                                                        <span class="text-gray-400">参与人员</span>
-                                                        <p>15人</p>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            
-                                            <button class="contact-btn px-6 py-3 bg-secondary text-darker rounded-lg hover:bg-secondary/90 transition-all duration-300 font-medium" 
-                                                data-contact-name="王教授" 
-                                                data-contact-email="wang@acmlab.edu.cn" 
-                                                data-contact-phone="139-8765-4321"
-                                                data-contact-wechat="wang_prof_ai"
-                                                data-project-title="联邦学习隐私计算平台">
-                                                联系项目负责人
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <!-- 项目3 -->
-                            <div class="project-slide w-full flex-shrink-0">
-                                <div class="bg-darker rounded-2xl border border-primary/20 overflow-hidden">
-                                    <div class="grid md:grid-cols-2">
-                                        <div class="relative overflow-hidden">
-                                            <img src="https://picsum.photos/seed/project3/800/600" alt="工业物联网智能监控系统" class="w-full h-full object-cover">
-                                            <div class="absolute inset-0 bg-gradient-to-r from-darker to-transparent md:bg-gradient-to-l"></div>
-                                            <div class="absolute top-6 left-6 md:left-auto md:right-6">
-                                                <span class="px-3 py-1 bg-accent/90 text-white text-xs font-bold rounded-full">
-                                                    物联网
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div class="p-8">
-                                            <h3 class="text-2xl font-bold mb-4">工业物联网智能监控系统</h3>
-                                            <p class="text-gray-300 mb-6">
-                                                面向智能制造的物联网监控系统，通过边缘计算+云计算架构，实现设备状态监测、故障预警和能效优化，为工业4.0提供关键技术支撑。
-                                            </p>
-                                            
-                                            <div class="space-y-4 mb-6">
-                                                <div>
-                                                    <div class="flex justify-between mb-1">
-                                                        <span class="text-sm">项目进度</span>
-                                                        <span class="text-sm font-medium text-accent">92%</span>
-                                                    </div>
-                                                    <div class="w-full bg-dark rounded-full h-2">
-                                                        <div class="bg-accent h-2 rounded-full" style="width: 92%"></div>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div class="grid grid-cols-2 gap-4 text-sm">
-                                                    <div>
-                                                        <span class="text-gray-400">起止时间</span>
-                                                        <p>2022.09 - 2023.12</p>
-                                                    </div>
-                                                    <div>
-                                                        <span class="text-gray-400">项目经费</span>
-                                                        <p>¥1,800,000</p>
-                                                    </div>
-                                                    <div>
-                                                        <span class="text-gray-400">负责人</span>
-                                                        <p>张教授</p>
-                                                    </div>
-                                                    <div>
-                                                        <span class="text-gray-400">参与人员</span>
-                                                        <p>10人</p>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            
-                                            <button class="contact-btn px-6 py-3 bg-accent text-white rounded-lg hover:bg-accent/90 transition-all duration-300 font-medium" 
-                                                data-contact-name="张教授" 
-                                                data-contact-email="zhang@acmlab.edu.cn" 
-                                                data-contact-phone="137-9999-8888"
-                                                data-contact-wechat="zhang_iot_expert"
-                                                data-project-title="工业物联网智能监控系统">
-                                                联系项目负责人
-                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -1029,9 +995,7 @@
                     
                     <!-- 轮播指示器 -->
                     <div class="flex justify-center mt-8 gap-2" id="carouselIndicators">
-                        <button class="carousel-indicator w-3 h-3 rounded-full bg-primary transition-all duration-300" data-slide="0"></button>
-                        <button class="carousel-indicator w-3 h-3 rounded-full bg-dark border border-primary/30 hover:bg-primary/20 transition-all duration-300" data-slide="1"></button>
-                        <button class="carousel-indicator w-3 h-3 rounded-full bg-dark border border-primary/30 hover:bg-primary/20 transition-all duration-300" data-slide="2"></button>
+                        <!-- 动态生成的轮播指示器将在这里显示 -->
                     </div>
                 </div>
             </div>
@@ -1041,86 +1005,76 @@
         <section class="py-16">
             <div class="container mx-auto px-4">
                 <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">
-                    算法<span class="text-secondary">竞赛</span>
+                    知识<span class="text-secondary">产权</span>
                 </h2>
                 
-                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-                    <!-- 项目1 -->
-                    <div class="project-card bg-darker rounded-xl border border-primary/20 overflow-hidden">
-                        <div class="relative h-48">
-                            <img src="https://picsum.photos/seed/project2/600/400" alt="联邦学习隐私计算平台" class="w-full h-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-darker to-transparent"></div>
-                            <div class="absolute top-4 left-4 bg-secondary/90 text-darker text-xs font-bold px-3 py-1 rounded-full">
-                                大数据
-                            </div>
-                        </div>
-                        <div class="p-6">
-                            <h3 class="text-xl font-bold mb-3">联邦学习隐私计算平台</h3>
-                            <p class="text-gray-300 text-sm mb-4 line-clamp-3">
-                                基于联邦学习技术的隐私保护计算平台，实现数据"可用不可见"，解决数据孤岛问题，适用于医疗、金融等敏感数据领域。
-                            </p>
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center gap-1 text-xs text-gray-400">
-                                    <i class="fa fa-calendar"></i>
-                                    <span>2023.01 - 2024.06</span>
-                                </div>
-                                <span class="text-xs px-2 py-1 bg-primary/20 text-primary rounded-full">进行中</span>
-                            </div>
-                        </div>
+                <!-- 动态加载的知识产权卡片容器 -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto" id="intellectualPropertiesContainer">
+                    <!-- 动态加载的知识产权数据将在这里显示 -->
+                    <div class="text-center text-gray-300 col-span-full">
+                        <i class="fa fa-spinner fa-spin text-2xl mb-2"></i>
+                        <p>加载中...</p>
+                    </div>
+                </div>
+                
+                <!-- 知识产权分页控件 -->
+                <div class="flex justify-center items-center mt-8 gap-4" id="intellectualPropertiesPagination" style="display: none;">
+                    <button class="pagination-btn prev-btn" disabled>
+                        <i class="fa fa-angle-left"></i>
+                        <span class="ml-1">上一页</span>
+                    </button>
+                    
+                    <div class="pagination-info">
+                        <span class="current-page">1</span>
+                        <span class="mx-2">/</span>
+                        <span class="total-pages">1</span>
                     </div>
                     
-                    <!-- 项目2 -->
-                    <div class="project-card bg-darker rounded-xl border border-primary/20 overflow-hidden">
-                        <div class="relative h-48">
-                            <img src="https://picsum.photos/seed/project3/600/400" alt="工业物联网智能监控系统" class="w-full h-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-darker to-transparent"></div>
-                            <div class="absolute top-4 left-4 bg-accent/90 text-white text-xs font-bold px-3 py-1 rounded-full">
-                                物联网
-                            </div>
-                        </div>
-                        <div class="p-6">
-                            <h3 class="text-xl font-bold mb-3">工业物联网智能监控系统</h3>
-                            <p class="text-gray-300 text-sm mb-4 line-clamp-3">
-                                面向智能制造的物联网监控系统，通过边缘计算+云计算架构，实现设备状态监测、故障预警和能效优化。
-                            </p>
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center gap-1 text-xs text-gray-400">
-                                    <i class="fa fa-calendar"></i>
-                                    <span>2022.09 - 2023.12</span>
-                                </div>
-                                <span class="text-xs px-2 py-1 bg-primary/20 text-primary rounded-full">进行中</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- 项目3 -->
-                    <div class="project-card bg-darker rounded-xl border border-primary/20 overflow-hidden">
-                        <div class="relative h-48">
-                            <img src="https://picsum.photos/seed/project4/600/400" alt="基于区块链的可信数据交换平台" class="w-full h-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-darker to-transparent"></div>
-                            <div class="absolute top-4 left-4 bg-primary/90 text-white text-xs font-bold px-3 py-1 rounded-full">
-                                区块链
-                            </div>
-                        </div>
-                        <div class="p-6">
-                            <h3 class="text-xl font-bold mb-3">区块链可信数据交换平台</h3>
-                            <p class="text-gray-300 text-sm mb-4 line-clamp-3">
-                                基于联盟链技术构建的可信数据交换基础设施，提供数据确权、溯源和安全共享功能，已在政务数据共享中试点应用。
-                            </p>
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center gap-1 text-xs text-gray-400">
-                                    <i class="fa fa-calendar"></i>
-                                    <span>2021.11 - 2023.06</span>
-                                </div>
-                                <span class="text-xs px-2 py-1 bg-secondary/20 text-secondary rounded-full">已结题</span>
-                            </div>
-                        </div>
-                    </div>
+                    <button class="pagination-btn next-btn">
+                        <span class="mr-1">下一页</span>
+                        <i class="fa fa-angle-right"></i>
+                    </button>
                 </div>
             </div>
         </section>
 
-        
+          <!-- 校企合作项目展示 -->
+          <section class="py-16">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">
+                    校企<span class="text-secondary">合作</span>
+                </h2>
+                
+                <!-- 动态加载的校企合作卡片容器 -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto" id="enterpriseCooperationsContainer">
+                    <!-- 动态加载的校企合作数据将在这里显示 -->
+                    <div class="text-center text-gray-300 col-span-full">
+                        <i class="fa fa-spinner fa-spin text-2xl mb-2"></i>
+                        <p>加载中...</p>
+                    </div>
+                </div>
+                
+                <!-- 校企合作分页控件 -->
+                <div class="flex justify-center items-center mt-8 gap-4" id="enterpriseCooperationsPagination" style="display: none;">
+                    <button class="pagination-btn prev-btn" disabled>
+                        <i class="fa fa-angle-left"></i>
+                        <span class="ml-1">上一页</span>
+                    </button>
+                    
+                    <div class="pagination-info">
+                        <span class="current-page">1</span>
+                        <span class="mx-2">/</span>
+                        <span class="total-pages">1</span>
+                    </div>
+                    
+                    <button class="pagination-btn next-btn">
+                        <span class="mr-1">下一页</span>
+                        <i class="fa fa-angle-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
         <!-- 项目成果与荣誉（部分） -->
         <section class="py-16">
             <div class="container mx-auto px-4">
@@ -1183,11 +1137,10 @@
     <a href="/" class="footer-logo">ACM实验室</a>
     
     <div class="footer-links">
-        <a href="/introduction" class="footer-link">实验室简介</a>
-        <a href="/charter" class="footer-link">实验室章程</a>
+        <a href="/introduction" class="footer-link">概况</a>
         <a href="/team" class="footer-link">团队</a>
-        <a href="/paper" class="footer-link">论文</a>
         <a href="/algorithm" class="footer-link">算法</a>
+        <a href="/paper" class="footer-link">论文</a>
         <a href="/innovation" class="footer-link">科创</a>
         <a href="/dynamic" class="footer-link">动态</a>
         <a href="/algorithm-recruitment" class="footer-link">算法组招生</a>
@@ -1196,8 +1149,8 @@
     
             <div class="footer-social">
             <a href="#" class="social-icon" title="微信"><i class="fab fa-weixin"></i></a>
-            <a href="https://s1.imagehub.cc/images/2025/08/22/9315640750c8f60ec4617fdb9c250c51.jpg" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
-            <a href="https://s1.imagehub.cc/images/2025/08/22/45dc27e11b83feb736e0567c91bc4488.jpg" class="social-icon" title="小红书"><i class="fab fa-heart"></i></a>
+            <a href="https://s1.imagehub.cc/images/2025/08/28/d80fe4abf0cd9a20fde76c7a3d5849a8.png" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
+            <a href="https://s1.imagehub.cc/images/2025/08/28/4859e46f5945f5d8210456ecc89f7494.jpeg" class="social-icon" title="小红书"><i class="fas fa-book-open"></i></a>
             <a href="#" class="social-icon" title="GitHub"><i class="fab fa-github"></i></a>
         <a href="https://mp.weixin.qq.com/s/your-wechat-official-account" class="social-icon" title="微信公众号"><i class="fas fa-newspaper"></i></a>
         <a href="https://space.bilibili.com/1599858052?spm_id_from=333.788.upinfo.head.click" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
@@ -1241,50 +1194,106 @@
             gsap.registerPlugin(ScrollTrigger);
         }
 
-        // 项目轮播功能
-        class ProjectCarousel {
+        // 大学生创新创业训练计划轮播器功能
+        class TrainingProjectCarousel {
             constructor() {
-                this.carousel = document.getElementById('projectCarousel');
-                this.wrapper = document.getElementById('carouselWrapper');
-                this.slides = document.querySelectorAll('.project-slide');
-                this.indicators = document.querySelectorAll('.carousel-indicator');
-                this.prevBtn = document.querySelector('.prev-btn');
-                this.nextBtn = document.querySelector('.next-btn');
+                this.carousel = null;
+                this.wrapper = null;
+                this.slides = [];
+                this.indicators = [];
+                this.prevBtn = null;
+                this.nextBtn = null;
                 
                 this.currentSlide = 0;
-                this.totalSlides = this.slides.length;
+                this.totalSlides = 0;
                 this.autoPlayInterval = null;
                 
-                this.init();
+                // 延迟初始化，等待动态内容加载
+                this.initialized = false;
             }
             
             init() {
+                // 重新获取DOM元素（在动态内容加载后）
+                this.carousel = document.getElementById('projectCarousel');
+                this.wrapper = document.getElementById('carouselWrapper');
+                this.slides = document.querySelectorAll('#projectCarousel .project-slide');
+                this.indicators = document.querySelectorAll('#carouselIndicators .carousel-indicator');
+                this.prevBtn = document.querySelector('#projectCarousel .prev-btn');
+                this.nextBtn = document.querySelector('#projectCarousel .next-btn');
+                
+                this.totalSlides = this.slides.length;
+                
+                if (!this.carousel || !this.wrapper || this.totalSlides === 0) {
+                    console.log('⚠️ 大学生创新创业训练计划轮播器初始化失败，等待数据加载');
+                    return false;
+                }
+                
+                console.log(`✅ 大学生创新创业训练计划轮播器初始化成功，共${this.totalSlides}个项目`);
+                
+                // 清除之前的事件监听器
+                if (this.initialized) {
+                    this.removeEventListeners();
+                }
+                
                 // 绑定事件
-                this.prevBtn.addEventListener('click', () => this.previousSlide());
-                this.nextBtn.addEventListener('click', () => this.nextSlide());
+                this.bindEventListeners();
+                
+                // 重置到第一张
+                this.currentSlide = 0;
+                this.updateCarousel();
+                
+                // 初始化时延迟调整高度，确保DOM已渲染
+                setTimeout(() => {
+                    this.adjustContainerHeight();
+                }, 100);
+                
+                // 启动自动播放
+                this.startAutoPlay();
+                
+                this.initialized = true;
+                return true;
+            }
+            
+            bindEventListeners() {
+                if (this.prevBtn) {
+                    this.prevBtn.addEventListener('click', this.previousSlide.bind(this));
+                }
+                if (this.nextBtn) {
+                    this.nextBtn.addEventListener('click', this.nextSlide.bind(this));
+                }
                 
                 // 指示器点击事件
                 this.indicators.forEach((indicator, index) => {
                     indicator.addEventListener('click', () => this.goToSlide(index));
                 });
                 
-                // 自动播放
-                this.startAutoPlay();
+                // 鼠标悬停控制
+                if (this.carousel) {
+                    this.carousel.addEventListener('mouseenter', this.stopAutoPlay.bind(this));
+                    this.carousel.addEventListener('mouseleave', this.startAutoPlay.bind(this));
+                }
                 
-                // 鼠标悬停时暂停自动播放
-                this.carousel.addEventListener('mouseenter', () => this.stopAutoPlay());
-                this.carousel.addEventListener('mouseleave', () => this.startAutoPlay());
-                
-                // 键盘控制
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'ArrowLeft') this.previousSlide();
-                    if (e.key === 'ArrowRight') this.nextSlide();
-                });
+                // 窗口大小改变时重新调整高度
+                window.addEventListener('resize', this.debounce(() => {
+                    this.adjustContainerHeight();
+                }, 250));
+            }
+            
+            removeEventListeners() {
+                // 移除事件监听器防止重复绑定
+                if (this.prevBtn) {
+                    this.prevBtn.removeEventListener('click', this.previousSlide.bind(this));
+                }
+                if (this.nextBtn) {
+                    this.nextBtn.removeEventListener('click', this.nextSlide.bind(this));
+                }
             }
             
             goToSlide(index) {
-                this.currentSlide = index;
-                this.updateCarousel();
+                if (index >= 0 && index < this.totalSlides) {
+                    this.currentSlide = index;
+                    this.updateCarousel();
+                }
             }
             
             nextSlide() {
@@ -1298,6 +1307,8 @@
             }
             
             updateCarousel() {
+                if (!this.wrapper || this.totalSlides === 0) return;
+                
                 // 移动轮播容器
                 const translateX = -this.currentSlide * 100;
                 this.wrapper.style.transform = `translateX(${translateX}%)`;
@@ -1312,13 +1323,77 @@
                         indicator.classList.add('bg-dark', 'border-primary/30');
                     }
                 });
+                
+                // 计算并设置容器高度
+                this.adjustContainerHeight();
+            }
+            
+            // 动态调整容器高度的方法
+            adjustContainerHeight() {
+                if (!this.carousel || !this.slides || this.slides.length === 0) return;
+                
+                // 获取当前显示的卡片
+                const currentSlide = this.slides[this.currentSlide];
+                if (!currentSlide) return;
+                
+                // 使用requestAnimationFrame确保DOM已更新
+                requestAnimationFrame(() => {
+                    // 临时移除过渡效果，避免计算时的干扰
+                    const originalTransition = this.carousel.style.transition;
+                    this.carousel.style.transition = 'none';
+                    
+                    // 获取当前卡片内容的实际高度
+                    const slideContent = currentSlide.querySelector('.bg-darker');
+                    if (!slideContent) return;
+                    
+                    // 计算内容的自然高度
+                    const contentHeight = slideContent.scrollHeight;
+                    
+                    // 根据屏幕尺寸设置不同的最小和最大高度
+                    let minHeight = 400;
+                    let maxHeight = 800;
+                    
+                    if (window.innerWidth <= 480) {
+                        minHeight = 300;
+                        maxHeight = 600;
+                    } else if (window.innerWidth <= 768) {
+                        minHeight = 350;
+                        maxHeight = 700;
+                    }
+                    
+                    // 考虑padding和margin
+                    const targetHeight = Math.min(Math.max(contentHeight + 20, minHeight), maxHeight);
+                    
+                    console.log(`📏 调整容器高度: 卡片${this.currentSlide + 1} 内容高度=${contentHeight}px, 目标高度=${targetHeight}px (屏幕宽度=${window.innerWidth}px, 最小高度=${minHeight}px)`);
+                    
+                    // 延迟一帧恢复过渡效果并设置高度
+                    requestAnimationFrame(() => {
+                        this.carousel.style.transition = originalTransition || 'height 0.5s ease-in-out';
+                        this.carousel.style.height = `${targetHeight}px`;
+                    });
+                });
+            }
+            
+            // 防抖函数
+            debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
             }
             
             startAutoPlay() {
                 this.stopAutoPlay();
-                this.autoPlayInterval = setInterval(() => {
-                    this.nextSlide();
-                }, 5000); // 5秒自动切换
+                if (this.totalSlides > 1) {
+                    this.autoPlayInterval = setInterval(() => {
+                        this.nextSlide();
+                    }, 5000); // 5秒自动切换
+                }
             }
             
             stopAutoPlay() {
@@ -1326,6 +1401,29 @@
                     clearInterval(this.autoPlayInterval);
                     this.autoPlayInterval = null;
                 }
+            }
+            
+            // 重新初始化（在数据加载后调用）
+            reinit() {
+                this.stopAutoPlay();
+                return this.init();
+            }
+            
+            // 调试功能：显示当前容器信息
+            debugContainerInfo() {
+                if (!this.carousel || !this.slides) return;
+                
+                const currentSlide = this.slides[this.currentSlide];
+                const slideContent = currentSlide?.querySelector('.bg-darker');
+                
+                console.log('🔍 轮播容器调试信息:', {
+                    当前卡片: this.currentSlide + 1,
+                    总卡片数: this.totalSlides,
+                    容器高度: this.carousel.style.height,
+                    内容高度: slideContent?.scrollHeight + 'px',
+                    屏幕宽度: window.innerWidth + 'px',
+                    容器类名: this.carousel.className
+                });
             }
         }
         
@@ -1618,7 +1716,6 @@
         function showLoadingState() {
             const containers = [
                 'projectStatsContainer',
-                'projectFieldsContainer', 
                 'achievementsContainer'
             ];
             
@@ -1665,18 +1762,22 @@
                 };
                 
                 // 并行加载所有数据
-                const [statsRes, fieldsRes, achievementsRes, carouselRes] = await Promise.all([
+                const [statsRes, achievementsRes, carouselRes, trainingProjectsRes, intellectualPropertiesRes, enterpriseCooperationsRes] = await Promise.all([
                     fetchWithTimeout(`/api/innovation/frontend/stats${timestamp}`),
-                    fetchWithTimeout(`/api/innovation/frontend/fields${timestamp}`),
                     fetchWithTimeout(`/api/innovation/frontend/achievements${timestamp}`),
-                    fetchWithTimeout(`/api/innovation/frontend/carousel${timestamp}`)
+                    fetchWithTimeout(`/api/innovation/frontend/carousel${timestamp}`),
+                    fetchWithTimeout(`/api/innovation/frontend/training-projects${timestamp}`),
+                    fetchWithTimeout(`/api/innovation/frontend/intellectual-properties${timestamp}`),
+                    fetchWithTimeout(`/api/innovation/frontend/enterprise-cooperations${timestamp}`)
                 ]);
 
                 console.log('API响应状态:', {
                     stats: statsRes.status,
-                    fields: fieldsRes.status,
                     achievements: achievementsRes.status,
-                    carousel: carouselRes.status
+                    carousel: carouselRes.status,
+                    trainingProjects: trainingProjectsRes.status,
+                    intellectualProperties: intellectualPropertiesRes.status,
+                    enterpriseCooperations: enterpriseCooperationsRes.status
                 });
 
                 // 加载项目统计
@@ -1697,23 +1798,7 @@
                     `;
                 }
 
-                // 加载项目领域分布
-                if (fieldsRes.ok) {
-                    const fieldsData = await fieldsRes.json();
-                    console.log('项目领域数据:', fieldsData);
-                    renderProjectFields(fieldsData);
-                } else {
-                    console.error('项目领域加载失败:', fieldsRes.status, await fieldsRes.text());
-                    document.getElementById('projectFieldsContainer').innerHTML = `
-                        <div class="text-center text-gray-300">
-                            <i class="fa fa-exclamation-triangle text-2xl mb-2"></i>
-                            <p>项目领域数据加载失败</p>
-                            <button onclick="loadInnovationData(true)" class="mt-2 px-4 py-2 bg-primary text-white rounded hover:bg-primary/90 transition-colors">
-                                重试
-                            </button>
-                        </div>
-                    `;
-                }
+
 
                 // 加载成果与荣誉
                 if (achievementsRes.ok) {
@@ -1741,6 +1826,36 @@
                 } else {
                     console.error('轮播图加载失败:', carouselRes.status, await carouselRes.text());
                     renderCarousel([]); // 渲染空轮播图
+                }
+
+                // 加载大学生创新创业训练计划
+                if (trainingProjectsRes.ok) {
+                    const trainingProjectsData = await trainingProjectsRes.json();
+                    console.log('大学生创新创业训练计划数据:', trainingProjectsData);
+                    renderTrainingProjects(trainingProjectsData);
+                } else {
+                    console.error('大学生创新创业训练计划加载失败:', trainingProjectsRes.status, await trainingProjectsRes.text());
+                    renderTrainingProjects([]); // 渲染空数据
+                }
+
+                // 加载知识产权
+                if (intellectualPropertiesRes.ok) {
+                    const intellectualPropertiesData = await intellectualPropertiesRes.json();
+                    console.log('知识产权数据:', intellectualPropertiesData);
+                    renderIntellectualProperties(intellectualPropertiesData);
+                } else {
+                    console.error('知识产权加载失败:', intellectualPropertiesRes.status, await intellectualPropertiesRes.text());
+                    renderIntellectualProperties([]); // 渲染空数据
+                }
+
+                // 加载校企合作
+                if (enterpriseCooperationsRes.ok) {
+                    const enterpriseCooperationsData = await enterpriseCooperationsRes.json();
+                    console.log('校企合作数据:', enterpriseCooperationsData);
+                    renderEnterpriseCooperations(enterpriseCooperationsData);
+                } else {
+                    console.error('校企合作加载失败:', enterpriseCooperationsRes.status, await enterpriseCooperationsRes.text());
+                    renderEnterpriseCooperations([]); // 渲染空数据
                 }
                 
                 // 数据加载完成，隐藏加载状态
@@ -1770,15 +1885,7 @@
                         </button>
                     </div>
                 `;
-                document.getElementById('projectFieldsContainer').innerHTML = `
-                    <div class="text-center text-gray-300">
-                        <i class="fa fa-exclamation-triangle text-2xl mb-2"></i>
-                        <p>${errorMessage}</p>
-                        <button onclick="loadInnovationData(true)" class="mt-2 px-4 py-2 bg-primary text-white rounded hover:bg-primary/90 transition-colors">
-                            重试
-                        </button>
-                    </div>
-                `;
+
                 document.getElementById('achievementsContainer').innerHTML = `
                     <div class="text-center text-gray-300 col-span-full">
                         <i class="fa fa-exclamation-triangle text-2xl mb-2"></i>
@@ -1789,6 +1896,9 @@
                     </div>
                 `;
                 renderCarousel([]);
+                renderTrainingProjects([]);
+                renderIntellectualProperties([]);
+                renderEnterpriseCooperations([]);
                 
                 // 显示错误通知
                 if (typeof showNotification === 'function') {
@@ -1818,32 +1928,7 @@
             `).join('');
         }
 
-        // 渲染项目领域分布
-        function renderProjectFields(data) {
-            const container = document.getElementById('projectFieldsContainer');
-            if (!data || data.length === 0) {
-                container.innerHTML = '<div class="text-center text-gray-300">暂无领域数据</div>';
-                return;
-            }
 
-            container.innerHTML = data.map(field => {
-                const strokeDashoffset = 283 - (283 * field.percentage / 100);
-                return `
-                    <div class="flex flex-col items-center w-40 sm:w-44 md:w-48">
-                        <div class="relative mb-4">
-                            <svg class="w-32 h-32" viewBox="0 0 100 100">
-                                <circle cx="50" cy="50" r="45" fill="none" stroke="#1A1A1A" stroke-width="10"/>
-                                <circle class="progress-ring-circle" cx="50" cy="50" r="45" fill="none" stroke="${field.color}" stroke-width="10" stroke-dasharray="283" stroke-dashoffset="${strokeDashoffset}"/>
-                            </svg>
-                            <div class="absolute inset-0 flex items-center justify-center">
-                                <span class="text-2xl font-bold">${field.percentage}%</span>
-                            </div>
-                        </div>
-                        <p class="text-center">${field.name}</p>
-                    </div>
-                `;
-            }).join('');
-        }
 
         // 渲染成果与荣誉
         function renderAchievements(data) {
@@ -1983,6 +2068,466 @@
                 initCarousel();
             }, 200);
         }
+
+        // 渲染大学生创新创业训练计划
+        function renderTrainingProjects(data) {
+            console.log('开始渲染大学生创新创业训练计划，数据条数:', data ? data.length : 0);
+            console.log('大学生创新创业训练计划数据详情:', data);
+            
+            // 找到轮播容器
+            const carouselWrapper = document.getElementById('carouselWrapper');
+            if (!carouselWrapper) {
+                console.error('❌ 未找到大学生创新创业训练计划轮播容器');
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                carouselWrapper.innerHTML = `
+                    <div class="project-slide w-full flex-shrink-0">
+                        <div class="bg-darker rounded-2xl border border-primary/20 overflow-hidden">
+                            <div class="grid md:grid-cols-2">
+                                <div class="relative overflow-hidden">
+                                    <div class="w-full h-full bg-gray-600 flex items-center justify-center">
+                                        <p class="text-gray-300">暂无项目图片</p>
+                                    </div>
+                                </div>
+                                <div class="p-8">
+                                    <h3 class="text-2xl font-bold mb-4">暂无项目数据</h3>
+                                    <p class="text-gray-300 mb-6">
+                                        当前没有大学生创新创业训练计划项目数据，请在管理后台添加项目信息。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                console.log('大学生创新创业训练计划数据为空，显示默认内容');
+                return;
+            }
+
+            // 渲染项目轮播
+            carouselWrapper.innerHTML = data.map((project, index) => {
+                const imageUrl = project.image_display_url || project.image_url || `https://picsum.photos/seed/project${index + 1}/800/600`;
+                const progress = project.progress || 0;
+                const startDate = project.start_date ? new Date(project.start_date).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit' }) : '';
+                const endDate = project.end_date ? new Date(project.end_date).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit' }) : '';
+                const dateRange = startDate && endDate ? `${startDate} - ${endDate}` : '时间待定';
+                
+                // 根据类别设置不同的颜色
+                let categoryColor = 'bg-primary/90';
+                let progressColor = 'bg-primary';
+                let buttonClass = 'bg-primary';
+                
+                switch(project.category) {
+                    case '人工智能':
+                        categoryColor = 'bg-primary/90';
+                        progressColor = 'bg-primary';
+                        buttonClass = 'bg-primary';
+                        break;
+                    case '大数据':
+                        categoryColor = 'bg-secondary/90';
+                        progressColor = 'bg-secondary';
+                        buttonClass = 'bg-secondary text-darker';
+                        break;
+                    case '物联网':
+                        categoryColor = 'bg-accent/90';
+                        progressColor = 'bg-accent';
+                        buttonClass = 'bg-accent';
+                        break;
+                    case '区块链':
+                        categoryColor = 'bg-primary/90';
+                        progressColor = 'bg-primary';
+                        buttonClass = 'bg-primary';
+                        break;
+                    default:
+                        categoryColor = 'bg-primary/90';
+                        progressColor = 'bg-primary';
+                        buttonClass = 'bg-primary';
+                }
+
+                return `
+                    <div class="project-slide w-full flex-shrink-0">
+                        <div class="bg-darker rounded-2xl border border-primary/20 overflow-hidden">
+                            <div class="grid md:grid-cols-2">
+                                <div class="relative overflow-hidden">
+                                    <img src="${imageUrl}" alt="${project.title}" class="w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-gradient-to-r from-darker to-transparent md:bg-gradient-to-l"></div>
+                                    <div class="absolute top-6 left-6 md:left-auto md:right-6">
+                                        <span class="px-3 py-1 ${categoryColor} text-white text-xs font-bold rounded-full">
+                                            ${project.category || '未分类'}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="p-8">
+                                    <h3 class="text-2xl font-bold mb-4">${project.title}</h3>
+                                    <p class="text-gray-300 mb-6">
+                                        ${project.description || '暂无项目描述'}
+                                    </p>
+                                    
+                                    <div class="space-y-4 mb-6">
+                                        <div>
+                                            <div class="flex justify-between mb-1">
+                                                <span class="text-sm">项目进度</span>
+                                                <span class="text-sm font-medium text-primary">${progress}%</span>
+                                            </div>
+                                            <div class="w-full bg-dark rounded-full h-2">
+                                                <div class="${progressColor} h-2 rounded-full" style="width: ${progress}%"></div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="grid grid-cols-2 gap-4 text-sm">
+                                            <div>
+                                                <span class="text-gray-400">起止时间</span>
+                                                <p>${dateRange}</p>
+                                            </div>
+                                            <div>
+                                                <span class="text-gray-400">项目经费</span>
+                                                <p>${project.budget || '待定'}</p>
+                                            </div>
+                                            <div>
+                                                <span class="text-gray-400">负责人</span>
+                                                <p>${project.leader || '待指定'}</p>
+                                            </div>
+                                            <div>
+                                                <span class="text-gray-400">参与人员</span>
+                                                <p>${project.members_count || 0}人</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <button class="contact-btn px-6 py-3 ${buttonClass} text-white rounded-lg hover:bg-primary/90 transition-all duration-300 font-medium" 
+                                        data-contact-name="${project.leader || '项目负责人'}" 
+                                        data-contact-email="${project.contact_email || 'contact@acmlab.edu.cn'}" 
+                                        data-contact-phone="${project.contact_phone || '联系电话待更新'}"
+                                        data-contact-wechat="${project.contact_wechat || '微信号待更新'}"
+                                        data-project-title="${project.title}">
+                                        联系项目负责人
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 更新轮播指示器
+            const carouselIndicators = document.getElementById('carouselIndicators');
+            if (carouselIndicators) {
+                carouselIndicators.innerHTML = data.map((_, index) => 
+                    `<button class="carousel-indicator w-3 h-3 rounded-full ${index === 0 ? 'bg-primary' : 'bg-dark border border-primary/30 hover:bg-primary/20'} transition-all duration-300" data-slide="${index}"></button>`
+                ).join('');
+            }
+
+            console.log('✅ 大学生创新创业训练计划渲染完成，项目数量:', data.length);
+            
+            // 重新初始化轮播器
+            setTimeout(() => {
+                if (window.trainingProjectCarousel) {
+                    window.trainingProjectCarousel.reinit();
+                    console.log('🔄 大学生创新创业训练计划轮播器已重新初始化');
+                }
+            }, 200);
+        }
+
+        // 分页管理器类
+        class PaginationManager {
+            constructor(containerId, paginationId, itemsPerPage = 6) {
+                this.containerId = containerId;
+                this.paginationId = paginationId;
+                this.itemsPerPage = itemsPerPage;
+                this.currentPage = 1;
+                this.totalPages = 1;
+                this.data = [];
+                this.renderFunction = null;
+                
+                this.initEventListeners();
+            }
+            
+            initEventListeners() {
+                // 获取分页控件元素
+                const pagination = document.getElementById(this.paginationId);
+                if (!pagination) return;
+                
+                const prevBtn = pagination.querySelector('.prev-btn');
+                const nextBtn = pagination.querySelector('.next-btn');
+                
+                if (prevBtn) {
+                    prevBtn.addEventListener('click', () => this.goToPage(this.currentPage - 1));
+                }
+                
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', () => this.goToPage(this.currentPage + 1));
+                }
+            }
+            
+            setData(data, renderFunction) {
+                this.data = data || [];
+                this.renderFunction = renderFunction;
+                this.totalPages = Math.ceil(this.data.length / this.itemsPerPage);
+                this.currentPage = 1;
+                
+                this.updatePagination();
+                this.renderCurrentPage();
+            }
+            
+            goToPage(page) {
+                if (page < 1 || page > this.totalPages) return;
+                
+                this.currentPage = page;
+                this.updatePagination();
+                this.renderCurrentPage();
+                
+                // 滚动到容器顶部
+                const container = document.getElementById(this.containerId);
+                if (container) {
+                    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+            
+            updatePagination() {
+                const pagination = document.getElementById(this.paginationId);
+                if (!pagination) return;
+                
+                const prevBtn = pagination.querySelector('.prev-btn');
+                const nextBtn = pagination.querySelector('.next-btn');
+                const currentPageSpan = pagination.querySelector('.current-page');
+                const totalPagesSpan = pagination.querySelector('.total-pages');
+                
+                // 更新按钮状态
+                if (prevBtn) {
+                    prevBtn.disabled = this.currentPage <= 1;
+                }
+                
+                if (nextBtn) {
+                    nextBtn.disabled = this.currentPage >= this.totalPages;
+                }
+                
+                // 更新页码显示
+                if (currentPageSpan) {
+                    currentPageSpan.textContent = this.currentPage;
+                }
+                
+                if (totalPagesSpan) {
+                    totalPagesSpan.textContent = this.totalPages;
+                }
+                
+                // 显示或隐藏分页控件
+                if (this.totalPages <= 1) {
+                    pagination.style.display = 'none';
+                } else {
+                    pagination.style.display = 'flex';
+                }
+            }
+            
+            renderCurrentPage() {
+                if (!this.renderFunction || !this.data.length) return;
+                
+                const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+                const endIndex = startIndex + this.itemsPerPage;
+                const pageData = this.data.slice(startIndex, endIndex);
+                
+                console.log(`📄 渲染第${this.currentPage}页，显示第${startIndex + 1}-${Math.min(endIndex, this.data.length)}条，共${this.data.length}条数据`);
+                
+                this.renderFunction(pageData, this.currentPage, this.totalPages);
+            }
+        }
+        
+        // 创建分页管理器实例
+        const intellectualPropertiesPagination = new PaginationManager('intellectualPropertiesContainer', 'intellectualPropertiesPagination', 6);
+        const enterpriseCooperationsPagination = new PaginationManager('enterpriseCooperationsContainer', 'enterpriseCooperationsPagination', 6);
+        
+        // 渲染知识产权
+        function renderIntellectualProperties(data) {
+            console.log('开始渲染知识产权，数据条数:', data ? data.length : 0);
+            console.log('知识产权数据详情:', data);
+            
+            const targetContainer = document.getElementById('intellectualPropertiesContainer');
+            if (!targetContainer) {
+                console.error('❌ 未找到知识产权容器');
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                targetContainer.innerHTML = `
+                    <div class="text-center text-gray-300 col-span-full">
+                        <i class="fa fa-folder-open text-4xl mb-4 opacity-50"></i>
+                        <h3 class="text-xl font-bold mb-2">暂无知识产权数据</h3>
+                        <p class="text-gray-400">当前没有知识产权数据，请在管理后台添加相关信息。</p>
+                    </div>
+                `;
+                
+                // 隐藏分页控件
+                const pagination = document.getElementById('intellectualPropertiesPagination');
+                if (pagination) pagination.style.display = 'none';
+                
+                console.log('知识产权数据为空，显示默认内容');
+                return;
+            }
+
+            // 设置分页数据和渲染函数
+            intellectualPropertiesPagination.setData(data, renderIntellectualPropertiesPage);
+        }
+        
+        // 渲染知识产权页面数据
+        function renderIntellectualPropertiesPage(pageData, currentPage, totalPages) {
+            const targetContainer = document.getElementById('intellectualPropertiesContainer');
+            if (!targetContainer) return;
+            
+            targetContainer.innerHTML = pageData.map((property, index) => {
+                const globalIndex = (currentPage - 1) * 6 + index;
+                const imageUrl = property.image_display_url || property.image_url || `https://picsum.photos/seed/property${globalIndex + 1}/600/400`;
+                
+                // 根据类型设置不同的标签颜色
+                let typeColor = 'bg-secondary/90 text-darker';
+                let statusColor = 'bg-primary/20 text-primary';
+                let statusText = '进行中';
+                
+                switch(property.type) {
+                    case 'patent':
+                        typeColor = 'bg-secondary/90 text-darker';
+                        break;
+                    case 'copyright':
+                        typeColor = 'bg-accent/90 text-white';
+                        break;
+                    case 'trademark':
+                        typeColor = 'bg-primary/90 text-white';
+                        break;
+                }
+
+                if (property.status === 'completed') {
+                    statusColor = 'bg-secondary/20 text-secondary';
+                    statusText = '已完成';
+                } else if (property.status === 'granted') {
+                    statusColor = 'bg-secondary/20 text-secondary';
+                    statusText = '已授权';
+                }
+
+                const applicationDate = property.application_date ? new Date(property.application_date).toLocaleDateString('zh-CN') : '';
+                const grantDate = property.grant_date ? new Date(property.grant_date).toLocaleDateString('zh-CN') : '';
+                const dateRange = applicationDate && grantDate ? `${applicationDate} - ${grantDate}` : applicationDate || '申请时间待定';
+
+                return `
+                    <div class="project-card bg-darker rounded-xl border border-primary/20 overflow-hidden" style="animation: fadeInUp 0.3s ease ${index * 0.1}s both;">
+                        <div class="relative h-48">
+                            <img src="${imageUrl}" alt="${property.title}" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-darker to-transparent"></div>
+                            <div class="absolute top-4 left-4 ${typeColor} text-xs font-bold px-3 py-1 rounded-full">
+                                ${property.type === 'patent' ? '专利' : property.type === 'copyright' ? '著作权' : property.type === 'trademark' ? '商标' : property.category || '其他'}
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-3">${property.title}</h3>
+                            <p class="text-gray-300 text-sm mb-4 line-clamp-3">
+                                ${property.description || '暂无描述'}
+                            </p>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center gap-1 text-xs text-gray-400">
+                                    <i class="fa fa-calendar"></i>
+                                    <span>${dateRange}</span>
+                                </div>
+                                <span class="text-xs px-2 py-1 ${statusColor} rounded-full">${statusText}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            console.log(`✅ 知识产权第${currentPage}页渲染完成，显示项目数量:`, pageData.length);
+        }
+
+        // 渲染校企合作
+        function renderEnterpriseCooperations(data) {
+            console.log('开始渲染校企合作，数据条数:', data ? data.length : 0);
+            console.log('校企合作数据详情:', data);
+            
+            const targetContainer = document.getElementById('enterpriseCooperationsContainer');
+            if (!targetContainer) {
+                console.error('❌ 未找到校企合作容器');
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                targetContainer.innerHTML = `
+                    <div class="text-center text-gray-300 col-span-full">
+                        <i class="fa fa-handshake-o text-4xl mb-4 opacity-50"></i>
+                        <h3 class="text-xl font-bold mb-2">暂无校企合作数据</h3>
+                        <p class="text-gray-400">当前没有校企合作项目数据，请在管理后台添加相关信息。</p>
+                    </div>
+                `;
+                
+                // 隐藏分页控件
+                const pagination = document.getElementById('enterpriseCooperationsPagination');
+                if (pagination) pagination.style.display = 'none';
+                
+                console.log('校企合作数据为空，显示默认内容');
+                return;
+            }
+
+            // 设置分页数据和渲染函数
+            enterpriseCooperationsPagination.setData(data, renderEnterpriseCooperationsPage);
+        }
+        
+        // 渲染校企合作页面数据
+        function renderEnterpriseCooperationsPage(pageData, currentPage, totalPages) {
+            const targetContainer = document.getElementById('enterpriseCooperationsContainer');
+            if (!targetContainer) return;
+            
+            targetContainer.innerHTML = pageData.map((cooperation, index) => {
+                const globalIndex = (currentPage - 1) * 6 + index;
+                const imageUrl = cooperation.image_display_url || cooperation.image_url || `https://picsum.photos/seed/cooperation${globalIndex + 1}/600/400`;
+                
+                // 根据合作企业设置不同的标签颜色
+                let enterpriseColor = 'bg-secondary/90 text-darker';
+                let statusColor = 'bg-primary/20 text-primary';
+                let statusText = '进行中';
+                
+                if (cooperation.enterprise_name) {
+                    if (cooperation.enterprise_name.includes('华为')) {
+                        enterpriseColor = 'bg-secondary/90 text-darker';
+                    } else if (cooperation.enterprise_name.includes('腾讯')) {
+                        enterpriseColor = 'bg-accent/90 text-white';
+                    } else if (cooperation.enterprise_name.includes('阿里')) {
+                        enterpriseColor = 'bg-primary/90 text-white';
+                    }
+                }
+
+                if (cooperation.status === 'completed') {
+                    statusColor = 'bg-secondary/20 text-secondary';
+                    statusText = '已结题';
+                }
+
+                const startDate = cooperation.start_date ? new Date(cooperation.start_date).toLocaleDateString('zh-CN') : '';
+                const endDate = cooperation.end_date ? new Date(cooperation.end_date).toLocaleDateString('zh-CN') : '';
+                const dateRange = startDate && endDate ? `${startDate} - ${endDate}` : startDate || '时间待定';
+
+                return `
+                    <div class="project-card bg-darker rounded-xl border border-primary/20 overflow-hidden" style="animation: fadeInUp 0.3s ease ${index * 0.1}s both;">
+                        <div class="relative h-48">
+                            <img src="${imageUrl}" alt="${cooperation.title}" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-darker to-transparent"></div>
+                            <div class="absolute top-4 left-4 ${enterpriseColor} text-xs font-bold px-3 py-1 rounded-full">
+                                ${cooperation.enterprise_name || '合作企业'}
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-3">${cooperation.title}</h3>
+                            <p class="text-gray-300 text-sm mb-4 line-clamp-3">
+                                ${cooperation.description || '暂无项目描述'}
+                            </p>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center gap-1 text-xs text-gray-400">
+                                    <i class="fa fa-calendar"></i>
+                                    <span>${dateRange}</span>
+                                </div>
+                                <span class="text-xs px-2 py-1 ${statusColor} rounded-full">${statusText}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            console.log(`✅ 校企合作第${currentPage}页渲染完成，显示项目数量:`, pageData.length);
+        }
         
         // 页面加载完成后初始化
         document.addEventListener('DOMContentLoaded', () => {
@@ -1993,7 +2538,17 @@
                 console.warn('setCurrentPage函数未定义，跳过页面设置');
             }
             
-            new ProjectCarousel();
+            // 初始化大学生创新创业训练计划轮播器
+            window.trainingProjectCarousel = new TrainingProjectCarousel();
+            
+            // 全局调试函数
+            window.debugTrainingCarousel = () => {
+                if (window.trainingProjectCarousel) {
+                    window.trainingProjectCarousel.debugContainerInfo();
+                    window.trainingProjectCarousel.adjustContainerHeight();
+                }
+            };
+            
             initContactFeature();
             
             // 加载动态数据
@@ -2112,6 +2667,6 @@
     </script>
     
     <!-- 访客统计追踪系统 -->
-    <script src="/static/js/analytics.js"></script>
+    <!-- 访问统计系统已移除 -->
 </body>
 </html>

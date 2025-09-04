@@ -12,7 +12,7 @@ body {
 }
 
 .main-content {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.05);
 }
 
 /* 消息提示系统 */
@@ -377,9 +377,9 @@ select option {
     <p>这里是后台主页管理系统，您可以管理团队核心领导、科创成果等内容，这些内容将实时显示在前端首页。</p>
 </div>
 
-<!-- 团队核心领导管理 -->
+<!-- 指导老师管理 -->
 <div class="card">
-    <h2 style="color: #ffffff; margin-bottom: 24px; font-size: 24px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">👥 团队核心领导管理</h2>
+    <h2 style="color: #ffffff; margin-bottom: 24px; font-size: 24px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">👨‍🏫 指导老师管理</h2>
     <div class="table-actions" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
         <div style="display:flex;gap:8px;align-items:center;">
             <input id="leaderSearchInput" type="text" placeholder="搜索姓名/职位..." style="padding:10px 14px;min-width:220px;">
@@ -390,7 +390,7 @@ select option {
             </select>
         </div>
         <div class="btn-group">
-            <button id="addLeaderBtn" class="btn btn-primary">➕ 新增领导</button>
+            <button id="addLeaderBtn" class="btn btn-primary">➕ 新增指导老师</button>
             <button id="saveLeaderOrderBtn" class="btn btn-success" style="display:none;">💾 保存排序</button>
         </div>
     </div>
@@ -447,12 +447,12 @@ select option {
     </div>
 </div>
 
-<!-- 弹窗：新增/编辑团队核心领导 -->
-<div id="leaderModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
-    <div class="modal-content" style="background:#fff;border-radius:8px;min-width:340px;max-width:640px;width:92vw;padding:16px 16px 8px;">
+<!-- 弹窗：新增/编辑指导老师 -->
+<div id="leaderModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-content" style="min-width:340px;max-width:640px;width:92vw;padding:16px 16px 8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h3 id="leaderModalTitle" style="margin:0;font-size:18px;">新增团队核心领导</h3>
-            <button id="leaderModalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
+            <h3 id="leaderModalTitle" style="margin:0;font-size:18px;color:#ffffff;">新增指导老师</h3>
+            <button id="leaderModalClose" class="btn" style="border:none;background:rgba(255,255,255,0.1);font-size:20px;cursor:pointer;color:#ffffff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">×</button>
         </div>
         <form id="leaderForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
             <input type="hidden" id="leaderId">
@@ -461,12 +461,12 @@ select option {
                 <input id="leaderNameInput" required>
             </label>
             <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>职位</span>
+                <span>职称</span>
                 <input id="leaderPositionInput" required>
             </label>
             <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
-                <span>个人简介</span>
-                <textarea id="leaderDescInput" rows="3" placeholder="个人简介（可选）"></textarea>
+                <span>研究方向</span>
+                <textarea id="leaderDescInput" rows="3" placeholder="研究方向（可选）"></textarea>
             </label>
             <label style="display:flex;flex-direction:column;gap:6px;">
                 <span>头像边框颜色</span>
@@ -508,11 +508,11 @@ select option {
 </div>
 
 <!-- 弹窗：新增/编辑科创成果 -->
-<div id="projectModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
-    <div class="modal-content" style="background:#fff;border-radius:8px;min-width:340px;max-width:720px;width:92vw;padding:16px 16px 8px;">
+<div id="projectModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-content" style="min-width:340px;max-width:720px;width:92vw;padding:16px 16px 8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h3 id="projectModalTitle" style="margin:0;font-size:18px;">新增科创成果</h3>
-            <button id="projectModalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
+            <h3 id="projectModalTitle" style="margin:0;font-size:18px;color:#ffffff;">新增科创成果</h3>
+            <button id="projectModalClose" class="btn" style="border:none;background:rgba(255,255,255,0.1);font-size:20px;cursor:pointer;color:#ffffff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">×</button>
         </div>
         <form id="projectForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
             <input type="hidden" id="projectId">
@@ -648,16 +648,17 @@ function showMessage(text, type = 'info') {
         const leaderIds = Array.from(rows).map(row => parseInt(row.getAttribute('data-id')));
         
         try {
-            const res = await fetch('/api/team-leaders/reorder', {
+            const res = await fetch('/api/advisors/reorder', {
                 method: 'POST',
+                credentials: 'same-origin', // 确保包含认证cookie
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ leader_ids: leaderIds })
+                body: JSON.stringify({ advisor_ids: leaderIds })
             });
             
             if (res.ok) {
                 hasUnsavedLeaderChanges = false;
                 document.getElementById('saveLeaderOrderBtn').style.display = 'none';
-                showMessage('团队核心领导排序已保存', 'success');
+                showMessage('指导老师排序已保存', 'success');
                 await fetchLeaderData(); // 重新加载数据以反映新的排序
                 
                 // 通知前端页面更新团队核心领导数据
@@ -690,7 +691,7 @@ function showMessage(text, type = 'info') {
     function openLeaderModal(editData){
         leaderModal.style.display = 'flex';
         if(editData){
-            leaderModalTitle.textContent = '编辑团队核心领导';
+            leaderModalTitle.textContent = '编辑指导老师';
             leaderId.value = editData.id;
             leaderNameInput.value = editData.name || '';
             leaderPositionInput.value = editData.position || '';
@@ -702,7 +703,7 @@ function showMessage(text, type = 'info') {
             leaderGoogleInput.value = editData.google_scholar || '';
             leaderGithubInput.value = editData.github || '';
         }else{
-            leaderModalTitle.textContent = '新增团队核心领导';
+            leaderModalTitle.textContent = '新增指导老师';
             leaderForm.reset();
             leaderId.value = '';
         }
@@ -728,9 +729,29 @@ function showMessage(text, type = 'info') {
     }
 
     async function fetchLeaderData(){
-        const res = await fetch('/api/team-leaders/admin');
-        leaderData = await res.json();
-        applyLeaderFilter();
+        try {
+            const res = await fetch('/api/advisors/admin', {
+                method: 'GET',
+                credentials: 'same-origin', // 确保包含认证cookie
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            if (res.ok) {
+                leaderData = await res.json();
+                applyLeaderFilter();
+            } else {
+                console.error('获取指导老师数据失败:', res.status);
+                showMessage('获取指导老师数据失败', 'error');
+                leaderData = [];
+                applyLeaderFilter();
+            }
+        } catch (error) {
+            console.error('获取指导老师数据出错:', error);
+            showMessage('获取指导老师数据出错', 'error');
+            leaderData = [];
+            applyLeaderFilter();
+        }
     }
 
     function applyLeaderFilter(){
@@ -754,18 +775,21 @@ function showMessage(text, type = 'info') {
             openLeaderModal(current);
         }
         if(action === 'delete'){
-            if(!confirm('确认删除该团队核心领导？此操作不可恢复！')) return;
+            if(!confirm('确认删除该指导老师？此操作不可恢复！')) return;
             try {
-                const res = await fetch(`/api/team-leaders/${id}`, { method: 'DELETE' });
+                const res = await fetch(`/api/advisors/${id}`, { 
+                    method: 'DELETE',
+                    credentials: 'same-origin' // 确保包含认证cookie
+                });
                 if(res.ok){ 
                     await fetchLeaderData(); 
-                    showMessage('团队核心领导删除成功', 'success');
+                    showMessage('指导老师删除成功', 'success');
                     
-                    // 通知前端页面更新团队核心领导数据
+                    // 通知前端页面更新指导老师数据
                     try {
                         if (window.opener && !window.opener.closed) {
                             window.opener.postMessage({
-                                type: 'TEAM_LEADERS_UPDATED',
+                                type: 'ADVISORS_UPDATED',
                                 timestamp: Date.now()
                             }, '*');
                         }
@@ -793,13 +817,13 @@ function showMessage(text, type = 'info') {
         
         // 表单验证
         if (!leaderNameInput.value.trim()) {
-            showMessage('请填写领导姓名', 'error');
+            showMessage('请填写指导老师姓名', 'error');
             leaderNameInput.focus();
             return;
         }
         
         if (!leaderPositionInput.value.trim()) {
-            showMessage('请填写领导职位', 'error');
+            showMessage('请填写指导老师职称', 'error');
             leaderPositionInput.focus();
             return;
         }
@@ -817,21 +841,22 @@ function showMessage(text, type = 'info') {
         };
         const id = leaderId.value;
         const isEdit = !!id;
-        const res = await fetch(isEdit ? `/api/team-leaders/${id}` : '/api/team-leaders', {
+        const res = await fetch(isEdit ? `/api/advisors/${id}` : '/api/advisors', {
             method: isEdit ? 'PUT' : 'POST',
+            credentials: 'same-origin', // 确保包含认证cookie
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
         if(res.ok){
             closeLeaderModal();
             await fetchLeaderData();
-            showMessage(isEdit ? '团队核心领导信息更新成功' : '团队核心领导添加成功', 'success');
+            showMessage(isEdit ? '指导老师信息更新成功' : '指导老师添加成功', 'success');
             
-            // 通知前端页面更新团队核心领导数据
+            // 通知前端页面更新指导老师数据
             try {
                 if (window.opener && !window.opener.closed) {
                     window.opener.postMessage({
-                        type: 'TEAM_LEADERS_UPDATED',
+                        type: 'ADVISORS_UPDATED',
                         timestamp: Date.now()
                     }, '*');
                 }
@@ -914,6 +939,7 @@ function showMessage(text, type = 'info') {
         try {
             const res = await fetch('/api/innovation-projects/reorder', {
                 method: 'POST',
+                credentials: 'same-origin', // 确保包含认证cookie
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ project_ids: projectIds })
             });
@@ -972,9 +998,29 @@ function showMessage(text, type = 'info') {
     }
 
     async function fetchProjectData(){
-        const res = await fetch('/api/innovation-projects/admin');
-        projectData = await res.json();
-        applyProjectFilter();
+        try {
+            const res = await fetch('/api/innovation-projects/admin', {
+                method: 'GET',
+                credentials: 'same-origin', // 确保包含认证cookie
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            if (res.ok) {
+                projectData = await res.json();
+                applyProjectFilter();
+            } else {
+                console.error('获取项目数据失败:', res.status);
+                showMessage('获取项目数据失败', 'error');
+                projectData = [];
+                applyProjectFilter();
+            }
+        } catch (error) {
+            console.error('获取项目数据出错:', error);
+            showMessage('获取项目数据出错', 'error');
+            projectData = [];
+            applyProjectFilter();
+        }
     }
 
     function applyProjectFilter(){
@@ -1000,7 +1046,10 @@ function showMessage(text, type = 'info') {
         if(action === 'delete'){
             if(!confirm('确认删除该科创成果？此操作不可恢复！')) return;
             try {
-                const res = await fetch(`/api/innovation-projects/${id}`, { method: 'DELETE' });
+                const res = await fetch(`/api/innovation-projects/${id}`, { 
+                    method: 'DELETE',
+                    credentials: 'same-origin' // 确保包含认证cookie
+                });
                 if(res.ok){ 
                     await fetchProjectData(); 
                     showMessage('科创成果删除成功', 'success');
@@ -1058,8 +1107,9 @@ function showMessage(text, type = 'info') {
             const formData = new FormData();
             formData.append('file', file);
 
-            const response = await fetch('/api/innovation-projects/upload', {
+            const response = await fetch('/api/innovation-projects/upload-image', {
                 method: 'POST',
+                credentials: 'same-origin', // 确保包含认证cookie
                 body: formData
             });
 
@@ -1106,6 +1156,7 @@ function showMessage(text, type = 'info') {
         const isEdit = !!id;
         const res = await fetch(isEdit ? `/api/innovation-projects/${id}` : '/api/innovation-projects', {
             method: isEdit ? 'PUT' : 'POST',
+            credentials: 'same-origin', // 确保包含认证cookie
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
@@ -1168,12 +1219,12 @@ document.addEventListener('DOMContentLoaded', function() {
             // 如果是首页相关数据更新，重新加载页面内容
             if (data.page === 'home' || data.page === 'all') {
                 console.log('刷新主页内容...');
-                // 检查是否是团队相关更新
-                if (data.payload && (data.payload.type === 'team_leader_created' || 
-                    data.payload.type === 'team_leader_updated' || 
-                    data.payload.type === 'team_leader_deleted' || 
-                    data.payload.type === 'team_leader_reordered')) {
-                    console.log('收到团队核心领导数据更新，刷新团队核心领导列表');
+                // 检查是否是指导老师相关更新
+                if (data.payload && (data.payload.type === 'advisor_created' || 
+                    data.payload.type === 'advisor_updated' || 
+                    data.payload.type === 'advisor_deleted' || 
+                    data.payload.type === 'advisors_reordered')) {
+                    console.log('收到指导老师数据更新，刷新指导老师列表');
                     if (typeof fetchLeaderData === 'function') {
                         fetchLeaderData();
                     }

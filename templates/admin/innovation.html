@@ -12,7 +12,7 @@ body {
 }
 
 .main-content {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.05);
 }
 
 /* 消息提示系统 */
@@ -256,49 +256,7 @@ select option {
     z-index: 10001;
 }
 
-/* 模态框美化 */
-.modal {
-    background: rgba(0, 0, 0, 0.8) !important;
-    backdrop-filter: blur(8px);
-}
-
-.modal-content {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05)) !important;
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 20px !important;
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
-    animation: modalSlideIn 0.3s ease;
-    color: #ffffff;
-}
-
-@keyframes modalSlideIn {
-    from {
-        opacity: 0;
-        transform: scale(0.9) translateY(-50px);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
-}
-
-.modal h3 {
-    color: #ffffff;
-    font-weight: 600;
-    margin-bottom: 20px;
-}
-
-.modal label {
-    color: rgba(255, 255, 255, 0.9);
-    font-weight: 500;
-    margin-bottom: 8px;
-}
-
-.modal label span {
-    color: #ffffff;
-    font-weight: 600;
-}
+/* 模态框样式已统一到base.html中 */
 
 /* 状态徽章美化 */
 .status {
@@ -480,36 +438,7 @@ select option {
     </div>
 </div>
 
-<!-- 项目领域分布管理 -->
-<div class="card">
-    <h2 style="color: #ffffff; margin-bottom: 24px; font-size: 24px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">🔄 项目领域分布管理</h2>
-    <div class="table-actions" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
-        <div style="display:flex;gap:8px;align-items:center;">
-            <input id="fieldsSearchInput" type="text" placeholder="搜索领域名称..." style="padding:10px 14px;min-width:220px;">
-        </div>
-        <div class="btn-group">
-            <button id="addFieldBtn" class="btn btn-primary">➕ 新增领域</button>
-            <button id="saveFieldsOrderBtn" class="btn btn-success" style="display:none;">💾 保存排序</button>
-        </div>
-    </div>
-    <div class="table-responsive">
-        <table class="data-table" id="fieldsTable">
-            <thead>
-                <tr>
-                    <th style="width:40px;">排序</th>
-                    <th>领域名称</th>
-                    <th>百分比</th>
-                    <th>颜色</th>
-                    <th>状态</th>
-                    <th style="width:160px;">操作</th>
-                </tr>
-            </thead>
-            <tbody id="fieldsTbody">
-                <!-- 动态渲染 -->
-            </tbody>
-        </table>
-    </div>
-</div>
+
 
 <!-- 轮播图管理 -->
 <div class="card">
@@ -580,12 +509,133 @@ select option {
     </div>
 </div>
 
+<!-- 大学生创新创业训练计划管理 -->
+<div class="card">
+    <h2 style="color: #ffffff; margin-bottom: 24px; font-size: 24px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">🎓 大学生创新创业训练计划管理</h2>
+    <div class="table-actions" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;align-items:center;">
+            <input id="trainingProjectsSearchInput" type="text" placeholder="搜索项目标题..." style="padding:10px 14px;min-width:220px;">
+            <select id="categoryFilter" style="padding:10px 14px;">
+                <option value="">全部类别</option>
+                <option value="人工智能">人工智能</option>
+                <option value="大数据">大数据</option>
+                <option value="物联网">物联网</option>
+                <option value="区块链">区块链</option>
+                <option value="云计算">云计算</option>
+            </select>
+        </div>
+        <div class="btn-group">
+            <button id="addTrainingProjectBtn" class="btn btn-primary">🎓 新增项目</button>
+            <button id="saveTrainingProjectsOrderBtn" class="btn btn-success" style="display:none;">💾 保存排序</button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="trainingProjectsTable">
+            <thead>
+                <tr>
+                    <th style="width:40px;">排序</th>
+                    <th>预览</th>
+                    <th>标题</th>
+                    <th>类别</th>
+                    <th>进度</th>
+                    <th>负责人</th>
+                    <th>状态</th>
+                    <th style="width:160px;">操作</th>
+                </tr>
+            </thead>
+            <tbody id="trainingProjectsTbody">
+                <!-- 动态渲染 -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 知识产权管理 -->
+<div class="card">
+    <h2 style="color: #ffffff; margin-bottom: 24px; font-size: 24px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">📋 知识产权管理</h2>
+    <div class="table-actions" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;align-items:center;">
+            <input id="intellectualPropertiesSearchInput" type="text" placeholder="搜索知识产权标题..." style="padding:10px 14px;min-width:220px;">
+            <select id="propertyTypeFilter" style="padding:10px 14px;">
+                <option value="">全部类型</option>
+                <option value="patent">专利</option>
+                <option value="copyright">著作权</option>
+                <option value="trademark">商标</option>
+            </select>
+        </div>
+        <div class="btn-group">
+            <button id="addIntellectualPropertyBtn" class="btn btn-primary">📋 新增知识产权</button>
+            <button id="saveIntellectualPropertiesOrderBtn" class="btn btn-success" style="display:none;">💾 保存排序</button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="intellectualPropertiesTable">
+            <thead>
+                <tr>
+                    <th style="width:40px;">排序</th>
+                    <th>预览</th>
+                    <th>标题</th>
+                    <th>类型</th>
+                    <th>专利号</th>
+                    <th>发明人</th>
+                    <th>状态</th>
+                    <th style="width:160px;">操作</th>
+                </tr>
+            </thead>
+            <tbody id="intellectualPropertiesTbody">
+                <!-- 动态渲染 -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 校企合作管理 -->
+<div class="card">
+    <h2 style="color: #ffffff; margin-bottom: 24px; font-size: 24px; font-weight: 600; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">🤝 校企合作管理</h2>
+    <div class="table-actions" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;align-items:center;">
+            <input id="enterpriseCooperationsSearchInput" type="text" placeholder="搜索合作项目标题..." style="padding:10px 14px;min-width:220px;">
+            <select id="enterpriseFilter" style="padding:10px 14px;">
+                <option value="">全部企业</option>
+                <option value="华为技术">华为技术</option>
+                <option value="腾讯科技">腾讯科技</option>
+                <option value="阿里巴巴">阿里巴巴</option>
+                <option value="百度">百度</option>
+                <option value="字节跳动">字节跳动</option>
+            </select>
+        </div>
+        <div class="btn-group">
+            <button id="addEnterpriseCooperationBtn" class="btn btn-primary">🤝 新增合作</button>
+            <button id="saveEnterpriseCooperationsOrderBtn" class="btn btn-success" style="display:none;">💾 保存排序</button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="enterpriseCooperationsTable">
+            <thead>
+                <tr>
+                    <th style="width:40px;">排序</th>
+                    <th>预览</th>
+                    <th>项目标题</th>
+                    <th>合作企业</th>
+                    <th>类别</th>
+                    <th>负责人</th>
+                    <th>状态</th>
+                    <th style="width:160px;">操作</th>
+                </tr>
+            </thead>
+            <tbody id="enterpriseCooperationsTbody">
+                <!-- 动态渲染 -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
 <!-- 弹窗：新增/编辑项目统计 -->
-<div id="statsModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
-    <div class="modal-content" style="background:#fff;border-radius:8px;min-width:340px;max-width:640px;width:92vw;padding:16px 16px 8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h3 id="statsModalTitle" style="margin:0;font-size:18px;">新增项目统计</h3>
-            <button id="statsModalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
+<div id="statsModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;z-index:9999;">
+            <div class="modal-content" style="min-width:340px;max-width:640px;width:92vw;padding:16px 16px 8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h3 id="statsModalTitle" style="margin:0;font-size:18px;color:#ffffff;">新增项目统计</h3>
+                <button id="statsModalClose" class="btn" style="border:none;background:rgba(255,255,255,0.1);font-size:20px;cursor:pointer;color:#ffffff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">×</button>
         </div>
         <form id="statsForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
             <input type="hidden" id="statsId">
@@ -620,48 +670,14 @@ select option {
     </div>
 </div>
 
-<!-- 弹窗：新增/编辑项目领域 -->
-<div id="fieldsModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
-    <div class="modal-content" style="background:#fff;border-radius:8px;min-width:340px;max-width:640px;width:92vw;padding:16px 16px 8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h3 id="fieldsModalTitle" style="margin:0;font-size:18px;">新增项目领域</h3>
-            <button id="fieldsModalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
-        </div>
-        <form id="fieldsForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-            <input type="hidden" id="fieldsId">
-            <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>领域名称</span>
-                <input id="fieldsNameInput" required placeholder="例如：人工智能">
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>百分比</span>
-                <input id="fieldsPercentageInput" type="number" min="0" max="100" required placeholder="例如：40">
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>颜色</span>
-                <input id="fieldsColorInput" type="color" value="#6C63FF" class="color-picker">
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px;">
-                <span>状态</span>
-                <select id="fieldsStatusInput" required>
-                    <option value="active">启用</option>
-                    <option value="inactive">禁用</option>
-                </select>
-            </label>
-            <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
-                <button type="button" id="fieldsCancelBtn" class="btn">❌ 取消</button>
-                <button type="submit" class="btn btn-primary">💾 保存</button>
-            </div>
-        </form>
-    </div>
-</div>
+
 
 <!-- 弹窗：新增/编辑轮播图 -->
-<div id="carouselModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
-    <div class="modal-content" style="background:#fff;border-radius:8px;min-width:400px;max-width:700px;width:95vw;padding:16px 16px 8px;">
+<div id="carouselModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-content" style="min-width:400px;max-width:700px;width:95vw;padding:16px 16px 8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h3 id="carouselModalTitle" style="margin:0;font-size:18px;">新增轮播图</h3>
-            <button id="carouselModalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
+            <h3 id="carouselModalTitle" style="margin:0;font-size:18px;color:#ffffff;">新增轮播图</h3>
+            <button id="carouselModalClose" class="btn" style="border:none;background:rgba(255,255,255,0.1);font-size:20px;cursor:pointer;color:#ffffff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">×</button>
         </div>
         <form id="carouselForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
             <input type="hidden" id="carouselId">
@@ -728,11 +744,11 @@ select option {
 </div>
 
 <!-- 弹窗：新增/编辑成果与荣誉 -->
-<div id="achievementsModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
-    <div class="modal-content" style="background:#fff;border-radius:8px;min-width:340px;max-width:640px;width:92vw;padding:16px 16px 8px;">
+<div id="achievementsModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-content" style="min-width:340px;max-width:640px;width:92vw;padding:16px 16px 8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h3 id="achievementsModalTitle" style="margin:0;font-size:18px;">新增成果与荣誉</h3>
-            <button id="achievementsModalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
+            <h3 id="achievementsModalTitle" style="margin:0;font-size:18px;color:#ffffff;">新增成果与荣誉</h3>
+            <button id="achievementsModalClose" class="btn" style="border:none;background:rgba(255,255,255,0.1);font-size:20px;cursor:pointer;color:#ffffff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">×</button>
         </div>
         <form id="achievementsForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
             <input type="hidden" id="achievementsId">
@@ -772,6 +788,235 @@ select option {
             </label>
             <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
                 <button type="button" id="achievementsCancelBtn" class="btn">❌ 取消</button>
+                <button type="submit" class="btn btn-primary">💾 保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 弹窗：新增/编辑大学生创新创业训练计划 -->
+<div id="trainingProjectsModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-content" style="min-width:400px;max-width:800px;width:95vw;padding:16px 16px 8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 id="trainingProjectsModalTitle" style="margin:0;font-size:18px;color:#ffffff;">新增大学生创新创业训练计划</h3>
+            <button id="trainingProjectsModalClose" class="btn" style="border:none;background:rgba(255,255,255,0.1);font-size:20px;cursor:pointer;color:#ffffff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">×</button>
+        </div>
+        <form id="trainingProjectsForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <input type="hidden" id="trainingProjectsId">
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>项目标题</span>
+                <input id="trainingProjectsTitleInput" required placeholder="例如：智能视觉分析系统">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>项目描述</span>
+                <textarea id="trainingProjectsDescInput" rows="3" placeholder="项目详细描述" required></textarea>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>项目类别</span>
+                <select id="trainingProjectsCategoryInput" required>
+                    <option value="人工智能">人工智能</option>
+                    <option value="大数据">大数据</option>
+                    <option value="物联网">物联网</option>
+                    <option value="区块链">区块链</option>
+                    <option value="云计算">云计算</option>
+                </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>项目进度 (%)</span>
+                <input id="trainingProjectsProgressInput" type="number" min="0" max="100" value="0" required>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>开始时间</span>
+                <input id="trainingProjectsStartDateInput" type="date">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>结束时间</span>
+                <input id="trainingProjectsEndDateInput" type="date">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>项目经费</span>
+                <input id="trainingProjectsBudgetInput" placeholder="例如：¥2,800,000">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>项目负责人</span>
+                <input id="trainingProjectsLeaderInput" placeholder="例如：李教授">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>参与人员数量</span>
+                <input id="trainingProjectsMembersCountInput" type="number" min="0" value="0">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>联系邮箱</span>
+                <input id="trainingProjectsContactEmailInput" type="email" placeholder="例如：li@acmlab.edu.cn">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>联系电话</span>
+                <input id="trainingProjectsContactPhoneInput" placeholder="例如：138-1234-5678">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>微信号</span>
+                <input id="trainingProjectsContactWechatInput" placeholder="例如：li_professor_2024">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>状态</span>
+                <select id="trainingProjectsStatusInput" required>
+                    <option value="active">启用</option>
+                    <option value="inactive">禁用</option>
+                </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>项目图片</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <input id="trainingProjectsImageInput" type="file" accept="image/*" style="display:none;">
+                    <button type="button" id="trainingProjectsImageBtn" class="btn" style="padding:8px 12px;font-size:14px;">📁 选择图片</button>
+                    <span id="trainingProjectsImageName" style="font-size:12px;color:#666;"></span>
+                </div>
+                <input id="trainingProjectsImageUrlInput" placeholder="或输入图片URL" style="margin-top:4px;">
+            </label>
+            <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                <button type="button" id="trainingProjectsCancelBtn" class="btn">❌ 取消</button>
+                <button type="submit" class="btn btn-primary">💾 保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 弹窗：新增/编辑知识产权 -->
+<div id="intellectualPropertiesModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-content" style="min-width:400px;max-width:800px;width:95vw;padding:16px 16px 8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 id="intellectualPropertiesModalTitle" style="margin:0;font-size:18px;color:#ffffff;">新增知识产权</h3>
+            <button id="intellectualPropertiesModalClose" class="btn" style="border:none;background:rgba(255,255,255,0.1);font-size:20px;cursor:pointer;color:#ffffff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">×</button>
+        </div>
+        <form id="intellectualPropertiesForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <input type="hidden" id="intellectualPropertiesId">
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>知识产权标题</span>
+                <input id="intellectualPropertiesTitleInput" required placeholder="例如：一种基于深度学习的图像识别方法">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>描述内容</span>
+                <textarea id="intellectualPropertiesDescInput" rows="3" placeholder="知识产权详细描述" required></textarea>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>类型</span>
+                <select id="intellectualPropertiesTypeInput" required>
+                    <option value="patent">专利</option>
+                    <option value="copyright">著作权</option>
+                    <option value="trademark">商标</option>
+                </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>技术类别</span>
+                <input id="intellectualPropertiesCategoryInput" placeholder="例如：人工智能">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>申请时间</span>
+                <input id="intellectualPropertiesApplicationDateInput" type="date">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>授权时间</span>
+                <input id="intellectualPropertiesGrantDateInput" type="date">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>专利号</span>
+                <input id="intellectualPropertiesPatentNumberInput" placeholder="例如：CN123456789A">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>发明人</span>
+                <input id="intellectualPropertiesInventorsInput" placeholder="例如：张三、李四">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>状态</span>
+                <select id="intellectualPropertiesStatusInput" required>
+                    <option value="active">启用</option>
+                    <option value="inactive">禁用</option>
+                </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>图片</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <input id="intellectualPropertiesImageInput" type="file" accept="image/*" style="display:none;">
+                    <button type="button" id="intellectualPropertiesImageBtn" class="btn" style="padding:8px 12px;font-size:14px;">📁 选择图片</button>
+                    <span id="intellectualPropertiesImageName" style="font-size:12px;color:#666;"></span>
+                </div>
+                <input id="intellectualPropertiesImageUrlInput" placeholder="或输入图片URL" style="margin-top:4px;">
+            </label>
+            <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                <button type="button" id="intellectualPropertiesCancelBtn" class="btn">❌ 取消</button>
+                <button type="submit" class="btn btn-primary">💾 保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 弹窗：新增/编辑校企合作 -->
+<div id="enterpriseCooperationsModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;z-index:9999;">
+    <div class="modal-content" style="min-width:400px;max-width:800px;width:95vw;padding:16px 16px 8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 id="enterpriseCooperationsModalTitle" style="margin:0;font-size:18px;color:#ffffff;">新增校企合作</h3>
+            <button id="enterpriseCooperationsModalClose" class="btn" style="border:none;background:rgba(255,255,255,0.1);font-size:20px;cursor:pointer;color:#ffffff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">×</button>
+        </div>
+        <form id="enterpriseCooperationsForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <input type="hidden" id="enterpriseCooperationsId">
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>合作项目标题</span>
+                <input id="enterpriseCooperationsTitleInput" required placeholder="例如：AI算法优化与芯片适配">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>项目描述</span>
+                <textarea id="enterpriseCooperationsDescInput" rows="3" placeholder="合作项目详细描述" required></textarea>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>合作企业名称</span>
+                <input id="enterpriseCooperationsEnterpriseNameInput" required placeholder="例如：华为技术有限公司">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>合作类别</span>
+                <input id="enterpriseCooperationsCategoryInput" placeholder="例如：技术研发">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>开始时间</span>
+                <input id="enterpriseCooperationsStartDateInput" type="date">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>结束时间</span>
+                <input id="enterpriseCooperationsEndDateInput" type="date">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>合作经费</span>
+                <input id="enterpriseCooperationsBudgetInput" placeholder="例如：¥1,500,000">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>项目负责人</span>
+                <input id="enterpriseCooperationsLeaderInput" placeholder="例如：王教授">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>状态</span>
+                <select id="enterpriseCooperationsStatusInput" required>
+                    <option value="active">启用</option>
+                    <option value="inactive">禁用</option>
+                </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>合作成果</span>
+                <textarea id="enterpriseCooperationsAchievementInput" rows="3" placeholder="合作取得的成果和影响"></textarea>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;">
+                <span>企业Logo URL</span>
+                <input id="enterpriseCooperationsEnterpriseLogoInput" placeholder="企业logo图片URL">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;grid-column:1 / -1;">
+                <span>项目图片</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <input id="enterpriseCooperationsImageInput" type="file" accept="image/*" style="display:none;">
+                    <button type="button" id="enterpriseCooperationsImageBtn" class="btn" style="padding:8px 12px;font-size:14px;">📁 选择图片</button>
+                    <span id="enterpriseCooperationsImageName" style="font-size:12px;color:#666;"></span>
+                </div>
+                <input id="enterpriseCooperationsImageUrlInput" placeholder="或输入图片URL" style="margin-top:4px;">
+            </label>
+            <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                <button type="button" id="enterpriseCooperationsCancelBtn" class="btn">❌ 取消</button>
                 <button type="submit" class="btn btn-primary">💾 保存</button>
             </div>
         </form>
@@ -938,11 +1183,14 @@ function showMessage(text, type = 'info') {
     }
 
     function applyFilter(){
-        const kw = (searchInput.value || '').trim();
+        const kw = (searchInput.value || '').trim().toLowerCase();
+        console.log('🔍 项目统计搜索关键词:', kw);
         const filtered = rawData.filter(item => {
-            const hitKw = !kw || [item.name, item.description].some(v => (v||'').includes(kw));
-            return hitKw;
+            const nameMatch = !kw || (item.name && item.name.toLowerCase().includes(kw));
+            const descMatch = !kw || (item.description && item.description.toLowerCase().includes(kw));
+            return nameMatch || descMatch;
         });
+        console.log('📋 过滤后的项目统计数据:', filtered);
         render(filtered);
     }
 
@@ -1025,225 +1273,22 @@ function showMessage(text, type = 'info') {
         }
     });
 
-    searchInput.addEventListener('input', applyFilter);
-    document.getElementById('saveStatsOrderBtn').addEventListener('click', saveOrder);
+    // 直接绑定搜索事件监听器
+    searchInput.addEventListener('input', () => {
+        console.log('🔍 项目统计搜索输入:', searchInput.value);
+        applyFilter();
+    });
+    
+    const saveStatsOrderBtn = document.getElementById('saveStatsOrderBtn');
+    if (saveStatsOrderBtn) {
+        saveStatsOrderBtn.addEventListener('click', saveOrder);
+        console.log('✅ 项目统计保存排序按钮事件监听器已设置');
+    }
 
     fetchData();
 })();
 
-// ============ 项目领域分布管理 ============
-(function(){
-    const tbody = document.getElementById('fieldsTbody');
-    const addBtn = document.getElementById('addFieldBtn');
-    const modal = document.getElementById('fieldsModal');
-    const modalClose = document.getElementById('fieldsModalClose');
-    const cancelBtn = document.getElementById('fieldsCancelBtn');
-    const form = document.getElementById('fieldsForm');
-    const modalTitle = document.getElementById('fieldsModalTitle');
-    const searchInput = document.getElementById('fieldsSearchInput');
 
-    const idInput = document.getElementById('fieldsId');
-    const nameInput = document.getElementById('fieldsNameInput');
-    const percentageInput = document.getElementById('fieldsPercentageInput');
-    const colorInput = document.getElementById('fieldsColorInput');
-    const statusInput = document.getElementById('fieldsStatusInput');
-
-    let rawData = [];
-    let sortableInstance = null;
-    let hasUnsavedChanges = false;
-
-    function initSortable() {
-        if (sortableInstance) {
-            sortableInstance.destroy();
-        }
-        
-        sortableInstance = new Sortable(tbody, {
-            handle: '.sort-handle',
-            animation: 150,
-            onUpdate: function (evt) {
-                hasUnsavedChanges = true;
-                document.getElementById('saveFieldsOrderBtn').style.display = 'inline-block';
-            }
-        });
-    }
-
-    async function saveOrder() {
-        const rows = tbody.querySelectorAll('tr[data-id]');
-        const fieldIds = Array.from(rows).map(row => parseInt(row.getAttribute('data-id')));
-        
-        try {
-            const res = await fetch('/api/innovation/fields/reorder', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ field_ids: fieldIds })
-            });
-            
-            if (res.ok) {
-                hasUnsavedChanges = false;
-                document.getElementById('saveFieldsOrderBtn').style.display = 'none';
-                showMessage('项目领域排序已保存', 'success');
-                await fetchData();
-                
-                // 通知其他标签页数据已更新
-                localStorage.setItem('innovation_data_updated', Date.now().toString());
-                setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
-            } else {
-                const err = await res.json().catch(() => ({error: '保存失败'}));
-                showMessage(err.error || '保存失败', 'error');
-            }
-        } catch (e) {
-            console.error(e);
-            showMessage('网络错误，保存失败', 'error');
-        }
-    }
-
-    function statusBadge(text){
-        const map = { 'active': 'status-active', 'inactive': 'status-inactive' };
-        const cls = map[text] || 'status-inactive';
-        const displayText = text === 'active' ? '启用' : '禁用';
-        return `<span class="status ${cls}">${displayText}</span>`;
-    }
-
-    function openModal(editData){
-        modal.style.display = 'flex';
-        if(editData){
-            modalTitle.textContent = '编辑项目领域';
-            idInput.value = editData.id;
-            nameInput.value = editData.name || '';
-            percentageInput.value = editData.percentage || 0;
-            colorInput.value = editData.color || '#6C63FF';
-            statusInput.value = editData.status || 'active';
-        }else{
-            modalTitle.textContent = '新增项目领域';
-            form.reset();
-            idInput.value = '';
-            colorInput.value = '#6C63FF';
-            statusInput.value = 'active';
-        }
-    }
-    function closeModal(){ modal.style.display = 'none'; }
-
-    function render(data){
-        tbody.innerHTML = data.map(item => `
-            <tr class="sortable-item" data-id="${item.id}">
-                <td><span class="sort-handle" title="拖拽排序"></span></td>
-                <td>${item.name || ''}</td>
-                <td>${item.percentage || 0}%</td>
-                <td><span style="display:inline-block;width:20px;height:20px;background:${item.color};border-radius:50%;margin-right:8px;"></span>${item.color || ''}</td>
-                <td>${statusBadge(item.status || '')}</td>
-                <td>
-                    <button class="btn btn-sm" data-action="edit" data-id="${item.id}">✏️ 编辑</button>
-                    <button class="btn btn-sm btn-danger" data-action="delete" data-id="${item.id}">🗑️ 删除</button>
-                </td>
-            </tr>
-        `).join('');
-        
-        initSortable();
-    }
-
-    async function fetchData(){
-        try {
-            const res = await fetch('/api/innovation/fields');
-            rawData = await res.json();
-            applyFilter();
-        } catch (e) {
-            console.error(e);
-            showMessage('数据加载失败', 'error');
-        }
-    }
-
-    function applyFilter(){
-        const kw = (searchInput.value || '').trim();
-        const filtered = rawData.filter(item => {
-            const hitKw = !kw || [item.name].some(v => (v||'').includes(kw));
-            return hitKw;
-        });
-        render(filtered);
-    }
-
-    tbody.addEventListener('click', async (e) => {
-        const btn = e.target.closest('button');
-        if(!btn) return;
-        const id = Number(btn.getAttribute('data-id'));
-        const action = btn.getAttribute('data-action');
-        const current = rawData.find(x => x.id === id);
-        if(action === 'edit'){
-            openModal(current);
-        }
-        if(action === 'delete'){
-            if(!confirm('确认删除该领域？此操作不可恢复！')) return;
-            try {
-                const res = await fetch(`/api/innovation/fields/${id}`, { method: 'DELETE' });
-                if(res.ok){ 
-                    await fetchData(); 
-                    showMessage('领域删除成功', 'success');
-                    
-                    // 通知其他标签页数据已更新
-                    localStorage.setItem('innovation_data_updated', Date.now().toString());
-                    setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
-                } else {
-                    const err = await res.json().catch(() => ({error: '删除失败'}));
-                    showMessage(err.error || '删除失败', 'error');
-                }
-            } catch (e) {
-                console.error(e);
-                showMessage('网络错误，删除失败', 'error');
-            }
-        }
-    });
-
-    addBtn.addEventListener('click', () => openModal());
-    modalClose.addEventListener('click', closeModal);
-    cancelBtn.addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
-
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        
-        if (!nameInput.value.trim()) {
-            showMessage('请填写领域名称', 'error');
-            nameInput.focus();
-            return;
-        }
-        
-        const payload = {
-            name: nameInput.value.trim(),
-            percentage: parseInt(percentageInput.value) || 0,
-            color: colorInput.value || '#6C63FF',
-            status: statusInput.value
-        };
-        const id = idInput.value;
-        const isEdit = !!id;
-        
-        try {
-            const res = await fetch(isEdit ? `/api/innovation/fields/${id}` : '/api/innovation/fields', {
-                method: isEdit ? 'PUT' : 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            if(res.ok){
-                closeModal();
-                await fetchData();
-                showMessage(isEdit ? '领域更新成功' : '领域添加成功', 'success');
-                
-                // 通知其他标签页数据已更新
-                localStorage.setItem('innovation_data_updated', Date.now().toString());
-                setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
-            }else{
-                const err = await res.json().catch(()=>({error:'提交失败'}));
-                showMessage(err.error || '提交失败', 'error');
-            }
-        } catch (e) {
-            console.error(e);
-            showMessage('网络错误，提交失败', 'error');
-        }
-    });
-
-    searchInput.addEventListener('input', applyFilter);
-    document.getElementById('saveFieldsOrderBtn').addEventListener('click', saveOrder);
-
-    fetchData();
-})();
 
 // ============ 成果与荣誉管理 ============
 (function(){
@@ -1385,13 +1430,16 @@ function showMessage(text, type = 'info') {
     }
 
     function applyFilter(){
-        const kw = (searchInput.value || '').trim();
+        const kw = (searchInput.value || '').trim().toLowerCase();
         const type = typeFilter.value || '';
+        console.log('🔍 成果荣誉搜索条件:', { kw, type });
         const filtered = rawData.filter(item => {
-            const hitKw = !kw || [item.title, item.description].some(v => (v||'').includes(kw));
-            const hitType = !type || item.type === type;
-            return hitKw && hitType;
+            const titleMatch = !kw || (item.title && item.title.toLowerCase().includes(kw));
+            const descMatch = !kw || (item.description && item.description.toLowerCase().includes(kw));
+            const typeMatch = !type || item.type === type;
+            return (titleMatch || descMatch) && typeMatch;
         });
+        console.log('📋 过滤后的成果荣誉数据:', filtered);
         render(filtered);
     }
 
@@ -1493,9 +1541,22 @@ function showMessage(text, type = 'info') {
         }
     });
 
-    searchInput.addEventListener('input', applyFilter);
-    typeFilter.addEventListener('change', applyFilter);
-    document.getElementById('saveAchievementsOrderBtn').addEventListener('click', saveOrder);
+    // 直接绑定搜索和筛选事件监听器
+    searchInput.addEventListener('input', () => {
+        console.log('🔍 成果荣誉搜索输入:', searchInput.value);
+        applyFilter();
+    });
+    
+    typeFilter.addEventListener('change', () => {
+        console.log('🔍 成果荣誉类型筛选:', typeFilter.value);
+        applyFilter();
+    });
+    
+    const saveAchievementsOrderBtn = document.getElementById('saveAchievementsOrderBtn');
+    if (saveAchievementsOrderBtn) {
+        saveAchievementsOrderBtn.addEventListener('click', saveOrder);
+        console.log('✅ 成果荣誉保存排序按钮事件监听器已设置');
+    }
 
     fetchData();
 })();
@@ -1907,150 +1968,1805 @@ function showMessage(text, type = 'info') {
         }
     });
 
-    searchInput.addEventListener('input', applyFilter);
-    document.getElementById('saveCarouselOrderBtn').addEventListener('click', saveOrder);
+    // 直接绑定搜索事件监听器
+    searchInput.addEventListener('input', () => {
+        console.log('🔍 轮播图搜索输入:', searchInput.value);
+        applyFilter();
+    });
+    
+    const saveCarouselOrderBtn = document.getElementById('saveCarouselOrderBtn');
+    if (saveCarouselOrderBtn) {
+        saveCarouselOrderBtn.addEventListener('click', saveOrder);
+        console.log('✅ 轮播图保存排序按钮事件监听器已设置');
+    }
 
     fetchData();
 })();
 
-// 页面加载完成后的调试信息
+    // 页面加载完成后的调试信息
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('🔍 页面DOM加载完成，检查轮播图管理模块...');
-    const allCards = document.querySelectorAll('div.card');
-    console.log('📊 总卡片数量:', allCards.length);
+    console.log('🔍 页面DOM加载完成，开始初始化科创管理页面...');
     
-    allCards.forEach((card, index) => {
-        const titleElement = card.querySelector('h2');
-        if (titleElement) {
-            const title = titleElement.textContent;
-            console.log(`卡片 ${index + 1}: ${title}`);
-            if (title.includes('轮播图')) {
-                console.log('✅ 找到轮播图管理模块！');
-                card.style.border = '3px solid #ff0000';
-                card.style.boxShadow = '0 0 20px rgba(255, 0, 0, 0.5)';
-                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-        } else {
-            console.log(`卡片 ${index + 1}: 无标题元素`);
-        }
-    });
-});
-
-// Socket.IO 实时刷新功能
-document.addEventListener('DOMContentLoaded', function() {
-    // 设置当前页面
-    if (typeof setCurrentPage === 'function') {
-        setCurrentPage('innovation');
-    }
-    
-    // 初始化Socket.IO连接
-    if (typeof initSocketIO === 'function') {
-        initSocketIO();
-    }
-    
-    // 监听页面刷新事件
-    if (typeof socket !== 'undefined' && socket) {
-        socket.on('page_refresh', function(data) {
-            console.log('收到科创数据更新通知:', data);
-            
-            // 如果是科创相关数据更新，重新加载内容
-            if (data.page === 'innovation' || data.page === 'all') {
-                console.log('刷新科创管理内容...');
-                // 重新获取所有数据
-                if (typeof fetchData === 'function') {
-                    fetchData();
-                }
-                if (typeof fetchR === 'function') {
-                    fetchR();
-                }
-            }
-        });
-    }
-    
-    // 监听存储变化事件（多标签页同步）
-    window.addEventListener('storage', (e) => {
-        if (e.key === 'innovation_data_updated') {
-            console.log('检测到其他标签页数据更新，刷新当前页面数据');
-            // 重新获取所有数据
-            if (typeof fetchData === 'function') {
-                fetchData();
-            }
-            if (typeof fetchR === 'function') {
-                fetchR();
-            }
-        }
-    });
-    
-    console.log('科创管理 - Socket.IO实时刷新已初始化');
-    
-    // 添加测试区域
-    const testArea = document.createElement('div');
-    testArea.style.cssText = `
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        background: rgba(0, 0, 0, 0.8);
-        color: white;
-        padding: 15px;
-        border-radius: 10px;
-        font-size: 12px;
-        z-index: 10000;
-        max-width: 300px;
-    `;
-    
-    testArea.innerHTML = `
-        <div style="margin-bottom: 10px; font-weight: bold;">🧪 实时同步测试</div>
-        <div>最后更新: <span id="lastUpdateTime">-</span></div>
-        <div>数据状态: <span id="dataStatus">正常</span></div>
-        <button id="testRefreshBtn" style="margin-top: 10px; padding: 5px 10px; background: #667eea; border: none; border-radius: 5px; color: white; cursor: pointer;">测试刷新</button>
-    `;
-    
-    document.body.appendChild(testArea);
-    
-    // 更新测试信息
-    function updateTestInfo() {
-        const lastUpdateEl = document.getElementById('lastUpdateTime');
-        const dataStatusEl = document.getElementById('dataStatus');
-        
-        if (lastUpdateEl) {
-            lastUpdateEl.textContent = new Date().toLocaleTimeString();
-        }
-        
-        if (dataStatusEl) {
-            dataStatusEl.textContent = '正常';
-            dataStatusEl.style.color = '#22c55e';
-        }
-    }
-    
-    // 测试刷新按钮
-    const testRefreshBtn = document.getElementById('testRefreshBtn');
-    if (testRefreshBtn) {
-        testRefreshBtn.addEventListener('click', () => {
-            console.log('🧪 手动测试数据刷新...');
-            updateTestInfo();
-            
-            // 刷新所有数据
-            if (typeof fetchData === 'function') {
-                fetchData();
-            }
-            if (typeof fetchR === 'function') {
-                fetchR();
-            }
-            
-            showMessage('测试刷新完成', 'info');
-        });
-    }
-    
-    // 监听数据更新
-    window.addEventListener('storage', (e) => {
-        if (e.key === 'innovation_data_updated') {
-            console.log('🧪 检测到数据更新事件');
-            updateTestInfo();
-        }
-    });
+    // 移除调试代码，专注于功能修复
+    console.log('📊 开始修复三个模块的功能问题...');
     
     // 初始化测试信息
     updateTestInfo();
-});
+    
+    // 简化初始化，直接绑定事件和获取数据
+    console.log('🚀 开始初始化三个模块...');
+    
+    // 初始化事件监听器
+    initThreeModulesEvents();
+    
+    // 获取初始数据
+    Promise.all([
+        fetchTrainingProjectsData(),
+        fetchIntellectualPropertiesData(),
+        fetchEnterpriseCooperationsData()
+    ]).then(() => {
+        console.log('✅ 所有模块数据初始化完成');
+        showMessage('科创管理页面加载完成', 'success');
+    }).catch(e => {
+        console.error('❌ 模块数据初始化失败:', e);
+        showMessage('部分数据加载失败，请检查网络连接', 'error');
+    });
+    
+    // Socket.IO实时刷新功能
+    function initSocketIOFeatures() {
+        console.log('🔌 初始化Socket.IO功能...');
+        
+        // 设置当前页面
+        if (typeof setCurrentPage === 'function') {
+            setCurrentPage('innovation');
+        }
+        
+        // 初始化Socket.IO连接
+        if (typeof initSocketIO === 'function') {
+            initSocketIO();
+        }
+        
+        // 监听页面刷新事件
+        if (typeof socket !== 'undefined' && socket) {
+            socket.on('page_refresh', function(data) {
+                console.log('收到科创数据更新通知:', data);
+                
+                // 如果是科创相关数据更新，重新加载内容
+                if (data.page === 'innovation' || data.page === 'all') {
+                    console.log('刷新科创管理内容...');
+                    // 重新获取所有数据
+                    Promise.all([
+                        fetchTrainingProjectsData(),
+                        fetchIntellectualPropertiesData(),
+                        fetchEnterpriseCooperationsData()
+                    ]).then(() => {
+                        console.log('✅ 数据刷新完成');
+                    }).catch(e => {
+                        console.error('❌ 数据刷新失败:', e);
+                    });
+                }
+            });
+        }
+        
+        // 监听存储变化事件（多标签页同步）
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'innovation_data_updated') {
+                console.log('检测到其他标签页数据更新，刷新当前页面数据');
+                // 重新获取所有数据
+                Promise.all([
+                    fetchTrainingProjectsData(),
+                    fetchIntellectualPropertiesData(),
+                    fetchEnterpriseCooperationsData()
+                ]).then(() => {
+                    console.log('✅ 数据同步完成');
+                }).catch(e => {
+                    console.error('❌ 数据同步失败:', e);
+                });
+            }
+        });
+        
+        console.log('科创管理 - Socket.IO实时刷新已初始化');
+        
+        // 添加测试区域
+        addTestArea();
+    }
+    
+    // 添加测试区域
+    function addTestArea() {
+        const testArea = document.createElement('div');
+        testArea.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            z-index: 10000;
+            max-width: 300px;
+        `;
+        
+        testArea.innerHTML = `
+            <div style="margin-bottom: 10px; font-weight: bold;">🧪 实时同步测试</div>
+            <div>最后更新: <span id="lastUpdateTime">-</span></div>
+            <div>数据状态: <span id="dataStatus">正常</span></div>
+            <button id="testRefreshBtn" style="margin-top: 10px; padding: 5px 10px; background: #667eea; border: none; border-radius: 5px; color: white; cursor: pointer;">测试刷新</button>
+        `;
+        
+        document.body.appendChild(testArea);
+        
+        // 测试刷新按钮
+        const testRefreshBtn = document.getElementById('testRefreshBtn');
+        if (testRefreshBtn) {
+            testRefreshBtn.addEventListener('click', () => {
+                console.log('🧪 手动测试数据刷新...');
+                updateTestInfo();
+                
+                // 刷新所有数据
+                Promise.all([
+                    fetchTrainingProjectsData(),
+                    fetchIntellectualPropertiesData(),
+                    fetchEnterpriseCooperationsData()
+                ]).then(() => {
+                    console.log('✅ 测试刷新完成');
+                    showMessage('测试刷新完成', 'success');
+                }).catch(e => {
+                    console.error('❌ 测试刷新失败:', e);
+                    showMessage('测试刷新失败', 'error');
+                });
+            });
+        }
+        
+        // 监听数据更新
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'innovation_data_updated') {
+                console.log('🧪 检测到数据更新事件');
+                updateTestInfo();
+            }
+        });
+        
+        // 初始化测试信息
+        updateTestInfo();
+    }
+    
+    // ============ 大学生创新创业训练计划管理 ============
+    
+    // 数据变量
+    let trainingProjectsData = [];
+    let trainingProjectsSortable = null;
+    let trainingProjectsHasUnsavedChanges = false;
+    let trainingProjectsUploadedImageUrl = null;
+    let trainingProjectsSubmitting = false; // 防重复提交标志
+    
+    // 辅助函数
+    function openTrainingProjectModal() {
+        document.getElementById('trainingProjectsForm').reset();
+        document.getElementById('trainingProjectsId').value = '';
+        document.getElementById('trainingProjectsImageName').textContent = '';
+        trainingProjectsUploadedImageUrl = null;
+        
+        document.getElementById('trainingProjectsCategoryInput').value = '人工智能';
+        document.getElementById('trainingProjectsProgressInput').value = '0';
+        document.getElementById('trainingProjectsMembersCountInput').value = '0';
+        document.getElementById('trainingProjectsStatusInput').value = 'active';
+        
+        document.getElementById('trainingProjectsModalTitle').textContent = '新增大学生创新创业训练计划';
+        document.getElementById('trainingProjectsModal').style.display = 'flex';
+    }
+    
+    function closeTrainingProjectModal() {
+        document.getElementById('trainingProjectsModal').style.display = 'none';
+    }
+    
+    // 知识产权数据变量
+    let intellectualPropertiesData = [];
+    let intellectualPropertiesSortable = null;
+    let intellectualPropertiesHasUnsavedChanges = false;
+    let intellectualPropertiesUploadedImageUrl = null;
+    let intellectualPropertiesSubmitting = false; // 防重复提交标志
+    
+    // 知识产权辅助函数
+    function openIntellectualPropertyModal() {
+        document.getElementById('intellectualPropertiesForm').reset();
+        document.getElementById('intellectualPropertiesId').value = '';
+        document.getElementById('intellectualPropertiesImageName').textContent = '';
+        intellectualPropertiesUploadedImageUrl = null;
+        
+        document.getElementById('intellectualPropertiesTypeInput').value = 'patent';
+        document.getElementById('intellectualPropertiesStatusInput').value = 'active';
+        
+        document.getElementById('intellectualPropertiesModalTitle').textContent = '新增知识产权';
+        document.getElementById('intellectualPropertiesModal').style.display = 'flex';
+    }
+    
+    function closeIntellectualPropertyModal() {
+        document.getElementById('intellectualPropertiesModal').style.display = 'none';
+    }
+    
+    // 校企合作数据变量
+    let enterpriseCooperationsData = [];
+    let enterpriseCooperationsSortable = null;
+    let enterpriseCooperationsHasUnsavedChanges = false;
+    let enterpriseCooperationsUploadedImageUrl = null;
+    let enterpriseCooperationsSubmitting = false; // 防重复提交标志
+    
+    // 校企合作辅助函数
+    function openEnterpriseCooperationModal() {
+        document.getElementById('enterpriseCooperationsForm').reset();
+        document.getElementById('enterpriseCooperationsId').value = '';
+        document.getElementById('enterpriseCooperationsImageName').textContent = '';
+        enterpriseCooperationsUploadedImageUrl = null;
+        
+        document.getElementById('enterpriseCooperationsStatusInput').value = 'active';
+        
+        document.getElementById('enterpriseCooperationsModalTitle').textContent = '新增校企合作';
+        document.getElementById('enterpriseCooperationsModal').style.display = 'flex';
+    }
+    
+    function closeEnterpriseCooperationModal() {
+        document.getElementById('enterpriseCooperationsModal').style.display = 'none';
+    }
+    
+    // 表单提交处理函数
+    async function handleIntellectualPropertySubmit(e) {
+        e.preventDefault();
+        console.log('📋 知识产权表单提交...');
+        
+        const formData = {
+            title: document.getElementById('intellectualPropertiesTitleInput').value,
+            description: document.getElementById('intellectualPropertiesDescInput').value,
+            type: document.getElementById('intellectualPropertiesTypeInput').value,
+            category: document.getElementById('intellectualPropertiesCategoryInput').value,
+            application_date: document.getElementById('intellectualPropertiesApplicationDateInput').value,
+            grant_date: document.getElementById('intellectualPropertiesGrantDateInput').value,
+            patent_number: document.getElementById('intellectualPropertiesPatentNumberInput').value,
+            inventors: document.getElementById('intellectualPropertiesInventorsInput').value,
+            status: document.getElementById('intellectualPropertiesStatusInput').value,
+            image_url: intellectualPropertiesUploadedImageUrl || document.getElementById('intellectualPropertiesImageUrlInput').value
+        };
+        
+        const id = document.getElementById('intellectualPropertiesId').value;
+        const url = id ? `/api/innovation/intellectual-properties/${id}` : '/api/innovation/intellectual-properties';
+        const method = id ? 'PUT' : 'POST';
+        
+        try {
+            const res = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+            
+            if (res.ok) {
+                showMessage(id ? '更新成功' : '创建成功', 'success');
+                closeIntellectualPropertyModal();
+                await fetchIntellectualPropertiesData();
+                
+                localStorage.setItem('innovation_data_updated', Date.now().toString());
+                setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+            } else {
+                const err = await res.json().catch(() => ({error: '操作失败'}));
+                showMessage(err.error || '操作失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，操作失败', 'error');
+        }
+    }
+    
+    async function handleEnterpriseCooperationSubmit(e) {
+        e.preventDefault();
+        console.log('🤝 校企合作表单提交...');
+        
+        const formData = {
+            title: document.getElementById('enterpriseCooperationsTitleInput').value,
+            description: document.getElementById('enterpriseCooperationsDescInput').value,
+            enterprise_name: document.getElementById('enterpriseCooperationsEnterpriseNameInput').value,
+            category: document.getElementById('enterpriseCooperationsCategoryInput').value,
+            start_date: document.getElementById('enterpriseCooperationsStartDateInput').value,
+            end_date: document.getElementById('enterpriseCooperationsEndDateInput').value,
+            budget: document.getElementById('enterpriseCooperationsBudgetInput').value,
+            leader: document.getElementById('enterpriseCooperationsLeaderInput').value,
+            status: document.getElementById('enterpriseCooperationsStatusInput').value,
+            achievement: document.getElementById('enterpriseCooperationsAchievementInput').value,
+            enterprise_logo: document.getElementById('enterpriseCooperationsEnterpriseLogoInput').value,
+            image_url: enterpriseCooperationsUploadedImageUrl || document.getElementById('enterpriseCooperationsImageUrlInput').value
+        };
+        
+        const id = document.getElementById('enterpriseCooperationsId').value;
+        const url = id ? `/api/innovation/enterprise-cooperations/${id}` : '/api/innovation/enterprise-cooperations';
+        const method = id ? 'PUT' : 'POST';
+        
+        try {
+            const res = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+            
+            if (res.ok) {
+                showMessage(id ? '更新成功' : '创建成功', 'success');
+                closeEnterpriseCooperationModal();
+                await fetchEnterpriseCooperationsData();
+                
+                localStorage.setItem('innovation_data_updated', Date.now().toString());
+                setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+            } else {
+                const err = await res.json().catch(() => ({error: '操作失败'}));
+                showMessage(err.error || '操作失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，操作失败', 'error');
+        }
+    }
+    
+    console.log('🎓 训练计划管理模块初始化...');
+    
+    // 工具函数
+    function truncate(text, n) {
+        const s = (text || '').trim();
+        return s.length > n ? (s.slice(0, n) + '...') : s;
+    }
+    
+    function statusBadge(text) {
+        const map = { 'active': 'status-active', 'inactive': 'status-inactive' };
+        const cls = map[text] || 'status-inactive';
+        const displayText = text === 'active' ? '启用' : '禁用';
+        return `<span class="status ${cls}">${displayText}</span>`;
+    }
+    
+    // 初始化训练计划排序
+    function initTrainingProjectsSortable() {
+        const tbody = document.getElementById('trainingProjectsTbody');
+        if (trainingProjectsSortable) {
+            trainingProjectsSortable.destroy();
+        }
+        
+        trainingProjectsSortable = new Sortable(tbody, {
+            handle: '.sort-handle',
+            animation: 150,
+            onUpdate: function (evt) {
+                console.log('🎓 训练计划排序已更改');
+                trainingProjectsHasUnsavedChanges = true;
+                const saveBtn = document.getElementById('saveTrainingProjectsOrderBtn');
+                if (saveBtn) {
+                    saveBtn.style.display = 'inline-block';
+                    saveBtn.disabled = false;
+                    saveBtn.style.opacity = '1';
+                    saveBtn.style.cursor = 'pointer';
+                }
+                console.log('✅ 训练计划保存排序按钮已启用');
+            }
+        });
+    }
+    
+    // 初始化知识产权排序
+    function initIntellectualPropertiesSortable() {
+        const tbody = document.getElementById('intellectualPropertiesTbody');
+        if (intellectualPropertiesSortable) {
+            intellectualPropertiesSortable.destroy();
+        }
+        
+        intellectualPropertiesSortable = new Sortable(tbody, {
+            handle: '.sort-handle',
+            animation: 150,
+            onUpdate: function (evt) {
+                console.log('📋 知识产权排序已更改');
+                intellectualPropertiesHasUnsavedChanges = true;
+                const saveBtn = document.getElementById('saveIntellectualPropertiesOrderBtn');
+                if (saveBtn) {
+                    saveBtn.style.display = 'inline-block';
+                    saveBtn.disabled = false;
+                    saveBtn.style.opacity = '1';
+                    saveBtn.style.cursor = 'pointer';
+                }
+                console.log('✅ 知识产权保存排序按钮已启用');
+            }
+        });
+    }
+    
+    // 初始化校企合作排序
+    function initEnterpriseCooperationsSortable() {
+        const tbody = document.getElementById('enterpriseCooperationsTbody');
+        if (enterpriseCooperationsSortable) {
+            enterpriseCooperationsSortable.destroy();
+        }
+        
+        enterpriseCooperationsSortable = new Sortable(tbody, {
+            handle: '.sort-handle',
+            animation: 150,
+            onUpdate: function (evt) {
+                console.log('🤝 校企合作排序已更改');
+                enterpriseCooperationsHasUnsavedChanges = true;
+                const saveBtn = document.getElementById('saveEnterpriseCooperationsOrderBtn');
+                if (saveBtn) {
+                    saveBtn.style.display = 'inline-block';
+                    saveBtn.disabled = false;
+                    saveBtn.style.opacity = '1';
+                    saveBtn.style.cursor = 'pointer';
+                }
+                console.log('✅ 校企合作保存排序按钮已启用');
+            }
+        });
+    }
+    
+    // 获取训练计划数据
+    async function fetchTrainingProjectsData() {
+        try {
+            console.log('🔄 开始获取训练计划数据...');
+            const res = await fetch('/api/innovation/training-projects');
+            console.log('📡 训练计划API响应状态:', res.status);
+            
+            if (res.ok) {
+                trainingProjectsData = await res.json();
+                console.log('📊 训练计划数据:', trainingProjectsData);
+                renderTrainingProjectsTable();
+                initTrainingProjectsSortable();
+                console.log('✅ 训练计划数据获取成功');
+            } else {
+                const errorText = await res.text();
+                console.error('❌ 获取训练计划数据失败:', errorText);
+                showMessage('获取训练计划数据失败', 'error');
+            }
+        } catch (e) {
+            console.error('❌ 训练计划数据获取异常:', e);
+            showMessage('网络错误，获取数据失败', 'error');
+        }
+    }
+    
+    // 获取知识产权数据
+    async function fetchIntellectualPropertiesData() {
+        try {
+            console.log('🔄 开始获取知识产权数据...');
+            const res = await fetch('/api/innovation/intellectual-properties');
+            console.log('📡 知识产权API响应状态:', res.status);
+            
+            if (res.ok) {
+                intellectualPropertiesData = await res.json();
+                console.log('📊 知识产权数据:', intellectualPropertiesData);
+                renderIntellectualPropertiesTable();
+                initIntellectualPropertiesSortable();
+                console.log('✅ 知识产权数据获取成功');
+            } else {
+                const errorText = await res.text();
+                console.error('❌ 获取知识产权数据失败:', errorText);
+                showMessage('获取知识产权数据失败', 'error');
+            }
+        } catch (e) {
+            console.error('❌ 知识产权数据获取异常:', e);
+            showMessage('网络错误，获取数据失败', 'error');
+        }
+    }
+    
+    // 获取校企合作数据
+    async function fetchEnterpriseCooperationsData() {
+        try {
+            console.log('🔄 开始获取校企合作数据...');
+            const res = await fetch('/api/innovation/enterprise-cooperations');
+            console.log('📡 校企合作API响应状态:', res.status);
+            
+            if (res.ok) {
+                enterpriseCooperationsData = await res.json();
+                console.log('📊 校企合作数据:', enterpriseCooperationsData);
+                renderEnterpriseCooperationsTable();
+                initEnterpriseCooperationsSortable();
+                console.log('✅ 校企合作数据获取成功');
+            } else {
+                const errorText = await res.text();
+                console.error('❌ 获取校企合作数据失败:', errorText);
+                showMessage('获取校企合作数据失败', 'error');
+            }
+        } catch (e) {
+            console.error('❌ 校企合作数据获取异常:', e);
+            showMessage('网络错误，获取数据失败', 'error');
+        }
+    }
+    
+    // 渲染训练计划表格
+    function renderTrainingProjectsTable() {
+        console.log('🎨 开始渲染训练计划表格...');
+        const tbody = document.getElementById('trainingProjectsTbody');
+        if (!tbody) {
+            console.error('❌ 找不到训练计划表格体元素');
+            return;
+        }
+        
+        const searchInput = document.getElementById('trainingProjectsSearchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        
+        const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const categoryValue = categoryFilter ? categoryFilter.value : '';
+        
+        console.log('🔍 训练计划搜索条件:', { searchTerm, categoryValue });
+        console.log('📊 原始数据条数:', trainingProjectsData.length);
+        
+        const filteredData = trainingProjectsData.filter(item => {
+            const titleMatch = !searchTerm || (item.title && item.title.toLowerCase().includes(searchTerm));
+            const descMatch = !searchTerm || (item.description && item.description.toLowerCase().includes(searchTerm));
+            const categoryMatch = !categoryValue || item.category === categoryValue;
+            
+            return (titleMatch || descMatch) && categoryMatch;
+        });
+        
+        console.log('📋 过滤后的训练计划数据:', filteredData);
+        
+        tbody.innerHTML = filteredData.map(item => `
+            <tr class="sortable-item" data-id="${item.id}">
+                <td><span class="sort-handle" title="拖拽排序"></span></td>
+                <td>
+                    ${item.image_display_url ? 
+                        `<img src="${item.image_display_url}" alt="${item.title}" style="width:40px;height:40px;object-fit:cover;border-radius:4px;">` : 
+                        '<div style="width:40px;height:40px;background:#f0f0f0;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#999;">无图</div>'
+                    }
+                </td>
+                <td>${truncate(item.title, 30)}</td>
+                <td>${item.category}</td>
+                <td>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="flex:1;height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden;">
+                            <div style="width:${item.progress}%;height:100%;background:linear-gradient(90deg,#667eea,#764ba2);"></div>
+                        </div>
+                        <span style="font-size:12px;color:#666;">${item.progress}%</span>
+                    </div>
+                </td>
+                <td>${item.leader || '-'}</td>
+                <td>${statusBadge(item.status)}</td>
+                <td>
+                    <button class="btn btn-sm" data-action="edit" data-id="${item.id}">✏️ 编辑</button>
+                    <button class="btn btn-sm btn-danger" data-action="delete" data-id="${item.id}">🗑️ 删除</button>
+                </td>
+            </tr>
+        `).join('');
+        
+        console.log('✅ 训练计划表格渲染完成');
+        
+        // 重新绑定表格事件监听器
+        bindTrainingProjectsTableEvents();
+    }
+    
+    // 绑定训练计划表格事件
+    function bindTrainingProjectsTableEvents() {
+        const tbody = document.getElementById('trainingProjectsTbody');
+        if (!tbody) return;
+        
+        // 移除旧的事件监听器
+        tbody.removeEventListener('click', handleTrainingProjectsTableClick);
+        
+        // 添加新的事件监听器
+        tbody.addEventListener('click', handleTrainingProjectsTableClick);
+        console.log('✅ 训练计划表格事件监听器已重新绑定');
+    }
+    
+    // 训练计划表格点击处理函数
+    async function handleTrainingProjectsTableClick(e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        
+        const id = Number(btn.getAttribute('data-id'));
+        const action = btn.getAttribute('data-action');
+        console.log('🎓 训练计划表格点击:', { id, action });
+        
+        if (action === 'edit') {
+            window.editTrainingProject(id);
+        } else if (action === 'delete') {
+            await window.deleteTrainingProject(id);
+        }
+    }
+    
+    // 保存训练计划排序
+    async function saveTrainingProjectsOrder() {
+        console.log('🎓 保存训练计划排序...');
+        const tbody = document.getElementById('trainingProjectsTbody');
+        const rows = tbody.querySelectorAll('tr[data-id]');
+        const projectIds = Array.from(rows).map(row => parseInt(row.getAttribute('data-id')));
+        
+        console.log('📋 排序后的项目ID:', projectIds);
+        
+        try {
+            const res = await fetch('/api/innovation/training-projects/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ project_ids: projectIds })
+            });
+            
+            if (res.ok) {
+                trainingProjectsHasUnsavedChanges = false;
+                const saveBtn = document.getElementById('saveTrainingProjectsOrderBtn');
+                if (saveBtn) {
+                    saveBtn.style.display = 'none';
+                    saveBtn.disabled = true;
+                    saveBtn.style.opacity = '0.5';
+                    saveBtn.style.cursor = 'not-allowed';
+                }
+                showMessage('训练计划排序已保存', 'success');
+                await fetchTrainingProjectsData();
+                // 重新绑定表格事件监听器
+                bindTrainingProjectsTableEvents();
+                console.log('✅ 训练计划排序保存成功');
+            } else {
+                const err = await res.json().catch(() => ({error: '保存失败'}));
+                showMessage(err.error || '保存失败', 'error');
+            }
+        } catch (e) {
+            console.error('❌ 保存训练计划排序失败:', e);
+            showMessage('网络错误，保存失败', 'error');
+        }
+    }
+    
+    // 编辑训练计划 - 修复编辑功能
+    window.editTrainingProject = function(id) {
+        console.log('🎓 编辑训练计划，ID:', id);
+        const item = trainingProjectsData.find(item => item.id === id);
+        if (!item) {
+            console.error('❌ 找不到训练计划数据，ID:', id);
+            showMessage('找不到要编辑的数据', 'error');
+            return;
+        }
+        
+        console.log('📝 训练计划数据:', item);
+        
+        // 填充表单数据
+        document.getElementById('trainingProjectsModalTitle').textContent = '编辑大学生创新创业训练计划';
+        document.getElementById('trainingProjectsId').value = item.id;
+        document.getElementById('trainingProjectsTitleInput').value = item.title || '';
+        document.getElementById('trainingProjectsDescInput').value = item.description || '';
+        document.getElementById('trainingProjectsCategoryInput').value = item.category || '人工智能';
+        document.getElementById('trainingProjectsProgressInput').value = item.progress || 0;
+        document.getElementById('trainingProjectsStartDateInput').value = item.start_date || '';
+        document.getElementById('trainingProjectsEndDateInput').value = item.end_date || '';
+        document.getElementById('trainingProjectsBudgetInput').value = item.budget || '';
+        document.getElementById('trainingProjectsLeaderInput').value = item.leader || '';
+        document.getElementById('trainingProjectsMembersCountInput').value = item.members_count || 0;
+        document.getElementById('trainingProjectsContactEmailInput').value = item.contact_email || '';
+        document.getElementById('trainingProjectsContactPhoneInput').value = item.contact_phone || '';
+        document.getElementById('trainingProjectsContactWechatInput').value = item.contact_wechat || '';
+        document.getElementById('trainingProjectsStatusInput').value = item.status || 'active';
+        document.getElementById('trainingProjectsImageUrlInput').value = item.image_url || '';
+        document.getElementById('trainingProjectsImageName').textContent = item.image_file || '';
+        
+        trainingProjectsUploadedImageUrl = item.image_display_url;
+        
+        // 显示模态框
+        document.getElementById('trainingProjectsModal').style.display = 'flex';
+        console.log('✅ 训练计划编辑模态框已显示');
+    };
+    
+    // 删除训练计划
+    window.deleteTrainingProject = async function(id) {
+        if (!confirm('确定要删除这个训练计划吗？')) return;
+        
+        try {
+            const res = await fetch(`/api/innovation/training-projects/${id}`, {
+                method: 'DELETE'
+            });
+            
+            if (res.ok) {
+                showMessage('删除成功', 'success');
+                await fetchTrainingProjectsData();
+                // 重新绑定表格事件监听器
+                bindTrainingProjectsTableEvents();
+            } else {
+                const err = await res.json().catch(() => ({error: '删除失败'}));
+                showMessage(err.error || '删除失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，删除失败', 'error');
+        }
+    };
+    
+    // 上传训练计划图片
+    async function uploadTrainingProjectImage(file) {
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        try {
+            const res = await fetch('/api/innovation/training-projects/upload', {
+                method: 'POST',
+                body: formData
+            });
+            
+            if (res.ok) {
+                const result = await res.json();
+                trainingProjectsUploadedImageUrl = result.url;
+                document.getElementById('trainingProjectsImageName').textContent = result.filename;
+                document.getElementById('trainingProjectsImageUrlInput').value = result.url;
+                showMessage('图片上传成功', 'success');
+            } else {
+                const err = await res.json().catch(() => ({error: '上传失败'}));
+                showMessage(err.error || '上传失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，上传失败', 'error');
+        }
+    }
+    
+    // ============ 知识产权管理 ============
+    
+    // 渲染知识产权表格
+    function renderIntellectualPropertiesTable() {
+        console.log('🎨 开始渲染知识产权表格...');
+        const tbody = document.getElementById('intellectualPropertiesTbody');
+        if (!tbody) {
+            console.error('❌ 找不到知识产权表格体元素');
+            return;
+        }
+        
+        const searchInput = document.getElementById('intellectualPropertiesSearchInput');
+        const typeFilter = document.getElementById('propertyTypeFilter');
+        
+        const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const typeValue = typeFilter ? typeFilter.value : '';
+        
+        console.log('🔍 知识产权搜索条件:', { searchTerm, typeValue });
+        console.log('📊 原始数据条数:', intellectualPropertiesData.length);
+        
+        const filteredData = intellectualPropertiesData.filter(item => {
+            const titleMatch = !searchTerm || (item.title && item.title.toLowerCase().includes(searchTerm));
+            const descMatch = !searchTerm || (item.description && item.description.toLowerCase().includes(searchTerm));
+            const typeMatch = !typeValue || item.type === typeValue;
+            
+            return (titleMatch || descMatch) && typeMatch;
+        });
+        
+        console.log('📋 过滤后的知识产权数据:', filteredData);
+        
+        tbody.innerHTML = filteredData.map(item => `
+            <tr class="sortable-item" data-id="${item.id}">
+                <td><span class="sort-handle" title="拖拽排序"></span></td>
+                <td>
+                    ${item.image_display_url ? 
+                        `<img src="${item.image_display_url}" alt="${item.title}" style="width:40px;height:40px;object-fit:cover;border-radius:4px;">` : 
+                        '<div style="width:40px;height:40px;background:#f0f0f0;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#999;">无图</div>'
+                    }
+                </td>
+                <td>${truncate(item.title, 30)}</td>
+                <td>${item.type === 'patent' ? '专利' : item.type === 'copyright' ? '著作权' : '商标'}</td>
+                <td>${item.patent_number || '-'}</td>
+                <td>${item.inventors || '-'}</td>
+                <td>${statusBadge(item.status)}</td>
+                <td>
+                    <button class="btn btn-sm" data-action="edit" data-id="${item.id}">✏️ 编辑</button>
+                    <button class="btn btn-sm btn-danger" data-action="delete" data-id="${item.id}">🗑️ 删除</button>
+                </td>
+            </tr>
+        `).join('');
+        
+        // 重新绑定表格事件监听器
+        bindIntellectualPropertiesTableEvents();
+    }
+    
+    // 绑定知识产权表格事件
+    function bindIntellectualPropertiesTableEvents() {
+        const tbody = document.getElementById('intellectualPropertiesTbody');
+        if (!tbody) return;
+        
+        // 移除旧的事件监听器
+        tbody.removeEventListener('click', handleIntellectualPropertiesTableClick);
+        
+        // 添加新的事件监听器
+        tbody.addEventListener('click', handleIntellectualPropertiesTableClick);
+        console.log('✅ 知识产权表格事件监听器已重新绑定');
+    }
+    
+    // 知识产权表格点击处理函数
+    async function handleIntellectualPropertiesTableClick(e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        
+        const id = Number(btn.getAttribute('data-id'));
+        const action = btn.getAttribute('data-action');
+        console.log('📋 知识产权表格点击:', { id, action });
+        
+        if (action === 'edit') {
+            window.editIntellectualProperty(id);
+        } else if (action === 'delete') {
+            await window.deleteIntellectualProperty(id);
+        }
+    }
+    
+    // 保存知识产权排序
+    async function saveIntellectualPropertiesOrder() {
+        console.log('📋 保存知识产权排序...');
+        const tbody = document.getElementById('intellectualPropertiesTbody');
+        const rows = tbody.querySelectorAll('tr[data-id]');
+        const propertyIds = Array.from(rows).map(row => parseInt(row.getAttribute('data-id')));
+        
+        console.log('📋 排序后的知识产权ID:', propertyIds);
+        
+        try {
+            const res = await fetch('/api/innovation/intellectual-properties/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ property_ids: propertyIds })
+            });
+            
+            if (res.ok) {
+                intellectualPropertiesHasUnsavedChanges = false;
+                const saveBtn = document.getElementById('saveIntellectualPropertiesOrderBtn');
+                if (saveBtn) {
+                    saveBtn.style.display = 'none';
+                    saveBtn.disabled = true;
+                    saveBtn.style.opacity = '0.5';
+                    saveBtn.style.cursor = 'not-allowed';
+                }
+                showMessage('知识产权排序已保存', 'success');
+                await fetchIntellectualPropertiesData();
+                // 重新绑定表格事件监听器
+                bindIntellectualPropertiesTableEvents();
+                console.log('✅ 知识产权排序保存成功');
+            } else {
+                const err = await res.json().catch(() => ({error: '保存失败'}));
+                showMessage(err.error || '保存失败', 'error');
+            }
+        } catch (e) {
+            console.error('❌ 保存知识产权排序失败:', e);
+            showMessage('网络错误，保存失败', 'error');
+        }
+    }
+    
+    // 编辑知识产权 - 修复编辑功能
+    window.editIntellectualProperty = function(id) {
+        console.log('📋 编辑知识产权，ID:', id);
+        const item = intellectualPropertiesData.find(item => item.id === id);
+        if (!item) {
+            console.error('❌ 找不到知识产权数据，ID:', id);
+            showMessage('找不到要编辑的数据', 'error');
+            return;
+        }
+        
+        console.log('📝 知识产权数据:', item);
+        
+        // 填充表单数据
+        document.getElementById('intellectualPropertiesModalTitle').textContent = '编辑知识产权';
+        document.getElementById('intellectualPropertiesId').value = item.id;
+        document.getElementById('intellectualPropertiesTitleInput').value = item.title || '';
+        document.getElementById('intellectualPropertiesDescInput').value = item.description || '';
+        document.getElementById('intellectualPropertiesTypeInput').value = item.type || 'patent';
+        document.getElementById('intellectualPropertiesCategoryInput').value = item.category || '';
+        document.getElementById('intellectualPropertiesApplicationDateInput').value = item.application_date || '';
+        document.getElementById('intellectualPropertiesGrantDateInput').value = item.grant_date || '';
+        document.getElementById('intellectualPropertiesPatentNumberInput').value = item.patent_number || '';
+        document.getElementById('intellectualPropertiesInventorsInput').value = item.inventors || '';
+        document.getElementById('intellectualPropertiesStatusInput').value = item.status || 'active';
+        document.getElementById('intellectualPropertiesImageUrlInput').value = item.image_url || '';
+        document.getElementById('intellectualPropertiesImageName').textContent = item.image_file || '';
+        
+        intellectualPropertiesUploadedImageUrl = item.image_display_url;
+        
+        // 显示模态框
+        document.getElementById('intellectualPropertiesModal').style.display = 'flex';
+        console.log('✅ 知识产权编辑模态框已显示');
+    };
+    
+    // 删除知识产权
+    window.deleteIntellectualProperty = async function(id) {
+        if (!confirm('确定要删除这个知识产权吗？')) return;
+        
+        try {
+            const res = await fetch(`/api/innovation/intellectual-properties/${id}`, {
+                method: 'DELETE'
+            });
+            
+            if (res.ok) {
+                showMessage('删除成功', 'success');
+                await fetchIntellectualPropertiesData();
+                // 重新绑定表格事件监听器
+                bindIntellectualPropertiesTableEvents();
+            } else {
+                const err = await res.json().catch(() => ({error: '删除失败'}));
+                showMessage(err.error || '删除失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，删除失败', 'error');
+        }
+    };
+    
+    // 上传知识产权图片
+    async function uploadIntellectualPropertyImage(file) {
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        try {
+            const res = await fetch('/api/innovation/intellectual-properties/upload', {
+                method: 'POST',
+                body: formData
+            });
+            
+            if (res.ok) {
+                const result = await res.json();
+                intellectualPropertiesUploadedImageUrl = result.url;
+                document.getElementById('intellectualPropertiesImageName').textContent = result.filename;
+                document.getElementById('intellectualPropertiesImageUrlInput').value = result.url;
+                showMessage('图片上传成功', 'success');
+            } else {
+                const err = await res.json().catch(() => ({error: '上传失败'}));
+                showMessage(err.error || '上传失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，上传失败', 'error');
+        }
+    }
+    
+    // ============ 校企合作管理 ============
+    
+    // 渲染校企合作表格
+    function renderEnterpriseCooperationsTable() {
+        console.log('🎨 开始渲染校企合作表格...');
+        const tbody = document.getElementById('enterpriseCooperationsTbody');
+        if (!tbody) {
+            console.error('❌ 找不到校企合作表格体元素');
+            return;
+        }
+        
+        const searchInput = document.getElementById('enterpriseCooperationsSearchInput');
+        const enterpriseFilter = document.getElementById('enterpriseFilter');
+        
+        const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const enterpriseValue = enterpriseFilter ? enterpriseFilter.value : '';
+        
+        console.log('🔍 校企合作搜索条件:', { searchTerm, enterpriseValue });
+        console.log('📊 原始数据条数:', enterpriseCooperationsData.length);
+        
+        const filteredData = enterpriseCooperationsData.filter(item => {
+            const titleMatch = !searchTerm || (item.title && item.title.toLowerCase().includes(searchTerm));
+            const descMatch = !searchTerm || (item.description && item.description.toLowerCase().includes(searchTerm));
+            const enterpriseMatch = !enterpriseValue || item.enterprise_name === enterpriseValue;
+            
+            return (titleMatch || descMatch) && enterpriseMatch;
+        });
+        
+        console.log('📋 过滤后的校企合作数据:', filteredData);
+        
+        tbody.innerHTML = filteredData.map(item => `
+            <tr class="sortable-item" data-id="${item.id}">
+                <td><span class="sort-handle" title="拖拽排序"></span></td>
+                <td>
+                    ${item.image_display_url ? 
+                        `<img src="${item.image_display_url}" alt="${item.title}" style="width:40px;height:40px;object-fit:cover;border-radius:4px;">` : 
+                        '<div style="width:40px;height:40px;background:#f0f0f0;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#999;">无图</div>'
+                    }
+                </td>
+                <td>${truncate(item.title, 30)}</td>
+                <td>${item.enterprise_name}</td>
+                <td>${item.category || '-'}</td>
+                <td>${item.leader || '-'}</td>
+                <td>${statusBadge(item.status)}</td>
+                <td>
+                    <button class="btn btn-sm" data-action="edit" data-id="${item.id}">✏️ 编辑</button>
+                    <button class="btn btn-sm btn-danger" data-action="delete" data-id="${item.id}">🗑️ 删除</button>
+                </td>
+            </tr>
+        `).join('');
+        
+        // 重新绑定表格事件监听器
+        bindEnterpriseCooperationsTableEvents();
+    }
+    
+    // 绑定校企合作表格事件
+    function bindEnterpriseCooperationsTableEvents() {
+        const tbody = document.getElementById('enterpriseCooperationsTbody');
+        if (!tbody) return;
+        
+        // 移除旧的事件监听器
+        tbody.removeEventListener('click', handleEnterpriseCooperationsTableClick);
+        
+        // 添加新的事件监听器
+        tbody.addEventListener('click', handleEnterpriseCooperationsTableClick);
+        console.log('✅ 校企合作表格事件监听器已重新绑定');
+    }
+    
+    // 校企合作表格点击处理函数
+    async function handleEnterpriseCooperationsTableClick(e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        
+        const id = Number(btn.getAttribute('data-id'));
+        const action = btn.getAttribute('data-action');
+        console.log('🤝 校企合作表格点击:', { id, action });
+        
+        if (action === 'edit') {
+            window.editEnterpriseCooperation(id);
+        } else if (action === 'delete') {
+            await window.deleteEnterpriseCooperation(id);
+        }
+    }
+    
+    // 保存校企合作排序
+    async function saveEnterpriseCooperationsOrder() {
+        console.log('🤝 保存校企合作排序...');
+        const tbody = document.getElementById('enterpriseCooperationsTbody');
+        const rows = tbody.querySelectorAll('tr[data-id]');
+        const cooperationIds = Array.from(rows).map(row => parseInt(row.getAttribute('data-id')));
+        
+        console.log('📋 排序后的校企合作ID:', cooperationIds);
+        
+        try {
+            const res = await fetch('/api/innovation/enterprise-cooperations/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ cooperation_ids: cooperationIds })
+            });
+            
+            if (res.ok) {
+                enterpriseCooperationsHasUnsavedChanges = false;
+                const saveBtn = document.getElementById('saveEnterpriseCooperationsOrderBtn');
+                if (saveBtn) {
+                    saveBtn.style.display = 'none';
+                    saveBtn.disabled = true;
+                    saveBtn.style.opacity = '0.5';
+                    saveBtn.style.cursor = 'not-allowed';
+                }
+                showMessage('校企合作排序已保存', 'success');
+                await fetchEnterpriseCooperationsData();
+                // 重新绑定表格事件监听器
+                bindEnterpriseCooperationsTableEvents();
+                console.log('✅ 校企合作排序保存成功');
+            } else {
+                const err = await res.json().catch(() => ({error: '保存失败'}));
+                showMessage(err.error || '保存失败', 'error');
+            }
+        } catch (e) {
+            console.error('❌ 保存校企合作排序失败:', e);
+            showMessage('网络错误，保存失败', 'error');
+        }
+    }
+    
+    // 编辑校企合作 - 修复编辑功能
+    window.editEnterpriseCooperation = function(id) {
+        console.log('🤝 编辑校企合作，ID:', id);
+        const item = enterpriseCooperationsData.find(item => item.id === id);
+        if (!item) {
+            console.error('❌ 找不到校企合作数据，ID:', id);
+            showMessage('找不到要编辑的数据', 'error');
+            return;
+        }
+        
+        console.log('📝 校企合作数据:', item);
+        
+        // 填充表单数据
+        document.getElementById('enterpriseCooperationsModalTitle').textContent = '编辑校企合作';
+        document.getElementById('enterpriseCooperationsId').value = item.id;
+        document.getElementById('enterpriseCooperationsTitleInput').value = item.title || '';
+        document.getElementById('enterpriseCooperationsDescInput').value = item.description || '';
+        document.getElementById('enterpriseCooperationsEnterpriseNameInput').value = item.enterprise_name || '';
+        document.getElementById('enterpriseCooperationsCategoryInput').value = item.category || '';
+        document.getElementById('enterpriseCooperationsStartDateInput').value = item.start_date || '';
+        document.getElementById('enterpriseCooperationsEndDateInput').value = item.end_date || '';
+        document.getElementById('enterpriseCooperationsBudgetInput').value = item.budget || '';
+        document.getElementById('enterpriseCooperationsLeaderInput').value = item.leader || '';
+        document.getElementById('enterpriseCooperationsStatusInput').value = item.status || 'active';
+        document.getElementById('enterpriseCooperationsAchievementInput').value = item.achievement || '';
+        document.getElementById('enterpriseCooperationsEnterpriseLogoInput').value = item.enterprise_logo || '';
+        document.getElementById('enterpriseCooperationsImageUrlInput').value = item.image_url || '';
+        document.getElementById('enterpriseCooperationsImageName').textContent = item.image_file || '';
+        
+        enterpriseCooperationsUploadedImageUrl = item.image_display_url;
+        
+        // 显示模态框
+        document.getElementById('enterpriseCooperationsModal').style.display = 'flex';
+        console.log('✅ 校企合作编辑模态框已显示');
+    };
+    
+    // 删除校企合作
+    window.deleteEnterpriseCooperation = async function(id) {
+        if (!confirm('确定要删除这个校企合作吗？')) return;
+        
+        try {
+            const res = await fetch(`/api/innovation/enterprise-cooperations/${id}`, {
+                method: 'DELETE'
+            });
+            
+            if (res.ok) {
+                showMessage('删除成功', 'success');
+                await fetchEnterpriseCooperationsData();
+                // 重新绑定表格事件监听器
+                bindEnterpriseCooperationsTableEvents();
+            } else {
+                const err = await res.json().catch(() => ({error: '删除失败'}));
+                showMessage(err.error || '删除失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，删除失败', 'error');
+        }
+    };
+    
+    // 上传校企合作图片
+    async function uploadEnterpriseCooperationImage(file) {
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        try {
+            const res = await fetch('/api/innovation/enterprise-cooperations/upload', {
+                method: 'POST',
+                body: formData
+            });
+            
+            if (res.ok) {
+                const result = await res.json();
+                enterpriseCooperationsUploadedImageUrl = result.url;
+                document.getElementById('enterpriseCooperationsImageName').textContent = result.filename;
+                document.getElementById('enterpriseCooperationsImageUrlInput').value = result.url;
+                showMessage('图片上传成功', 'success');
+            } else {
+                const err = await res.json().catch(() => ({error: '上传失败'}));
+                showMessage(err.error || '上传失败', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            showMessage('网络错误，上传失败', 'error');
+        }
+    }
+    
+    // ============ 简化的事件监听器初始化 ============
+    
+    function initThreeModulesEvents() {
+        console.log('📄 开始初始化三个模块的事件监听器...');
+        
+        // === 训练计划模块事件绑定 ===
+        const trainingSearchInput = document.getElementById('trainingProjectsSearchInput');
+        if (trainingSearchInput) {
+            trainingSearchInput.addEventListener('input', renderTrainingProjectsTable);
+            console.log('✅ 训练计划搜索事件已绑定');
+        }
+        
+        const categoryFilter = document.getElementById('categoryFilter');
+        if (categoryFilter) {
+            categoryFilter.addEventListener('change', renderTrainingProjectsTable);
+            console.log('✅ 训练计划类别筛选事件已绑定');
+        }
+        
+        // 训练计划新增按钮
+        const addTrainingProjectBtn = document.getElementById('addTrainingProjectBtn');
+        if (addTrainingProjectBtn) {
+            addTrainingProjectBtn.addEventListener('click', openTrainingProjectModal);
+            console.log('✅ 训练计划新增按钮事件已绑定');
+        }
+        
+        // 训练计划保存排序按钮
+        const saveTrainingProjectsOrderBtn = document.getElementById('saveTrainingProjectsOrderBtn');
+        if (saveTrainingProjectsOrderBtn) {
+            saveTrainingProjectsOrderBtn.addEventListener('click', saveTrainingProjectsOrder);
+            console.log('✅ 训练计划保存排序按钮事件已绑定');
+        }
+        
+        // 训练计划模态框关闭功能
+        const trainingProjectsModalClose = document.getElementById('trainingProjectsModalClose');
+        const trainingProjectsCancelBtn = document.getElementById('trainingProjectsCancelBtn');
+        const trainingProjectsModal = document.getElementById('trainingProjectsModal');
+        
+        if (trainingProjectsModalClose) {
+            trainingProjectsModalClose.addEventListener('click', closeTrainingProjectModal);
+        }
+        if (trainingProjectsCancelBtn) {
+            trainingProjectsCancelBtn.addEventListener('click', closeTrainingProjectModal);
+        }
+        if (trainingProjectsModal) {
+            trainingProjectsModal.addEventListener('click', (e) => {
+                if (e.target === trainingProjectsModal) closeTrainingProjectModal();
+            });
+        }
+        
+        // 训练计划图片上传
+        const trainingProjectsImageBtn = document.getElementById('trainingProjectsImageBtn');
+        const trainingProjectsImageInput = document.getElementById('trainingProjectsImageInput');
+        
+        if (trainingProjectsImageBtn) {
+            trainingProjectsImageBtn.addEventListener('click', () => {
+                trainingProjectsImageInput.click();
+            });
+        }
+        if (trainingProjectsImageInput) {
+            trainingProjectsImageInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) uploadTrainingProjectImage(file);
+            });
+        }
+        
+        // 训练计划表单提交
+        const trainingProjectsForm = document.getElementById('trainingProjectsForm');
+        if (trainingProjectsForm) {
+            trainingProjectsForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // 防重复提交检查
+                if (trainingProjectsSubmitting) {
+                    console.log('🎓 训练计划正在提交中，忽略重复提交');
+                    return;
+                }
+                
+                trainingProjectsSubmitting = true;
+                console.log('🎓 训练计划表单提交...');
+                
+                const formData = {
+                    title: document.getElementById('trainingProjectsTitleInput').value,
+                    description: document.getElementById('trainingProjectsDescInput').value,
+                    category: document.getElementById('trainingProjectsCategoryInput').value,
+                    progress: parseInt(document.getElementById('trainingProjectsProgressInput').value),
+                    start_date: document.getElementById('trainingProjectsStartDateInput').value,
+                    end_date: document.getElementById('trainingProjectsEndDateInput').value,
+                    budget: document.getElementById('trainingProjectsBudgetInput').value,
+                    leader: document.getElementById('trainingProjectsLeaderInput').value,
+                    members_count: parseInt(document.getElementById('trainingProjectsMembersCountInput').value),
+                    contact_email: document.getElementById('trainingProjectsContactEmailInput').value,
+                    contact_phone: document.getElementById('trainingProjectsContactPhoneInput').value,
+                    contact_wechat: document.getElementById('trainingProjectsContactWechatInput').value,
+                    status: document.getElementById('trainingProjectsStatusInput').value,
+                    image_url: trainingProjectsUploadedImageUrl || document.getElementById('trainingProjectsImageUrlInput').value
+                };
+                
+                const id = document.getElementById('trainingProjectsId').value;
+                const url = id ? `/api/innovation/training-projects/${id}` : '/api/innovation/training-projects';
+                const method = id ? 'PUT' : 'POST';
+                
+                try {
+                    const res = await fetch(url, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    if (res.ok) {
+                        showMessage(id ? '更新成功' : '创建成功', 'success');
+                        closeTrainingProjectModal();
+                        await fetchTrainingProjectsData();
+                        bindTrainingProjectsTableEvents();
+                        localStorage.setItem('innovation_data_updated', Date.now().toString());
+                        setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+                    } else {
+                        const err = await res.json().catch(() => ({error: '操作失败'}));
+                        showMessage(err.error || '操作失败', 'error');
+                    }
+                } catch (e) {
+                    console.error(e);
+                    showMessage('网络错误，操作失败', 'error');
+                } finally {
+                    // 重置提交状态
+                    trainingProjectsSubmitting = false;
+                }
+            });
+            console.log('✅ 训练计划表单提交事件已绑定');
+        }
+        
+        // === 知识产权模块事件绑定 ===
+        const intellectualSearchInput = document.getElementById('intellectualPropertiesSearchInput');
+        if (intellectualSearchInput) {
+            intellectualSearchInput.addEventListener('input', renderIntellectualPropertiesTable);
+            console.log('✅ 知识产权搜索事件已绑定');
+        }
+        
+        const propertyTypeFilter = document.getElementById('propertyTypeFilter');
+        if (propertyTypeFilter) {
+            propertyTypeFilter.addEventListener('change', renderIntellectualPropertiesTable);
+            console.log('✅ 知识产权类型筛选事件已绑定');
+        }
+        
+        // 知识产权相关按钮
+        const addIntellectualPropertyBtn = document.getElementById('addIntellectualPropertyBtn');
+        if (addIntellectualPropertyBtn) {
+            addIntellectualPropertyBtn.addEventListener('click', openIntellectualPropertyModal);
+            console.log('✅ 知识产权新增按钮事件已绑定');
+        }
+        
+        // 知识产权保存排序按钮和模态框
+        const saveIntellectualPropertiesOrderBtn = document.getElementById('saveIntellectualPropertiesOrderBtn');
+        if (saveIntellectualPropertiesOrderBtn) {
+            saveIntellectualPropertiesOrderBtn.addEventListener('click', saveIntellectualPropertiesOrder);
+        }
+        
+        // 知识产权模态框关闭
+        const intellectualModalClose = document.getElementById('intellectualPropertiesModalClose');
+        const intellectualCancelBtn = document.getElementById('intellectualPropertiesCancelBtn');
+        const intellectualModal = document.getElementById('intellectualPropertiesModal');
+        
+        if (intellectualModalClose) intellectualModalClose.addEventListener('click', closeIntellectualPropertyModal);
+        if (intellectualCancelBtn) intellectualCancelBtn.addEventListener('click', closeIntellectualPropertyModal);
+        if (intellectualModal) intellectualModal.addEventListener('click', (e) => {
+            if (e.target === intellectualModal) closeIntellectualPropertyModal();
+        });
+        
+        // 知识产权表单提交（已在后续代码中处理）
+        
+        // === 校企合作模块事件绑定 ===
+        const enterpriseSearchInput = document.getElementById('enterpriseCooperationsSearchInput');
+        if (enterpriseSearchInput) {
+            enterpriseSearchInput.addEventListener('input', renderEnterpriseCooperationsTable);
+        }
+        
+        const enterpriseFilter = document.getElementById('enterpriseFilter');
+        if (enterpriseFilter) {
+            enterpriseFilter.addEventListener('change', renderEnterpriseCooperationsTable);
+        }
+        
+        // 校企合作相关按钮
+        const addEnterpriseBtn = document.getElementById('addEnterpriseCooperationBtn');
+        if (addEnterpriseBtn) {
+            addEnterpriseBtn.addEventListener('click', openEnterpriseCooperationModal);
+        }
+        
+        const saveEnterpriseOrderBtn = document.getElementById('saveEnterpriseCooperationsOrderBtn');
+        if (saveEnterpriseOrderBtn) {
+            saveEnterpriseOrderBtn.addEventListener('click', saveEnterpriseCooperationsOrder);
+        }
+        
+        // 校企合作模态框关闭
+        const enterpriseModalClose = document.getElementById('enterpriseCooperationsModalClose');
+        const enterpriseCancelBtn = document.getElementById('enterpriseCooperationsCancelBtn');
+        const enterpriseModal = document.getElementById('enterpriseCooperationsModal');
+        
+        if (enterpriseModalClose) enterpriseModalClose.addEventListener('click', closeEnterpriseCooperationModal);
+        if (enterpriseCancelBtn) enterpriseCancelBtn.addEventListener('click', closeEnterpriseCooperationModal);
+        if (enterpriseModal) enterpriseModal.addEventListener('click', (e) => {
+            if (e.target === enterpriseModal) closeEnterpriseCooperationModal();
+        });
+        
+        // 校企合作表单提交（已在后续代码中处理）
+        
+        console.log('✅ 三个模块的事件监听器初始化完成');
+    }
+        
+        const intellectualPropertiesModalClose = document.getElementById('intellectualPropertiesModalClose');
+        if (intellectualPropertiesModalClose) {
+            intellectualPropertiesModalClose.addEventListener('click', () => {
+                console.log('📋 点击知识产权模态框关闭按钮');
+                document.getElementById('intellectualPropertiesModal').style.display = 'none';
+            });
+            console.log('✅ 知识产权模态框关闭按钮事件监听器已设置');
+        } else {
+            console.error('❌ 找不到知识产权模态框关闭按钮');
+        }
+        
+        const intellectualPropertiesCancelBtn = document.getElementById('intellectualPropertiesCancelBtn');
+        if (intellectualPropertiesCancelBtn) {
+            intellectualPropertiesCancelBtn.addEventListener('click', () => {
+                console.log('📋 点击知识产权模态框取消按钮');
+                document.getElementById('intellectualPropertiesModal').style.display = 'none';
+            });
+            console.log('✅ 知识产权模态框取消按钮事件监听器已设置');
+        } else {
+            console.error('❌ 找不到知识产权模态框取消按钮');
+        }
+        
+        // 添加知识产权模态框背景点击关闭
+        const intellectualPropertiesModal = document.getElementById('intellectualPropertiesModal');
+        if (intellectualPropertiesModal) {
+            intellectualPropertiesModal.addEventListener('click', (e) => {
+                if (e.target === intellectualPropertiesModal) {
+                    console.log('📋 点击知识产权模态框背景关闭');
+                    intellectualPropertiesModal.style.display = 'none';
+                }
+            });
+            console.log('✅ 知识产权模态框背景点击关闭事件监听器已设置');
+        }
+        
+        const intellectualPropertiesImageBtn = document.getElementById('intellectualPropertiesImageBtn');
+        if (intellectualPropertiesImageBtn) {
+            intellectualPropertiesImageBtn.addEventListener('click', () => {
+                document.getElementById('intellectualPropertiesImageInput').click();
+            });
+        }
+        
+        const intellectualPropertiesImageInput = document.getElementById('intellectualPropertiesImageInput');
+        if (intellectualPropertiesImageInput) {
+            intellectualPropertiesImageInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    uploadIntellectualPropertyImage(file);
+                }
+            });
+        }
+        
+        const intellectualPropertiesForm = document.getElementById('intellectualPropertiesForm');
+        if (intellectualPropertiesForm) {
+            intellectualPropertiesForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // 防重复提交检查
+                if (intellectualPropertiesSubmitting) {
+                    console.log('📋 知识产权正在提交中，忽略重复提交');
+                    return;
+                }
+                
+                intellectualPropertiesSubmitting = true;
+                console.log('📋 知识产权表单提交...');
+                
+                const formData = {
+                    title: document.getElementById('intellectualPropertiesTitleInput').value,
+                    description: document.getElementById('intellectualPropertiesDescInput').value,
+                    type: document.getElementById('intellectualPropertiesTypeInput').value,
+                    category: document.getElementById('intellectualPropertiesCategoryInput').value,
+                    application_date: document.getElementById('intellectualPropertiesApplicationDateInput').value,
+                    grant_date: document.getElementById('intellectualPropertiesGrantDateInput').value,
+                    patent_number: document.getElementById('intellectualPropertiesPatentNumberInput').value,
+                    inventors: document.getElementById('intellectualPropertiesInventorsInput').value,
+                    status: document.getElementById('intellectualPropertiesStatusInput').value,
+                    image_url: intellectualPropertiesUploadedImageUrl || document.getElementById('intellectualPropertiesImageUrlInput').value
+                };
+                
+                console.log('📝 知识产权表单数据:', formData);
+                
+                const id = document.getElementById('intellectualPropertiesId').value;
+                const url = id ? `/api/innovation/intellectual-properties/${id}` : '/api/innovation/intellectual-properties';
+                const method = id ? 'PUT' : 'POST';
+                
+                try {
+                    const res = await fetch(url, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    if (res.ok) {
+                        showMessage(id ? '更新成功' : '创建成功', 'success');
+                        document.getElementById('intellectualPropertiesModal').style.display = 'none';
+                        
+                        // 立即刷新数据
+                        await fetchIntellectualPropertiesData();
+                        console.log('✅ 知识产权数据已刷新');
+                        
+                        // 通知其他标签页
+                        localStorage.setItem('innovation_data_updated', Date.now().toString());
+                        setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+                    } else {
+                        const err = await res.json().catch(() => ({error: '操作失败'}));
+                        showMessage(err.error || '操作失败', 'error');
+                    }
+                } catch (e) {
+                    console.error(e);
+                    showMessage('网络错误，操作失败', 'error');
+                } finally {
+                    // 重置提交状态
+                    intellectualPropertiesSubmitting = false;
+                }
+            });
+        }
+        
+        // 校企合作事件监听器 - 搜索和筛选
+        const enterpriseSearchInput = document.getElementById('enterpriseCooperationsSearchInput');
+        if (enterpriseSearchInput) {
+            // 移除旧的事件监听器并重新绑定
+            const newEnterpriseSearchInput = enterpriseSearchInput.cloneNode(true);
+            enterpriseSearchInput.parentNode.replaceChild(newEnterpriseSearchInput, enterpriseSearchInput);
+            const freshEnterpriseSearchInput = document.getElementById('enterpriseCooperationsSearchInput');
+            
+            freshEnterpriseSearchInput.addEventListener('input', () => {
+                console.log('🔍 校企合作搜索输入:', freshEnterpriseSearchInput.value);
+                renderEnterpriseCooperationsTable();
+            });
+            console.log('✅ 校企合作搜索输入框事件监听器已设置');
+        } else {
+            console.error('❌ 找不到校企合作搜索输入框');
+        }
+        
+        const enterpriseFilter = document.getElementById('enterpriseFilter');
+        if (enterpriseFilter) {
+            // 移除旧的事件监听器并重新绑定
+            const newEnterpriseFilter = enterpriseFilter.cloneNode(true);
+            enterpriseFilter.parentNode.replaceChild(newEnterpriseFilter, enterpriseFilter);
+            const freshEnterpriseFilter = document.getElementById('enterpriseFilter');
+            
+            freshEnterpriseFilter.addEventListener('change', () => {
+                console.log('🔍 校企合作企业筛选:', freshEnterpriseFilter.value);
+                renderEnterpriseCooperationsTable();
+            });
+            console.log('✅ 企业筛选器事件监听器已设置');
+        } else {
+            console.error('❌ 找不到企业筛选器');
+        }
+        
+        const addEnterpriseCooperationBtn = document.getElementById('addEnterpriseCooperationBtn');
+        if (addEnterpriseCooperationBtn) {
+            addEnterpriseCooperationBtn.addEventListener('click', () => {
+                console.log('🤝 点击新增校企合作按钮');
+                // 重置表单
+                document.getElementById('enterpriseCooperationsForm').reset();
+                document.getElementById('enterpriseCooperationsId').value = '';
+                document.getElementById('enterpriseCooperationsImageName').textContent = '';
+                enterpriseCooperationsUploadedImageUrl = null;
+                
+                // 设置默认值
+                document.getElementById('enterpriseCooperationsStatusInput').value = 'active';
+                
+                // 显示模态框
+                document.getElementById('enterpriseCooperationsModalTitle').textContent = '新增校企合作';
+                document.getElementById('enterpriseCooperationsModal').style.display = 'flex';
+                console.log('✅ 校企合作新增模态框已显示');
+            });
+            console.log('✅ 校企合作新增按钮事件监听器已设置');
+        } else {
+            console.error('❌ 找不到校企合作新增按钮');
+        }
+        
+        const saveEnterpriseCooperationsOrderBtn = document.getElementById('saveEnterpriseCooperationsOrderBtn');
+        if (saveEnterpriseCooperationsOrderBtn) {
+            // 移除旧的事件监听器并重新绑定
+            const newSaveEnterpriseCooperationsOrderBtn = saveEnterpriseCooperationsOrderBtn.cloneNode(true);
+            saveEnterpriseCooperationsOrderBtn.parentNode.replaceChild(newSaveEnterpriseCooperationsOrderBtn, saveEnterpriseCooperationsOrderBtn);
+            const freshSaveEnterpriseCooperationsOrderBtn = document.getElementById('saveEnterpriseCooperationsOrderBtn');
+            
+            freshSaveEnterpriseCooperationsOrderBtn.addEventListener('click', saveEnterpriseCooperationsOrder);
+            console.log('✅ 校企合作保存排序按钮事件监听器已设置');
+        } else {
+            console.error('❌ 找不到校企合作保存排序按钮');
+        }
+        
+        const enterpriseCooperationsModalClose = document.getElementById('enterpriseCooperationsModalClose');
+        if (enterpriseCooperationsModalClose) {
+            enterpriseCooperationsModalClose.addEventListener('click', () => {
+                console.log('🤝 点击校企合作模态框关闭按钮');
+                document.getElementById('enterpriseCooperationsModal').style.display = 'none';
+            });
+            console.log('✅ 校企合作模态框关闭按钮事件监听器已设置');
+        } else {
+            console.error('❌ 找不到校企合作模态框关闭按钮');
+        }
+        
+        const enterpriseCooperationsCancelBtn = document.getElementById('enterpriseCooperationsCancelBtn');
+        if (enterpriseCooperationsCancelBtn) {
+            enterpriseCooperationsCancelBtn.addEventListener('click', () => {
+                console.log('🤝 点击校企合作模态框取消按钮');
+                document.getElementById('enterpriseCooperationsModal').style.display = 'none';
+            });
+            console.log('✅ 校企合作模态框取消按钮事件监听器已设置');
+        } else {
+            console.error('❌ 找不到校企合作模态框取消按钮');
+        }
+        
+        // 添加校企合作模态框背景点击关闭
+        const enterpriseCooperationsModal = document.getElementById('enterpriseCooperationsModal');
+        if (enterpriseCooperationsModal) {
+            enterpriseCooperationsModal.addEventListener('click', (e) => {
+                if (e.target === enterpriseCooperationsModal) {
+                    console.log('🤝 点击校企合作模态框背景关闭');
+                    enterpriseCooperationsModal.style.display = 'none';
+                }
+            });
+            console.log('✅ 校企合作模态框背景点击关闭事件监听器已设置');
+        }
+        
+        const enterpriseCooperationsImageBtn = document.getElementById('enterpriseCooperationsImageBtn');
+        if (enterpriseCooperationsImageBtn) {
+            enterpriseCooperationsImageBtn.addEventListener('click', () => {
+                document.getElementById('enterpriseCooperationsImageInput').click();
+            });
+        }
+        
+        const enterpriseCooperationsImageInput = document.getElementById('enterpriseCooperationsImageInput');
+        if (enterpriseCooperationsImageInput) {
+            enterpriseCooperationsImageInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    uploadEnterpriseCooperationImage(file);
+                }
+            });
+        }
+        
+        const enterpriseCooperationsForm = document.getElementById('enterpriseCooperationsForm');
+        if (enterpriseCooperationsForm) {
+            enterpriseCooperationsForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // 防重复提交检查
+                if (enterpriseCooperationsSubmitting) {
+                    console.log('🤝 校企合作正在提交中，忽略重复提交');
+                    return;
+                }
+                
+                enterpriseCooperationsSubmitting = true;
+                console.log('🤝 校企合作表单提交...');
+                
+                const formData = {
+                    title: document.getElementById('enterpriseCooperationsTitleInput').value,
+                    description: document.getElementById('enterpriseCooperationsDescInput').value,
+                    enterprise_name: document.getElementById('enterpriseCooperationsEnterpriseNameInput').value,
+                    category: document.getElementById('enterpriseCooperationsCategoryInput').value,
+                    start_date: document.getElementById('enterpriseCooperationsStartDateInput').value,
+                    end_date: document.getElementById('enterpriseCooperationsEndDateInput').value,
+                    budget: document.getElementById('enterpriseCooperationsBudgetInput').value,
+                    leader: document.getElementById('enterpriseCooperationsLeaderInput').value,
+                    status: document.getElementById('enterpriseCooperationsStatusInput').value,
+                    achievement: document.getElementById('enterpriseCooperationsAchievementInput').value,
+                    enterprise_logo: document.getElementById('enterpriseCooperationsEnterpriseLogoInput').value,
+                    image_url: enterpriseCooperationsUploadedImageUrl || document.getElementById('enterpriseCooperationsImageUrlInput').value
+                };
+                
+                console.log('📝 校企合作表单数据:', formData);
+                
+                const id = document.getElementById('enterpriseCooperationsId').value;
+                const url = id ? `/api/innovation/enterprise-cooperations/${id}` : '/api/innovation/enterprise-cooperations';
+                const method = id ? 'PUT' : 'POST';
+                
+                try {
+                    const res = await fetch(url, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    if (res.ok) {
+                        showMessage(id ? '更新成功' : '创建成功', 'success');
+                        document.getElementById('enterpriseCooperationsModal').style.display = 'none';
+                        
+                        // 立即刷新数据
+                        await fetchEnterpriseCooperationsData();
+                        console.log('✅ 校企合作数据已刷新');
+                        
+                        // 重新绑定表格事件监听器
+                        bindEnterpriseCooperationsTableEvents();
+                        
+                        // 通知其他标签页
+                        localStorage.setItem('innovation_data_updated', Date.now().toString());
+                        setTimeout(() => localStorage.removeItem('innovation_data_updated'), 1000);
+                    } else {
+                        const err = await res.json().catch(() => ({error: '操作失败'}));
+                        showMessage(err.error || '操作失败', 'error');
+                    }
+                } catch (e) {
+                    console.error(e);
+                    showMessage('网络错误，操作失败', 'error');
+                } finally {
+                    // 重置提交状态
+                    enterpriseCooperationsSubmitting = false;
+                }
+            });
+        }
+        
+        // 初始化数据
+        console.log('🚀 开始初始化数据...');
+        
+        // 显示加载状态
+        showMessage('正在加载科创管理数据...', 'info');
+        
+        // 使用Promise.all确保所有数据都加载完成
+        Promise.all([
+            fetchTrainingProjectsData(),
+            fetchIntellectualPropertiesData(),
+            fetchEnterpriseCooperationsData()
+        ]).then(() => {
+            console.log('✅ 所有模块数据初始化完成');
+            showMessage('科创管理页面加载完成', 'success');
+            
+            // 初始化完成后检查按钮状态
+            setTimeout(() => {
+                checkButtonStates();
+            }, 1000);
+        }).catch(e => {
+            console.error('❌ 模块数据初始化失败:', e);
+            showMessage('部分数据加载失败，请检查网络连接', 'error');
+        });
+        
+        // 检查按钮状态的函数
+        function checkButtonStates() {
+            const buttons = [
+                'saveTrainingProjectsOrderBtn',
+                'saveIntellectualPropertiesOrderBtn', 
+                'saveEnterpriseCooperationsOrderBtn'
+            ];
+            
+            buttons.forEach(btnId => {
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    console.log(`🔍 检查按钮 ${btnId}:`, {
+                        display: btn.style.display,
+                        disabled: btn.disabled,
+                        opacity: btn.style.opacity
+                    });
+                }
+            });
+        }
+        
+            // 添加全局刷新函数
+    window.refreshAllInnovationData = async function() {
+        console.log('🔄 刷新所有科创数据...');
+        try {
+            await Promise.all([
+                fetchTrainingProjectsData(),
+                fetchIntellectualPropertiesData(),
+                fetchEnterpriseCooperationsData()
+            ]);
+            console.log('✅ 所有科创数据刷新完成');
+            showMessage('数据刷新完成', 'success');
+        } catch (e) {
+            console.error('❌ 刷新科创数据失败:', e);
+            showMessage('数据刷新失败', 'error');
+        }
+    };
+    
+    // 添加全局错误处理
+    window.addEventListener('error', function(e) {
+        console.error('❌ 全局错误:', e.error);
+        showMessage('页面出现错误，请刷新重试', 'error');
+    });
+    
+    // 添加未处理的Promise拒绝处理
+    window.addEventListener('unhandledrejection', function(e) {
+        console.error('❌ 未处理的Promise拒绝:', e.reason);
+        showMessage('操作失败，请重试', 'error');
+    });
+    
+    // 添加页面加载完成后的调试信息
+    console.log('🔧 科创管理页面JavaScript修复完成');
+    console.log('📊 已修复的功能:');
+    console.log('  - 事件监听器重复绑定问题');
+    console.log('  - 搜索和筛选功能');
+    console.log('  - 保存排序按钮状态管理');
+    console.log('  - 数据刷新和同步');
+    console.log('  - 错误处理机制');
+        
+        // 监听页面可见性变化，当页面重新可见时刷新数据
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                console.log('📱 页面重新可见，刷新数据...');
+                window.refreshAllInnovationData();
+            }
+        });
+        
+        // 监听存储变化事件（多标签页同步）
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'innovation_data_updated') {
+                console.log('🔄 检测到其他标签页数据更新，刷新当前页面数据');
+                // 重新获取所有数据
+                Promise.all([
+                    fetchTrainingProjectsData(),
+                    fetchIntellectualPropertiesData(),
+                    fetchEnterpriseCooperationsData()
+                ]).then(() => {
+                    console.log('✅ 数据同步完成');
+                }).catch(e => {
+                    console.error('❌ 数据同步失败:', e);
+                });
+            }
+        });
+        
+        // 添加错误处理和重试机制
+        window.retryFetchData = async function(fetchFunction, maxRetries = 3) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    await fetchFunction();
+                    return;
+                } catch (e) {
+                    console.error(`❌ 第${i + 1}次尝试失败:`, e);
+                    if (i === maxRetries - 1) {
+                        showMessage('数据加载失败，请刷新页面重试', 'error');
+                    } else {
+                        await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
+                    }
+                }
+            }
+        };
+        
+        // 使用重试机制初始化数据
+        Promise.all([
+            window.retryFetchData(fetchTrainingProjectsData),
+            window.retryFetchData(fetchIntellectualPropertiesData),
+            window.retryFetchData(fetchEnterpriseCooperationsData)
+        ]).then(() => {
+            console.log('🎉 所有科创数据初始化完成');
+            showMessage('科创管理页面加载完成', 'success');
+        }).catch(e => {
+            console.error('❌ 科创数据初始化失败:', e);
+            showMessage('部分数据加载失败，请检查网络连接', 'error');
+        });
+    });
+
+// 初始化测试信息
+function updateTestInfo() {
+    const lastUpdateEl = document.getElementById('lastUpdateTime');
+    const dataStatusEl = document.getElementById('dataStatus');
+    
+    if (lastUpdateEl) {
+        lastUpdateEl.textContent = new Date().toLocaleTimeString();
+    }
+    
+    if (dataStatusEl) {
+        dataStatusEl.textContent = '正常';
+        dataStatusEl.style.color = '#22c55e';
+    }
+}
 </script>
-{% endblock %} 
+{% endblock %}

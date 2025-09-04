@@ -1,26 +1,11 @@
-from flask import Blueprint, request, jsonify, current_app
-from werkzeug.utils import secure_filename
-import os
-import uuid
+from flask import Blueprint, request, jsonify, abort, current_app
+from db_utils import get_db
 from datetime import datetime
-from models import db
-from models.innovation import InnovationStats, ProjectField, Achievement, InnovationCarousel
 from socket_utils import notify_page_refresh
+from .utils import allowed_file, ensure_upload_dir
+import json
 
 innovation_bp = Blueprint('innovation', __name__, url_prefix='/api/innovation')
-
-# 允许的图片文件扩展名
-ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
-
-def allowed_file(filename):
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
-
-def ensure_upload_dir():
-    """确保上传目录存在"""
-    upload_dir = os.path.join(current_app.static_folder, 'uploads', 'carousel')
-    if not os.path.exists(upload_dir):
-        os.makedirs(upload_dir)
-    return upload_dir
 
 # ============ 项目统计管理 ============
 
@@ -28,8 +13,16 @@ def ensure_upload_dir():
 def get_stats():
     """获取项目统计列表"""
     try:
-        stats = InnovationStats.query.order_by(InnovationStats.sort_order.asc()).all()
-        return jsonify([stat.to_dict() for stat in stats])
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM innovation_stats ORDER BY sort_order ASC")
+            stats = cursor.fetchall()
+            
+            result = []
+            for stat in stats:
+                stat_dict = dict(stat)
+                result.append(stat_dict)
+        
+        return jsonify(result)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -40,57 +33,88 @@ def create_stats():
         data = request.json
         
         # 获取最大排序值
-        max_sort = db.session.query(db.func.max(InnovationStats.sort_order)).scalar() or 0
+        max_sort = 0  # 简化处理，使用默认值
         
-        stats = InnovationStats(
-            name=data.get('name'),
-            value=data.get('value', 0),
-            icon=data.get('icon'),
-            description=data.get('description'),
-            status=data.get('status', 'active'),
-            sort_order=max_sort + 1
-        )
-        
-        db.session.add(stats)
-        db.session.commit()
-        
-        return jsonify(stats.to_dict()), 201
+        with get_db() as conn:
+            # 插入新记录
+            cursor = conn.execute(
+                "INSERT INTO innovation_stats (name, value, icon, description, status, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    data.get('name'),
+                    data.get('value', 0),
+                    data.get('icon'),
+                    data.get('description'),
+                    data.get('status', 'active'),
+                    max_sort + 1,
+                    datetime.now(),
+                    datetime.now()
+                )
+            )
+            conn.commit()
+            
+            # 获取新创建的记录
+            cursor = conn.execute("SELECT * FROM innovation_stats WHERE id = ?", (cursor.lastrowid,))
+            new_stat = cursor.fetchone()
+            
+            if new_stat:
+                return jsonify(dict(new_stat)), 201
+            else:
+                return jsonify({'error': '创建失败'}), 500
+                
     except Exception as e:
-        db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
 @innovation_bp.route('/stats/<int:stats_id>', methods=['PUT'])
 def update_stats(stats_id):
     """更新项目统计"""
     try:
-        stats = InnovationStats.query.get_or_404(stats_id)
-        data = request.json
-        
-        stats.name = data.get('name', stats.name)
-        stats.value = data.get('value', stats.value)
-        stats.icon = data.get('icon', stats.icon)
-        stats.description = data.get('description', stats.description)
-        stats.status = data.get('status', stats.status)
-        stats.updated_at = datetime.utcnow()
-        
-        db.session.commit()
-        
-        return jsonify(stats.to_dict())
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM innovation_stats WHERE id = ?", (stats_id,))
+            stats = cursor.fetchone()
+            if not stats:
+                abort(404)
+            
+            data = request.json
+            
+            # 更新记录
+            conn.execute(
+                "UPDATE innovation_stats SET name = ?, value = ?, icon = ?, description = ?, status = ?, updated_at = ? WHERE id = ?",
+                (
+                    data.get('name', stats['name']),
+                    data.get('value', stats['value']),
+                    data.get('icon', stats['icon']),
+                    data.get('description', stats['description']),
+                    data.get('status', stats['status']),
+                    datetime.now(),
+                    stats_id
+                )
+            )
+            conn.commit()
+            
+            # 获取更新后的记录
+            cursor = conn.execute("SELECT * FROM innovation_stats WHERE id = ?", (stats_id,))
+            updated_stat = cursor.fetchone()
+            
+            return jsonify(dict(updated_stat))
+            
     except Exception as e:
-        db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
 @innovation_bp.route('/stats/<int:stats_id>', methods=['DELETE'])
 def delete_stats(stats_id):
     """删除项目统计"""
     try:
-        stats = InnovationStats.query.get_or_404(stats_id)
-        db.session.delete(stats)
-        db.session.commit()
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM innovation_stats WHERE id = ?", (stats_id,))
+            stats = cursor.fetchone()
+            if not stats:
+                abort(404)
+            
+            conn.execute("DELETE FROM innovation_stats WHERE id = ?", (stats_id,))
+            conn.commit()
         
         return jsonify({'message': '删除成功'})
     except Exception as e:
-        db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
 @innovation_bp.route('/stats/reorder', methods=['POST'])
@@ -100,203 +124,135 @@ def reorder_stats():
         data = request.json
         stats_ids = data.get('stats_ids', [])
         
-        for index, stats_id in enumerate(stats_ids):
-            stats = InnovationStats.query.get(stats_id)
-            if stats:
-                stats.sort_order = index
-                stats.updated_at = datetime.utcnow()
-        
-        db.session.commit()
-        
-        return jsonify({'message': '排序保存成功'})
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
-
-# ============ 项目领域分布管理 ============
-
-@innovation_bp.route('/fields', methods=['GET'])
-def get_fields():
-    """获取项目领域列表"""
-    try:
-        fields = ProjectField.query.order_by(ProjectField.sort_order.asc()).all()
-        return jsonify([field.to_dict() for field in fields])
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
-
-@innovation_bp.route('/fields', methods=['POST'])
-def create_field():
-    """创建项目领域"""
-    try:
-        data = request.json
-        
-        # 获取最大排序值
-        max_sort = db.session.query(db.func.max(ProjectField.sort_order)).scalar() or 0
-        
-        field = ProjectField(
-            name=data.get('name'),
-            percentage=data.get('percentage', 0),
-            color=data.get('color', '#6C63FF'),
-            status=data.get('status', 'active'),
-            sort_order=max_sort + 1
-        )
-        
-        db.session.add(field)
-        db.session.commit()
-        
-        return jsonify(field.to_dict()), 201
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
-
-@innovation_bp.route('/fields/<int:field_id>', methods=['PUT'])
-def update_field(field_id):
-    """更新项目领域"""
-    try:
-        field = ProjectField.query.get_or_404(field_id)
-        data = request.json
-        
-        field.name = data.get('name', field.name)
-        field.percentage = data.get('percentage', field.percentage)
-        field.color = data.get('color', field.color)
-        field.status = data.get('status', field.status)
-        field.updated_at = datetime.utcnow()
-        
-        db.session.commit()
-        
-        return jsonify(field.to_dict())
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
-
-@innovation_bp.route('/fields/<int:field_id>', methods=['DELETE'])
-def delete_field(field_id):
-    """删除项目领域"""
-    try:
-        field = ProjectField.query.get_or_404(field_id)
-        db.session.delete(field)
-        db.session.commit()
-        
-        return jsonify({'message': '删除成功'})
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
-
-@innovation_bp.route('/fields/reorder', methods=['POST'])
-def reorder_fields():
-    """重新排序项目领域"""
-    try:
-        data = request.json
-        field_ids = data.get('field_ids', [])
-        
-        for index, field_id in enumerate(field_ids):
-            field = ProjectField.query.get(field_id)
-            if field:
-                field.sort_order = index
-                field.updated_at = datetime.utcnow()
-        
-        db.session.commit()
+        with get_db() as conn:
+            for index, stats_id in enumerate(stats_ids):
+                conn.execute(
+                    "UPDATE innovation_stats SET sort_order = ?, updated_at = ? WHERE id = ?",
+                    (index, datetime.now(), stats_id)
+                )
+            conn.commit()
         
         return jsonify({'message': '排序保存成功'})
     except Exception as e:
-        db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
-# ============ 成果与荣誉管理 ============
+# ============ 前端数据接口 ============
 
-@innovation_bp.route('/achievements', methods=['GET'])
-def get_achievements():
-    """获取成果与荣誉列表"""
+@innovation_bp.route('/frontend/stats', methods=['GET'])
+def get_frontend_stats():
+    """获取前端显示的项目统计"""
     try:
-        achievements = Achievement.query.order_by(Achievement.sort_order.asc()).all()
-        return jsonify([achievement.to_dict() for achievement in achievements])
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM innovation_stats WHERE status = 'active' ORDER BY sort_order ASC")
+            stats = cursor.fetchall()
+            
+            result = []
+            for stat in stats:
+                stat_dict = dict(stat)
+                result.append(stat_dict)
+        
+        return jsonify(result)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-@innovation_bp.route('/achievements', methods=['POST'])
-def create_achievement():
-    """创建成果与荣誉"""
+@innovation_bp.route('/frontend/achievements', methods=['GET'])
+def get_frontend_achievements():
+    """获取前端显示的成果与荣誉"""
     try:
-        data = request.json
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM achievements WHERE status = 'active' ORDER BY sort_order ASC")
+            achievements = cursor.fetchall()
+            
+            # 按类型分组
+            result = {
+                'awards': [],
+                'patents': []
+            }
+            
+            for achievement in achievements:
+                achievement_dict = dict(achievement)
+                if achievement_dict['type'] == 'award':
+                    result['awards'].append(achievement_dict)
+                elif achievement_dict['type'] == 'patent':
+                    result['patents'].append(achievement_dict)
         
-        # 获取最大排序值
-        max_sort = db.session.query(db.func.max(Achievement.sort_order)).scalar() or 0
-        
-        achievement = Achievement(
-            title=data.get('title'),
-            type=data.get('type'),
-            description=data.get('description'),
-            date=datetime.strptime(data.get('date'), '%Y-%m-%d').date() if data.get('date') else None,
-            icon=data.get('icon'),
-            status=data.get('status', 'active'),
-            extra_data=data.get('extra_data'),
-            sort_order=max_sort + 1
-        )
-        
-        db.session.add(achievement)
-        db.session.commit()
-        
-        return jsonify(achievement.to_dict()), 201
+        return jsonify(result)
     except Exception as e:
-        db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
-@innovation_bp.route('/achievements/<int:achievement_id>', methods=['PUT'])
-def update_achievement(achievement_id):
-    """更新成果与荣誉"""
+@innovation_bp.route('/frontend/carousel', methods=['GET'])
+def get_frontend_carousel():
+    """获取前端显示的轮播图"""
     try:
-        achievement = Achievement.query.get_or_404(achievement_id)
-        data = request.json
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM innovation_carousel WHERE status = 'active' ORDER BY sort_order ASC")
+            carousels = cursor.fetchall()
+            
+            result = []
+            for carousel in carousels:
+                carousel_dict = dict(carousel)
+                carousel_dict['image_display_url'] = carousel_dict.get('image_url', '')
+                result.append(carousel_dict)
         
-        achievement.title = data.get('title', achievement.title)
-        achievement.type = data.get('type', achievement.type)
-        achievement.description = data.get('description', achievement.description)
-        if data.get('date'):
-            achievement.date = datetime.strptime(data.get('date'), '%Y-%m-%d').date()
-        achievement.icon = data.get('icon', achievement.icon)
-        achievement.status = data.get('status', achievement.status)
-        achievement.extra_data = data.get('extra_data', achievement.extra_data)
-        achievement.updated_at = datetime.utcnow()
-        
-        db.session.commit()
-        
-        return jsonify(achievement.to_dict())
+        return jsonify(result)
     except Exception as e:
-        db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
-@innovation_bp.route('/achievements/<int:achievement_id>', methods=['DELETE'])
-def delete_achievement(achievement_id):
-    """删除成果与荣誉"""
+@innovation_bp.route('/frontend/training-projects', methods=['GET'])
+def get_frontend_training_projects():
+    """获取前端显示的大学生创新创业训练计划"""
     try:
-        achievement = Achievement.query.get_or_404(achievement_id)
-        db.session.delete(achievement)
-        db.session.commit()
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM innovation_training_projects WHERE status = 'active' ORDER BY sort_order ASC")
+            projects = cursor.fetchall()
+            
+            result = []
+            for project in projects:
+                project_dict = dict(project)
+                project_dict['image_display_url'] = project_dict.get('image_url', '')
+                result.append(project_dict)
         
-        return jsonify({'message': '删除成功'})
+        return jsonify(result)
     except Exception as e:
-        db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
-@innovation_bp.route('/achievements/reorder', methods=['POST'])
-def reorder_achievements():
-    """重新排序成果与荣誉"""
+@innovation_bp.route('/frontend/intellectual-properties', methods=['GET'])
+def get_frontend_intellectual_properties():
+    """获取前端显示的知识产权"""
     try:
-        data = request.json
-        achievement_ids = data.get('achievement_ids', [])
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM intellectual_properties WHERE status = 'active' ORDER BY sort_order ASC")
+            properties = cursor.fetchall()
+            
+            result = []
+            for property in properties:
+                property_dict = dict(property)
+                property_dict['image_display_url'] = property_dict.get('image_url', '')
+                result.append(property_dict)
         
-        for index, achievement_id in enumerate(achievement_ids):
-            achievement = Achievement.query.get(achievement_id)
-            if achievement:
-                achievement.sort_order = index
-                achievement.updated_at = datetime.utcnow()
-        
-        db.session.commit()
-        
-        return jsonify({'message': '排序保存成功'})
+        return jsonify(result)
     except Exception as e:
-        db.session.rollback()
         return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/frontend/enterprise-cooperations', methods=['GET'])
+def get_frontend_enterprise_cooperations():
+    """获取前端显示的校企合作"""
+    try:
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM enterprise_cooperations WHERE status = 'active' ORDER BY sort_order ASC")
+            cooperations = cursor.fetchall()
+            
+            result = []
+            for cooperation in cooperations:
+                cooperation_dict = dict(cooperation)
+                cooperation_dict['image_display_url'] = cooperation_dict.get('image_url', '')
+                result.append(cooperation_dict)
+        
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500 
+
+# ============ 管理后台API端点 ============
 
 # ============ 轮播图管理 ============
 
@@ -304,12 +260,16 @@ def reorder_achievements():
 def get_carousel():
     """获取轮播图列表"""
     try:
-        carousels = InnovationCarousel.query.order_by(InnovationCarousel.sort_order.asc()).all()
-        result = []
-        for carousel in carousels:
-            carousel_dict = carousel.to_dict()
-            carousel_dict['image_display_url'] = carousel.image_display_url
-            result.append(carousel_dict)
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM innovation_carousel ORDER BY sort_order ASC")
+            carousels = cursor.fetchall()
+            
+            result = []
+            for carousel in carousels:
+                carousel_dict = dict(carousel)
+                carousel_dict['image_display_url'] = carousel_dict.get('image_url', '')
+                result.append(carousel_dict)
+        
         return jsonify(result)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
@@ -320,88 +280,94 @@ def create_carousel():
     try:
         data = request.json
         
-        # 获取最大排序值
-        max_sort = db.session.query(db.func.max(InnovationCarousel.sort_order)).scalar() or 0
-        
-        carousel = InnovationCarousel(
-            title=data.get('title'),
-            description=data.get('description'),
-            image_url=data.get('image_url'),
-            link_url=data.get('link_url'),
-            status=data.get('status', 'active'),
-            text_position=data.get('text_position', 'bottom-left'),
-            overlay_opacity=data.get('overlay_opacity', 0.3),
-            sort_order=max_sort + 1
-        )
-        
-        db.session.add(carousel)
-        db.session.commit()
-        
-        result = carousel.to_dict()
-        result['image_display_url'] = carousel.image_display_url
-        
-        # 通知前端刷新主页轮播图
-        notify_page_refresh('home', {'created': True, 'carousel': result})
-        
-        return jsonify(result), 201
+        with get_db() as conn:
+            # 获取最大排序值
+            cursor = conn.execute('SELECT COALESCE(MAX(sort_order), 0) FROM innovation_carousel')
+            max_sort = cursor.fetchone()[0]
+            
+            # 插入新记录
+            cursor = conn.execute(
+                "INSERT INTO innovation_carousel (title, description, image_url, link_url, text_position, overlay_opacity, status, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    data.get('title'),
+                    data.get('description'),
+                    data.get('image_url'),
+                    data.get('link_url'),
+                    data.get('text_position', 'bottom-left'),
+                    data.get('overlay_opacity', 0.3),
+                    data.get('status', 'active'),
+                    max_sort + 1,
+                    datetime.now(),
+                    datetime.now()
+                )
+            )
+            conn.commit()
+            
+            # 获取新创建的记录
+            cursor = conn.execute("SELECT * FROM innovation_carousel WHERE id = ?", (cursor.lastrowid,))
+            new_carousel = cursor.fetchone()
+            
+            if new_carousel:
+                return jsonify(dict(new_carousel)), 201
+            else:
+                return jsonify({'error': '创建失败'}), 500
+                
     except Exception as e:
-        db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
 @innovation_bp.route('/carousel/<int:carousel_id>', methods=['PUT'])
 def update_carousel(carousel_id):
     """更新轮播图"""
     try:
-        carousel = InnovationCarousel.query.get_or_404(carousel_id)
-        data = request.json
-        
-        carousel.title = data.get('title', carousel.title)
-        carousel.description = data.get('description', carousel.description)
-        carousel.image_url = data.get('image_url', carousel.image_url)
-        carousel.link_url = data.get('link_url', carousel.link_url)
-        carousel.status = data.get('status', carousel.status)
-        carousel.text_position = data.get('text_position', carousel.text_position)
-        carousel.overlay_opacity = data.get('overlay_opacity', carousel.overlay_opacity)
-        carousel.updated_at = datetime.utcnow()
-        
-        db.session.commit()
-        
-        result = carousel.to_dict()
-        result['image_display_url'] = carousel.image_display_url
-        
-        # 通知前端刷新主页轮播图
-        notify_page_refresh('home', {'updated': True, 'carousel': result})
-        
-        return jsonify(result)
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM innovation_carousel WHERE id = ?", (carousel_id,))
+            carousel = cursor.fetchone()
+            if not carousel:
+                abort(404)
+            
+            data = request.json
+            
+            # 更新记录
+            conn.execute(
+                "UPDATE innovation_carousel SET title = ?, description = ?, image_url = ?, link_url = ?, text_position = ?, overlay_opacity = ?, status = ?, updated_at = ? WHERE id = ?",
+                (
+                    data.get('title', carousel['title']),
+                    data.get('description', carousel['description']),
+                    data.get('image_url', carousel['image_url']),
+                    data.get('link_url', carousel['link_url']),
+                    data.get('text_position', carousel['text_position']),
+                    data.get('overlay_opacity', carousel['overlay_opacity']),
+                    data.get('status', carousel['status']),
+                    datetime.now(),
+                    carousel_id
+                )
+            )
+            conn.commit()
+            
+            # 获取更新后的记录
+            cursor = conn.execute("SELECT * FROM innovation_carousel WHERE id = ?", (carousel_id,))
+            updated_carousel = cursor.fetchone()
+            
+            return jsonify(dict(updated_carousel))
+            
     except Exception as e:
-        db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
 @innovation_bp.route('/carousel/<int:carousel_id>', methods=['DELETE'])
 def delete_carousel(carousel_id):
     """删除轮播图"""
     try:
-        carousel = InnovationCarousel.query.get_or_404(carousel_id)
-        
-        # 删除关联的图片文件
-        if carousel.image_file:
-            try:
-                upload_dir = ensure_upload_dir()
-                file_path = os.path.join(upload_dir, carousel.image_file)
-                if os.path.exists(file_path):
-                    os.remove(file_path)
-            except:
-                pass  # 忽略文件删除错误
-        
-        db.session.delete(carousel)
-        db.session.commit()
-        
-        # 通知前端刷新主页轮播图
-        notify_page_refresh('home', {'deleted': True, 'carousel_id': carousel_id})
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM innovation_carousel WHERE id = ?", (carousel_id,))
+            carousel = cursor.fetchone()
+            if not carousel:
+                abort(404)
+            
+            conn.execute("DELETE FROM innovation_carousel WHERE id = ?", (carousel_id,))
+            conn.commit()
         
         return jsonify({'message': '删除成功'})
     except Exception as e:
-        db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
 @innovation_bp.route('/carousel/reorder', methods=['POST'])
@@ -411,20 +377,16 @@ def reorder_carousel():
         data = request.json
         carousel_ids = data.get('carousel_ids', [])
         
-        for index, carousel_id in enumerate(carousel_ids):
-            carousel = InnovationCarousel.query.get(carousel_id)
-            if carousel:
-                carousel.sort_order = index
-                carousel.updated_at = datetime.utcnow()
-        
-        db.session.commit()
-        
-        # 通知前端刷新主页轮播图
-        notify_page_refresh('home', {'reordered': True})
+        with get_db() as conn:
+            for index, carousel_id in enumerate(carousel_ids):
+                conn.execute(
+                    "UPDATE innovation_carousel SET sort_order = ?, updated_at = ? WHERE id = ?",
+                    (index, datetime.now(), carousel_id)
+                )
+            conn.commit()
         
         return jsonify({'message': '排序保存成功'})
     except Exception as e:
-        db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
 @innovation_bp.route('/carousel/upload', methods=['POST'])
@@ -432,97 +394,674 @@ def upload_carousel_image():
     """上传轮播图图片"""
     try:
         if 'file' not in request.files:
-            return jsonify({'error': '没有选择文件'}), 400
+            return jsonify({'error': '未找到上传文件'}), 400
         
         file = request.files['file']
         if file.filename == '':
-            return jsonify({'error': '没有选择文件'}), 400
+            return jsonify({'error': '文件名为空'}), 400
         
-        if file and allowed_file(file.filename):
-            # 生成唯一文件名
-            filename = secure_filename(file.filename)
-            name, ext = os.path.splitext(filename)
-            unique_filename = f"{uuid.uuid4().hex}{ext}"
+        # 检查文件类型
+        if not allowed_file(file.filename):
+            return jsonify({'error': '不支持的文件类型'}), 400
+        
+        # 保存文件
+        filename = ensure_upload_dir('carousel', file)
+        
+        return jsonify({
+            'success': True,
+            'url': f'/static/uploads/carousel/{filename}',
+            'filename': filename
+        })
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+# ============ 成果与荣誉管理 ============
+
+@innovation_bp.route('/achievements', methods=['GET'])
+def get_achievements():
+    """获取成果与荣誉列表"""
+    try:
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM achievements ORDER BY sort_order ASC")
+            achievements = cursor.fetchall()
             
-            # 确保上传目录存在
-            upload_dir = ensure_upload_dir()
-            file_path = os.path.join(upload_dir, unique_filename)
+            result = []
+            for achievement in achievements:
+                achievement_dict = dict(achievement)
+                result.append(achievement_dict)
+        
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/achievements', methods=['POST'])
+def create_achievement():
+    """创建成果与荣誉"""
+    try:
+        data = request.json
+        
+        with get_db() as conn:
+            # 获取最大排序值
+            cursor = conn.execute('SELECT COALESCE(MAX(sort_order), 0) FROM achievements')
+            max_sort = cursor.fetchone()[0]
             
-            # 保存文件
-            file.save(file_path)
+            # 插入新记录
+            cursor = conn.execute(
+                "INSERT INTO achievements (title, type, description, date, icon, status, extra_data, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    data.get('title'),
+                    data.get('type', 'award'),
+                    data.get('description'),
+                    data.get('date'),
+                    data.get('icon'),
+                    data.get('status', 'active'),
+                    json.dumps(data.get('extra_data')) if data.get('extra_data') else None,
+                    max_sort + 1,
+                    datetime.now(),
+                    datetime.now()
+                )
+            )
+            conn.commit()
             
-            # 返回文件信息
-            return jsonify({
-                'filename': unique_filename,
-                'url': f'/static/uploads/carousel/{unique_filename}',
-                'message': '上传成功'
-            })
-        else:
-            return jsonify({'error': '不支持的文件格式'}), 400
+            # 获取新创建的记录
+            cursor = conn.execute("SELECT * FROM achievements WHERE id = ?", (cursor.lastrowid,))
+            new_achievement = cursor.fetchone()
+            
+            if new_achievement:
+                return jsonify(dict(new_achievement)), 201
+            else:
+                return jsonify({'error': '创建失败'}), 500
+                
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-# ============ 前端数据接口 ============
-
-def create_utf8_json_response(data):
-    """创建UTF-8编码的JSON响应"""
-    from flask import Response
-    import json
-    json_str = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
-    return Response(json_str, content_type='application/json; charset=utf-8')
-
-@innovation_bp.route('/frontend/stats', methods=['GET'])
-def get_frontend_stats():
-    """获取前端显示的项目统计"""
+@innovation_bp.route('/achievements/<int:achievement_id>', methods=['PUT'])
+def update_achievement(achievement_id):
+    """更新成果与荣誉"""
     try:
-        stats = InnovationStats.query.filter_by(status='active').order_by(InnovationStats.sort_order.asc()).all()
-        return create_utf8_json_response([stat.to_dict() for stat in stats])
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM achievements WHERE id = ?", (achievement_id,))
+            achievement = cursor.fetchone()
+            if not achievement:
+                abort(404)
+            
+            data = request.json
+            
+            # 更新记录
+            conn.execute(
+                "UPDATE achievements SET title = ?, type = ?, description = ?, date = ?, icon = ?, status = ?, extra_data = ?, updated_at = ? WHERE id = ?",
+                (
+                    data.get('title', achievement['title']),
+                    data.get('type', achievement['type']),
+                    data.get('description', achievement['description']),
+                    data.get('date', achievement['date']),
+                    data.get('icon', achievement['icon']),
+                    data.get('status', achievement['status']),
+                    json.dumps(data.get('extra_data')) if data.get('extra_data') else None,
+                    datetime.now(),
+                    achievement_id
+                )
+            )
+            conn.commit()
+            
+            # 获取更新后的记录
+            cursor = conn.execute("SELECT * FROM achievements WHERE id = ?", (achievement_id,))
+            updated_achievement = cursor.fetchone()
+            
+            return jsonify(dict(updated_achievement))
+            
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-@innovation_bp.route('/frontend/fields', methods=['GET'])
-def get_frontend_fields():
-    """获取前端显示的项目领域分布"""
+@innovation_bp.route('/achievements/<int:achievement_id>', methods=['DELETE'])
+def delete_achievement(achievement_id):
+    """删除成果与荣誉"""
     try:
-        fields = ProjectField.query.filter_by(status='active').order_by(ProjectField.sort_order.asc()).all()
-        return create_utf8_json_response([field.to_dict() for field in fields])
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM achievements WHERE id = ?", (achievement_id,))
+            achievement = cursor.fetchone()
+            if not achievement:
+                abort(404)
+            
+            conn.execute("DELETE FROM achievements WHERE id = ?", (achievement_id,))
+            conn.commit()
+        
+        return jsonify({'message': '删除成功'})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-@innovation_bp.route('/frontend/achievements', methods=['GET'])
-def get_frontend_achievements():
-    """获取前端显示的成果与荣誉"""
+@innovation_bp.route('/achievements/reorder', methods=['POST'])
+def reorder_achievements():
+    """重新排序成果与荣誉"""
     try:
-        achievements = Achievement.query.filter_by(status='active').order_by(Achievement.sort_order.asc()).all()
+        data = request.json
+        achievement_ids = data.get('achievement_ids', [])
         
-        # 按类型分组
-        result = {
-            'awards': [],
-            'patents': []
-        }
+        with get_db() as conn:
+            for index, achievement_id in enumerate(achievement_ids):
+                conn.execute(
+                    "UPDATE achievements SET sort_order = ?, updated_at = ? WHERE id = ?",
+                    (index, datetime.now(), achievement_id)
+                )
+            conn.commit()
         
-        for achievement in achievements:
-            achievement_dict = achievement.to_dict()
-            if achievement.type == 'award':
-                result['awards'].append(achievement_dict)
-            elif achievement.type == 'patent':
-                result['patents'].append(achievement_dict)
-        
-        return create_utf8_json_response(result)
+        return jsonify({'message': '排序保存成功'})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-@innovation_bp.route('/frontend/carousel', methods=['GET'])
-def get_frontend_carousel():
-    """获取前端显示的轮播图"""
+# ============ 大学生创新创业训练计划管理 ============
+
+@innovation_bp.route('/training-projects', methods=['GET'])
+def get_training_projects():
+    """获取训练计划列表"""
     try:
-        carousels = InnovationCarousel.query.filter_by(status='active').order_by(InnovationCarousel.sort_order.asc()).all()
-        result = []
-        for carousel in carousels:
-            carousel_dict = carousel.to_dict()
-            carousel_dict['image_display_url'] = carousel.image_display_url
-            result.append(carousel_dict)
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM innovation_training_projects ORDER BY sort_order ASC")
+            projects = cursor.fetchall()
+            
+            result = []
+            for project in projects:
+                project_dict = dict(project)
+                project_dict['image_display_url'] = project_dict.get('image_url', '')
+                result.append(project_dict)
         
-        return create_utf8_json_response(result)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/training-projects', methods=['POST'])
+def create_training_project():
+    """创建训练计划"""
+    try:
+        data = request.json
+        
+        with get_db() as conn:
+            # 获取最大排序值
+            cursor = conn.execute('SELECT COALESCE(MAX(sort_order), 0) FROM innovation_training_projects')
+            max_sort = cursor.fetchone()[0]
+            
+            # 插入新记录
+            cursor = conn.execute(
+                "INSERT INTO innovation_training_projects (title, description, category, progress, start_date, end_date, budget, leader, members_count, contact_email, contact_phone, contact_wechat, image_url, status, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    data.get('title'),
+                    data.get('description'),
+                    data.get('category', '人工智能'),
+                    data.get('progress', 0),
+                    data.get('start_date'),
+                    data.get('end_date'),
+                    data.get('budget'),
+                    data.get('leader'),
+                    data.get('members_count', 0),
+                    data.get('contact_email'),
+                    data.get('contact_phone'),
+                    data.get('contact_wechat'),
+                    data.get('image_url'),
+                    data.get('status', 'active'),
+                    max_sort + 1,
+                    datetime.now(),
+                    datetime.now()
+                )
+            )
+            conn.commit()
+            
+            # 获取新创建的记录
+            cursor = conn.execute("SELECT * FROM innovation_training_projects WHERE id = ?", (cursor.lastrowid,))
+            new_project = cursor.fetchone()
+            
+            if new_project:
+                return jsonify(dict(new_project)), 201
+            else:
+                return jsonify({'error': '创建失败'}), 500
+                
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/training-projects/<int:project_id>', methods=['PUT'])
+def update_training_project(project_id):
+    """更新训练计划"""
+    try:
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM innovation_training_projects WHERE id = ?", (project_id,))
+            project = cursor.fetchone()
+            if not project:
+                abort(404)
+            
+            data = request.json
+            
+            # 更新记录
+            conn.execute(
+                "UPDATE innovation_training_projects SET title = ?, description = ?, category = ?, progress = ?, start_date = ?, end_date = ?, budget = ?, leader = ?, members_count = ?, contact_email = ?, contact_phone = ?, contact_wechat = ?, image_url = ?, status = ?, updated_at = ? WHERE id = ?",
+                (
+                    data.get('title', project['title']),
+                    data.get('description', project['description']),
+                    data.get('category', project['category']),
+                    data.get('progress', project['progress']),
+                    data.get('start_date', project['start_date']),
+                    data.get('end_date', project['end_date']),
+                    data.get('budget', project['budget']),
+                    data.get('leader', project['leader']),
+                    data.get('members_count', project['members_count']),
+                    data.get('contact_email', project['contact_email']),
+                    data.get('contact_phone', project['contact_phone']),
+                    data.get('contact_wechat', project['contact_wechat']),
+                    data.get('image_url', project['image_url']),
+                    data.get('status', project['status']),
+                    datetime.now(),
+                    project_id
+                )
+            )
+            conn.commit()
+            
+            # 获取更新后的记录
+            cursor = conn.execute("SELECT * FROM innovation_training_projects WHERE id = ?", (project_id,))
+            updated_project = cursor.fetchone()
+            
+            return jsonify(dict(updated_project))
+            
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/training-projects/<int:project_id>', methods=['DELETE'])
+def delete_training_project(project_id):
+    """删除训练计划"""
+    try:
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM innovation_training_projects WHERE id = ?", (project_id,))
+            project = cursor.fetchone()
+            if not project:
+                abort(404)
+            
+            conn.execute("DELETE FROM innovation_training_projects WHERE id = ?", (project_id,))
+            conn.commit()
+        
+        return jsonify({'message': '删除成功'})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/training-projects/reorder', methods=['POST'])
+def reorder_training_projects():
+    """重新排序训练计划"""
+    try:
+        data = request.json
+        project_ids = data.get('project_ids', [])
+        
+        with get_db() as conn:
+            for index, project_id in enumerate(project_ids):
+                conn.execute(
+                    "UPDATE innovation_training_projects SET sort_order = ?, updated_at = ? WHERE id = ?",
+                    (index, datetime.now(), project_id)
+                )
+            conn.commit()
+        
+        return jsonify({'message': '排序保存成功'})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/training-projects/upload', methods=['POST'])
+def upload_training_project_image():
+    """上传训练计划图片"""
+    try:
+        if 'file' not in request.files:
+            return jsonify({'error': '未找到上传文件'}), 400
+        
+        file = request.files['file']
+        if file.filename == '':
+            return jsonify({'error': '文件名为空'}), 400
+        
+        # 检查文件类型
+        if not allowed_file(file.filename):
+            return jsonify({'error': '不支持的文件类型'}), 400
+        
+        # 保存文件
+        filename = ensure_upload_dir('training_projects', file)
+        
+        return jsonify({
+            'success': True,
+            'url': f'/static/uploads/training_projects/{filename}',
+            'filename': filename
+        })
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+# ============ 知识产权管理 ============
+
+@innovation_bp.route('/intellectual-properties', methods=['GET'])
+def get_intellectual_properties():
+    """获取知识产权列表"""
+    try:
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM intellectual_properties ORDER BY sort_order ASC")
+            properties = cursor.fetchall()
+            
+            result = []
+            for property in properties:
+                property_dict = dict(property)
+                property_dict['image_display_url'] = property_dict.get('image_url', '')
+                result.append(property_dict)
+        
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/intellectual-properties', methods=['POST'])
+def create_intellectual_property():
+    """创建知识产权"""
+    try:
+        data = request.json
+        
+        with get_db() as conn:
+            # 获取最大排序值
+            cursor = conn.execute('SELECT COALESCE(MAX(sort_order), 0) FROM intellectual_properties')
+            max_sort = cursor.fetchone()[0]
+            
+            # 插入新记录
+            cursor = conn.execute(
+                "INSERT INTO intellectual_properties (title, description, type, category, application_date, grant_date, patent_number, inventors, image_url, status, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    data.get('title'),
+                    data.get('description'),
+                    data.get('type', 'patent'),
+                    data.get('category'),
+                    data.get('application_date'),
+                    data.get('grant_date'),
+                    data.get('patent_number'),
+                    data.get('inventors'),
+                    data.get('image_url'),
+                    data.get('status', 'active'),
+                    max_sort + 1,
+                    datetime.now(),
+                    datetime.now()
+                )
+            )
+            conn.commit()
+            
+            # 获取新创建的记录
+            cursor = conn.execute("SELECT * FROM intellectual_properties WHERE id = ?", (cursor.lastrowid,))
+            new_property = cursor.fetchone()
+            
+            if new_property:
+                return jsonify(dict(new_property)), 201
+            else:
+                return jsonify({'error': '创建失败'}), 500
+                
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/intellectual-properties/<int:property_id>', methods=['PUT'])
+def update_intellectual_property(property_id):
+    """更新知识产权"""
+    try:
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM intellectual_properties WHERE id = ?", (property_id,))
+            property = cursor.fetchone()
+            if not property:
+                abort(404)
+            
+            data = request.json
+            
+            # 更新记录
+            conn.execute(
+                "UPDATE intellectual_properties SET title = ?, description = ?, type = ?, category = ?, application_date = ?, grant_date = ?, patent_number = ?, inventors = ?, image_url = ?, status = ?, updated_at = ? WHERE id = ?",
+                (
+                    data.get('title', property['title']),
+                    data.get('description', property['description']),
+                    data.get('type', property['type']),
+                    data.get('category', property['category']),
+                    data.get('application_date', property['application_date']),
+                    data.get('grant_date', property['grant_date']),
+                    data.get('patent_number', property['patent_number']),
+                    data.get('inventors', property['inventors']),
+                    data.get('image_url', property['image_url']),
+                    data.get('status', property['status']),
+                    datetime.now(),
+                    property_id
+                )
+            )
+            conn.commit()
+            
+            # 获取更新后的记录
+            cursor = conn.execute("SELECT * FROM intellectual_properties WHERE id = ?", (property_id,))
+            updated_property = cursor.fetchone()
+            
+            return jsonify(dict(updated_property))
+            
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/intellectual-properties/<int:property_id>', methods=['DELETE'])
+def delete_intellectual_property(property_id):
+    """删除知识产权"""
+    try:
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM intellectual_properties WHERE id = ?", (property_id,))
+            property = cursor.fetchone()
+            if not property:
+                abort(404)
+            
+            conn.execute("DELETE FROM intellectual_properties WHERE id = ?", (property_id,))
+            conn.commit()
+        
+        return jsonify({'message': '删除成功'})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/intellectual-properties/reorder', methods=['POST'])
+def reorder_intellectual_properties():
+    """重新排序知识产权"""
+    try:
+        data = request.json
+        property_ids = data.get('property_ids', [])
+        
+        with get_db() as conn:
+            for index, property_id in enumerate(property_ids):
+                conn.execute(
+                    "UPDATE intellectual_properties SET sort_order = ?, updated_at = ? WHERE id = ?",
+                    (index, datetime.now(), property_id)
+                )
+            conn.commit()
+        
+        return jsonify({'message': '排序保存成功'})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/intellectual-properties/upload', methods=['POST'])
+def upload_intellectual_property_image():
+    """上传知识产权图片"""
+    try:
+        if 'file' not in request.files:
+            return jsonify({'error': '未找到上传文件'}), 400
+        
+        file = request.files['file']
+        if file.filename == '':
+            return jsonify({'error': '文件名为空'}), 400
+        
+        # 检查文件类型
+        if not allowed_file(file.filename):
+            return jsonify({'error': '不支持的文件类型'}), 400
+        
+        # 保存文件
+        filename = ensure_upload_dir('intellectual_properties', file)
+        
+        return jsonify({
+            'success': True,
+            'url': f'/static/uploads/intellectual_properties/{filename}',
+            'filename': filename
+        })
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+# ============ 校企合作管理 ============
+
+@innovation_bp.route('/enterprise-cooperations', methods=['GET'])
+def get_enterprise_cooperations():
+    """获取校企合作列表"""
+    try:
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM enterprise_cooperations ORDER BY sort_order ASC")
+            cooperations = cursor.fetchall()
+            
+            result = []
+            for cooperation in cooperations:
+                cooperation_dict = dict(cooperation)
+                cooperation_dict['image_display_url'] = cooperation_dict.get('image_url', '')
+                result.append(cooperation_dict)
+        
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/enterprise-cooperations', methods=['POST'])
+def create_enterprise_cooperation():
+    """创建校企合作"""
+    try:
+        data = request.json
+        
+        with get_db() as conn:
+            # 获取最大排序值
+            cursor = conn.execute('SELECT COALESCE(MAX(sort_order), 0) FROM enterprise_cooperations')
+            max_sort = cursor.fetchone()[0]
+            
+            # 插入新记录
+            cursor = conn.execute(
+                "INSERT INTO enterprise_cooperations (title, description, enterprise_name, category, start_date, end_date, budget, leader, achievement, enterprise_logo, image_url, status, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    data.get('title'),
+                    data.get('description'),
+                    data.get('enterprise_name'),
+                    data.get('category'),
+                    data.get('start_date'),
+                    data.get('end_date'),
+                    data.get('budget'),
+                    data.get('leader'),
+                    data.get('achievement'),
+                    data.get('enterprise_logo'),
+                    data.get('image_url'),
+                    data.get('status', 'active'),
+                    max_sort + 1,
+                    datetime.now(),
+                    datetime.now()
+                )
+            )
+            conn.commit()
+            
+            # 获取新创建的记录
+            cursor = conn.execute("SELECT * FROM enterprise_cooperations WHERE id = ?", (cursor.lastrowid,))
+            new_cooperation = cursor.fetchone()
+            
+            if new_cooperation:
+                return jsonify(dict(new_cooperation)), 201
+            else:
+                return jsonify({'error': '创建失败'}), 500
+                
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/enterprise-cooperations/<int:cooperation_id>', methods=['PUT'])
+def update_enterprise_cooperation(cooperation_id):
+    """更新校企合作"""
+    try:
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM enterprise_cooperations WHERE id = ?", (cooperation_id,))
+            cooperation = cursor.fetchone()
+            if not cooperation:
+                abort(404)
+            
+            data = request.json
+            
+            # 更新记录
+            conn.execute(
+                "UPDATE enterprise_cooperations SET title = ?, description = ?, enterprise_name = ?, category = ?, start_date = ?, end_date = ?, budget = ?, leader = ?, achievement = ?, enterprise_logo = ?, image_url = ?, status = ?, updated_at = ? WHERE id = ?",
+                (
+                    data.get('title', cooperation['title']),
+                    data.get('description', cooperation['description']),
+                    data.get('enterprise_name', cooperation['enterprise_name']),
+                    data.get('category', cooperation['category']),
+                    data.get('start_date', cooperation['start_date']),
+                    data.get('end_date', cooperation['end_date']),
+                    data.get('budget', cooperation['budget']),
+                    data.get('leader', cooperation['leader']),
+                    data.get('achievement', cooperation['achievement']),
+                    data.get('enterprise_logo', cooperation['enterprise_logo']),
+                    data.get('image_url', cooperation['image_url']),
+                    data.get('status', cooperation['status']),
+                    datetime.now(),
+                    cooperation_id
+                )
+            )
+            conn.commit()
+            
+            # 获取更新后的记录
+            cursor = conn.execute("SELECT * FROM enterprise_cooperations WHERE id = ?", (cooperation_id,))
+            updated_cooperation = cursor.fetchone()
+            
+            return jsonify(dict(updated_cooperation))
+            
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/enterprise-cooperations/<int:cooperation_id>', methods=['DELETE'])
+def delete_enterprise_cooperation(cooperation_id):
+    """删除校企合作"""
+    try:
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM enterprise_cooperations WHERE id = ?", (cooperation_id,))
+            cooperation = cursor.fetchone()
+            if not cooperation:
+                abort(404)
+            
+            conn.execute("DELETE FROM enterprise_cooperations WHERE id = ?", (cooperation_id,))
+            conn.commit()
+        
+        return jsonify({'message': '删除成功'})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/enterprise-cooperations/reorder', methods=['POST'])
+def reorder_enterprise_cooperations():
+    """重新排序校企合作"""
+    try:
+        data = request.json
+        cooperation_ids = data.get('cooperation_ids', [])
+        
+        with get_db() as conn:
+            for index, cooperation_id in enumerate(cooperation_ids):
+                conn.execute(
+                    "UPDATE enterprise_cooperations SET sort_order = ?, updated_at = ? WHERE id = ?",
+                    (index, datetime.now(), cooperation_id)
+                )
+            conn.commit()
+        
+        return jsonify({'message': '排序保存成功'})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@innovation_bp.route('/enterprise-cooperations/upload', methods=['POST'])
+def upload_enterprise_cooperation_image():
+    """上传校企合作图片"""
+    try:
+        if 'file' not in request.files:
+            return jsonify({'error': '未找到上传文件'}), 400
+        
+        file = request.files['file']
+        if file.filename == '':
+            return jsonify({'error': '文件名为空'}), 400
+        
+        # 检查文件类型
+        if not allowed_file(file.filename):
+            return jsonify({'error': '不支持的文件类型'}), 400
+        
+        # 保存文件
+        filename = ensure_upload_dir('enterprise_cooperations', file)
+        
+        return jsonify({
+            'success': True,
+            'url': f'/static/uploads/enterprise_cooperations/{filename}',
+            'filename': filename
+        })
+        
     except Exception as e:
         return jsonify({'error': str(e)}), 500 

@@ -129,7 +129,7 @@ test_*.html
 # Backup files
 backups/*.json
 backups/*.sqlite
-analytics_backups/*.json
+# 访问统计系统已移除
 
 # Uploads (keep directory structure)
 static/uploads/*

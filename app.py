@@ -1,7 +1,7 @@
 # Flask Web应用 - ACM实验室官网与后台管理系统
 
 import secrets
-from flask import Flask, render_template, request, redirect, url_for, jsonify, session, send_from_directory
+from flask import Flask, render_template, request, redirect, url_for, jsonify, session, send_from_directory, send_file, abort
 import os
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import timedelta
@@ -11,14 +11,62 @@ import json
 from datetime import datetime
 from flask import Blueprint
 from flask_socketio import SocketIO, emit
-from models import db
+# 暂时注释掉有问题的API导入
 from api.innovation import innovation_bp
-from api.notifications import notifications_bp
-from api.analytics import analytics_bp
+# from api.notifications import notifications_bp
+# from api.analytics import analytics_bp
 
 # 添加缓存装饰器导入
 from functools import lru_cache
 import time
+
+# 认证装饰器
+def require_auth(f):
+    """要求用户认证的装饰器，支持自动登录"""
+    from functools import wraps
+    from datetime import datetime, timedelta
+    
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        # 检查当前登录状态
+        if 'username' in session:
+            return f(*args, **kwargs)
+        
+        # 检查自动登录标记和时间
+        if session.get('auto_login_user') and session.get('auto_login_time'):
+            auto_username = session.get('auto_login_user')
+            auto_login_time = session.get('auto_login_time')
+            
+            try:
+                login_time = datetime.fromisoformat(auto_login_time)
+                if datetime.now() - login_time < timedelta(days=1):
+                    # 在24小时内，尝试自动登录
+                    user = get_user_by_username(auto_username)
+                    if user:
+                        # 自动登录成功
+                        session['username'] = auto_username
+                        session['role'] = user['role']
+                        session.permanent = True
+                        # 更新自动登录时间
+                        session['auto_login_time'] = datetime.now().isoformat()
+                        return f(*args, **kwargs)
+                    else:
+                        # 用户不存在，清除标记
+                        session.pop('auto_login_user', None)
+                        session.pop('auto_login_time', None)
+                else:
+                    # 超过24小时，清除标记
+                    session.pop('auto_login_user', None)
+                    session.pop('auto_login_time', None)
+            except (ValueError, TypeError):
+                # 时间格式错误，清除标记
+                session.pop('auto_login_user', None)
+                session.pop('auto_login_time', None)
+        
+        # 没有自动登录标记或已过期，跳转到登录页面
+        return redirect(url_for('admin_login'))
+    
+    return decorated_function
 
 # 简单的时间缓存装饰器
 def timed_lru_cache(seconds: int = 300, maxsize: int = 128):
@@ -42,69 +90,128 @@ def timed_lru_cache(seconds: int = 300, maxsize: int = 128):
 @timed_lru_cache(seconds=300)  # 5分钟缓存
 def get_all_team_members():
     """获取所有团队成员（带缓存）"""
+    from db_utils import get_db
+    
     with get_db() as conn:
-        rows = conn.execute('SELECT * FROM team_members ORDER BY order_index, created_at DESC').fetchall()
-        return [dict(row) for row in rows]
+        cursor = conn.execute('''
+            SELECT * FROM team_members 
+            ORDER BY order_index ASC, created_at DESC
+        ''')
+        members = cursor.fetchall()
+        
+        return [dict(member) for member in members]
 
 @timed_lru_cache(seconds=300)  # 5分钟缓存
 def get_all_papers():
     """获取所有论文（带缓存）"""
+    from db_utils import get_db
+    
     with get_db() as conn:
-        rows = conn.execute('SELECT * FROM papers ORDER BY order_index, created_at DESC').fetchall()
-        papers = []
-        for row in rows:
-            paper = dict(row)
-            # 解析JSON格式的作者列表
-            try:
-                import json
-                if paper['authors']:
-                    paper['authors'] = json.loads(paper['authors'])
-                else:
-                    paper['authors'] = []
-            except:
-                paper['authors'] = []
-            papers.append(paper)
-        return papers
+        # 获取所有论文
+        cursor = conn.execute('''
+            SELECT * FROM papers 
+            ORDER BY order_index ASC, updated_at DESC
+        ''')
+        papers = cursor.fetchall()
+        
+        papers_data = []
+        for paper in papers:
+            paper_dict = dict(paper)
+            
+            # 从category_ids字段获取类别信息
+            categories = paper_dict.get('category_ids', '[]')
+            if isinstance(categories, str):
+                try:
+                    categories = json.loads(categories)
+                except:
+                    categories = []
+            
+            # 确保categories是列表格式
+            if not isinstance(categories, list):
+                categories = []
+            
+            paper_dict['categories'] = categories
+            
+            papers_data.append(paper_dict)
+        
+        return papers_data
 
 def get_paper_by_id(paper_id: int):
     """根据ID获取论文"""
+    from db_utils import get_db
+    
     with get_db() as conn:
-        row = conn.execute('SELECT * FROM papers WHERE id = ?', (paper_id,)).fetchone()
-        if not row:
+        # 获取论文基本信息
+        paper = conn.execute("SELECT * FROM papers WHERE id = ?", (paper_id,)).fetchone()
+        
+        if not paper:
             return None
         
-        paper = dict(row)
-        # 解析JSON格式的作者列表
-        try:
-            import json
-            if paper['authors']:
-                paper['authors'] = json.loads(paper['authors'])
-            else:
-                paper['authors'] = []
-        except:
-            paper['authors'] = []
-        return paper
+        paper_dict = dict(paper)
+        
+        # 获取论文的类别信息
+        category_relations = conn.execute("SELECT * FROM paper_category_relations WHERE paper_id = ?", (paper_id,)).fetchall()
+        categories = []
+        category_names = []
+        category_levels = []
+        
+        for relation in category_relations:
+            category = conn.execute("SELECT * FROM paper_categories WHERE id = ?", (relation['category_id'],)).fetchone()
+            if category:
+                categories.append(category['id'])
+                category_names.append(category['name'])
+                category_levels.append(category['level'])
+        
+        paper_dict['categories'] = categories
+        paper_dict['category_names'] = category_names
+        paper_dict['category_levels'] = category_levels
+        
+        return paper_dict
 
 def create_paper(title: str, authors: list, journal: str = '', year: int = 2024, 
-                abstract: str = '', category: str = 'theory', citation_count: int = 0,
-                status: str = 'published', pdf_url: str = '', doi: str = '', 
-                code_url: str = '', video_url: str = '', demo_url: str = ''):
+                abstract: str = '', category_ids: list = None, **kwargs):
     """创建新论文"""
+    from db_utils import get_db
+    
     with get_db() as conn:
-        # 获取当前最大排序索引
-        max_order = conn.execute('SELECT COALESCE(MAX(order_index), 0) FROM papers').fetchone()[0]
-        new_order = max_order + 1
+        # 获取最大排序索引
+        cursor = conn.execute('SELECT COALESCE(MAX(order_index), 0) FROM papers')
+        max_order = cursor.fetchone()[0]
         
-        # 处理作者列表
-        authors_json = json.dumps(authors) if authors else '[]'
+        # 准备论文数据
+        paper_data = {
+            'title': title,
+            'authors': json.dumps(authors) if isinstance(authors, list) else str(authors),
+            'journal': journal,
+            'year': year,
+            'abstract': abstract,
+            'order_index': max_order + 1,
+            'status': kwargs.get('status', 'published'),
+            'pdf_url': kwargs.get('pdf_url', ''),
+            'citation_count': kwargs.get('citation_count', 0),
+            'doi': kwargs.get('doi', ''),
+            'code_url': kwargs.get('code_url', ''),
+            'video_url': kwargs.get('video_url', ''),
+            'demo_url': kwargs.get('demo_url', ''),
+            'category_ids': json.dumps(category_ids) if category_ids else '[]',
+            'created_at': datetime.now().isoformat(),
+            'updated_at': datetime.now().isoformat()
+        }
         
+        # 插入论文
         cursor = conn.execute('''
-            INSERT INTO papers (title, authors, journal, year, abstract, category, 
-                              citation_count, status, order_index, pdf_url, doi, 
-                              code_url, video_url, demo_url, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-        ''', (title, authors_json, journal, year, abstract, category, 
-              citation_count, status, new_order, pdf_url, doi, code_url, video_url, demo_url))
+            INSERT INTO papers (title, authors, journal, year, abstract, order_index, 
+                              status, pdf_url, citation_count, doi, code_url, video_url, 
+                              demo_url, category_ids, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (
+            paper_data['title'], paper_data['authors'], paper_data['journal'], 
+            paper_data['year'], paper_data['abstract'], paper_data['order_index'],
+            paper_data['status'], paper_data['pdf_url'], paper_data['citation_count'],
+            paper_data['doi'], paper_data['code_url'], paper_data['video_url'],
+            paper_data['demo_url'], paper_data['category_ids'], 
+            paper_data['created_at'], paper_data['updated_at']
+        ))
         
         paper_id = cursor.lastrowid
         conn.commit()
@@ -116,52 +223,66 @@ def create_paper(title: str, authors: list, journal: str = '', year: int = 2024,
 
 def update_paper(paper_id: int, **kwargs):
     """更新论文信息"""
+    from db_utils import get_db
+    
     with get_db() as conn:
         # 检查论文是否存在
-        paper = conn.execute('SELECT * FROM papers WHERE id = ?', (paper_id,)).fetchone()
-        if not paper:
+        cursor = conn.execute('SELECT * FROM papers WHERE id = ?', (paper_id,))
+        if not cursor.fetchone():
             raise ValueError("论文不存在")
         
-        # 构建更新字段
-        fields = []
-        values = []
+        # 准备更新数据
+        update_fields = []
+        update_values = []
         
         # 处理特殊字段
         if 'authors' in kwargs:
             authors = kwargs['authors']
             if isinstance(authors, list):
-                authors_json = json.dumps(authors)
+                update_fields.append('authors = ?')
+                update_values.append(json.dumps(authors))
             else:
-                authors_json = str(authors)
-            fields.append('authors = ?')
-            values.append(authors_json)
+                update_fields.append('authors = ?')
+                update_values.append(str(authors))
         
         # 处理其他字段
-        for key in ['title', 'journal', 'year', 'abstract', 'category', 
-                   'citation_count', 'status', 'pdf_url', 'doi', 'code_url', 
-                   'video_url', 'demo_url']:
+        for key in ['title', 'journal', 'year', 'abstract', 'status', 'pdf_url', 'citation_count', 'doi', 'code_url', 'video_url', 'demo_url']:
             if key in kwargs:
-                fields.append(f'{key} = ?')
-                values.append(kwargs[key])
+                update_fields.append(f'{key} = ?')
+                update_values.append(kwargs[key])
         
-        if fields:
-            fields.append('updated_at = CURRENT_TIMESTAMP')
-            values.append(paper_id)
-            query = f'UPDATE papers SET {", ".join(fields)} WHERE id = ?'
-            conn.execute(query, values)
+        # 处理类别更新
+        if 'category_ids' in kwargs:
+            update_fields.append('category_ids = ?')
+            update_values.append(json.dumps(kwargs['category_ids']) if kwargs['category_ids'] else '[]')
+        
+        # 添加更新时间
+        update_fields.append('updated_at = ?')
+        update_values.append(datetime.now().isoformat())
+        
+        # 添加论文ID到值列表
+        update_values.append(paper_id)
+        
+        # 执行更新
+        if update_fields:
+            sql = f'UPDATE papers SET {", ".join(update_fields)} WHERE id = ?'
+            conn.execute(sql, update_values)
             conn.commit()
-            
-            # 清理缓存，确保下次获取数据时是最新的
-            get_all_papers.cache_clear()
+        
+        # 清理缓存
+        get_all_papers.cache_clear()
 
 def delete_paper(paper_id: int):
     """删除论文"""
+    from db_utils import get_db
+    
     with get_db() as conn:
         # 检查论文是否存在
-        paper = conn.execute('SELECT * FROM papers WHERE id = ?', (paper_id,)).fetchone()
-        if not paper:
+        cursor = conn.execute('SELECT * FROM papers WHERE id = ?', (paper_id,))
+        if not cursor.fetchone():
             raise ValueError("论文不存在")
         
+        # 删除论文
         conn.execute('DELETE FROM papers WHERE id = ?', (paper_id,))
         conn.commit()
         
@@ -170,17 +291,16 @@ def delete_paper(paper_id: int):
 
 def reorder_papers(paper_ids: list):
     """重新排序论文"""
+    from db_utils import get_db
+    
     with get_db() as conn:
         for index, paper_id in enumerate(paper_ids):
-            conn.execute(
-                'UPDATE papers SET order_index = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-                (index + 1, paper_id)
-            )
+            conn.execute('UPDATE papers SET order_index = ? WHERE id = ?', (index + 1, paper_id))
         conn.commit()
-        
-        # 清理缓存，确保下次获取数据时是最新的排序
-        get_all_papers.cache_clear()
-        print(f"✅ 论文排序已更新，缓存已清理")
+    
+    # 清理缓存，确保下次获取数据时是最新的排序
+    get_all_papers.cache_clear()
+    print(f"✅ 论文排序已更新，缓存已清理")
 
 app = Flask(__name__)
 app.config.update(
@@ -191,15 +311,15 @@ app.config.update(
     SEND_FILE_MAX_AGE_DEFAULT=31536000,  # 启用静态文件缓存，1年过期
 )
 
-# 数据库配置
+# 数据库配置 - 统一使用原生sqlite3
 DATABASE = 'acm_lab.db'
 
-# SQLAlchemy配置
-app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DATABASE}'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+# 移除SQLAlchemy配置
+# app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DATABASE}'
+# app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-# 初始化数据库
-db.init_app(app)
+# 移除SQLAlchemy初始化
+# db.init_app(app)
 
 # 初始化SocketIO
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading', logger=True, engineio_logger=True)
@@ -254,23 +374,35 @@ def notify_page_refresh(page_type, data=None):
 # 使用独立的数据库工具模块
 from db_utils import get_db, init_db
 
-# 初始化数据库
-from db_utils import init_db
-init_db()
-
 # 注册API蓝图
-app.register_blueprint(innovation_bp)
-app.register_blueprint(notifications_bp)
-app.register_blueprint(analytics_bp, url_prefix='/api/analytics')
+# 按照优先级逐步恢复API功能
+# 1. 核心的团队成员管理API
+from api.team import team_bp
+from api.grades import grades_bp
 
-# 注册新的API蓝图
-from api.team_leader import team_leader_bp
+# 2. 算法管理API
+from api.algorithm import algorithm_bp
+
+# 3. 创新项目和统计API
+from api.innovation import innovation_bp
 from api.innovation_project import innovation_project_bp
-from api.team import team_bp  # 重新启用团队成员API
+from api.advisor import advisor_bp
+from api.notifications import notifications_bp
+from api.research import research_bp  # 研究领域API
+# from api.analytics import analytics_bp
 
-app.register_blueprint(team_leader_bp)
-app.register_blueprint(innovation_project_bp)
-app.register_blueprint(team_bp)  # 重新注册团队成员API
+# 注册所有API蓝图
+app.register_blueprint(team_bp)  # 团队成员管理API
+app.register_blueprint(grades_bp)  # 年级管理API
+app.register_blueprint(algorithm_bp)  # 算法管理API
+app.register_blueprint(innovation_bp)  # 创新统计和前端数据API
+app.register_blueprint(innovation_project_bp)  # 创新项目API
+app.register_blueprint(advisor_bp, url_prefix='/api')  # 指导老师API
+app.register_blueprint(notifications_bp)  # 通知管理API
+app.register_blueprint(research_bp)  # 研究领域API
+# app.register_blueprint(analytics_bp, url_prefix='/api/analytics')  # 访问统计API
+
+print("✅ 所有API蓝图已注册")
 
 @app.before_request
 def ensure_permanent_session():
@@ -308,20 +440,21 @@ def track_visits():
         session['session_id'] = str(uuid.uuid4())
     
     # 使用异步方式记录访问，避免阻塞页面加载
-    try:
-        from threading import Thread
-        def async_record_visit():
-            try:
-                from api.analytics import record_visit
-                record_visit(request.path)
-            except Exception as e:
-                print(f"异步访问统计记录失败: {e}")
-        
-        # 在后台线程中记录访问
-        Thread(target=async_record_visit, daemon=True).start()
-    except Exception as e:
-        # 访问统计失败不应影响正常页面访问
-        print(f"访问统计线程启动失败: {e}")
+    # try:
+    #     from threading import Thread
+    #     def async_record_visit():
+    #         try:
+    #             from api.analytics import record_visit
+    #             record_visit(request.path)
+    #         except Exception as e:
+    #             print(f"异步访问统计记录失败: {e}")
+    #     
+    #     # 在后台线程中记录访问
+    #     Thread(target=async_record_visit, daemon=True).start()
+    # except Exception as e:
+    #     # 访问统计失败不应影响正常页面访问
+    #     print(f"访问统计线程启动失败: {e}")
+    pass
 
 @app.after_request
 def add_header(response):
@@ -416,24 +549,87 @@ def index():
     """实验室官网首页"""
     return render_template('frontend/index.html')
 
+# 管理后台首页路由
+@app.route('/admin')
+def admin_index():
+    """管理后台首页"""
+    # 检查当前登录状态
+    if 'username' in session:
+        return redirect(url_for('admin_home_page'))
+    
+    # 检查自动登录标记和时间
+    if session.get('auto_login_user') and session.get('auto_login_time'):
+        auto_username = session.get('auto_login_user')
+        auto_login_time = session.get('auto_login_time')
+        
+        # 检查是否在24小时内
+        from datetime import datetime, timedelta
+        try:
+            login_time = datetime.fromisoformat(auto_login_time)
+            if datetime.now() - login_time < timedelta(days=1):
+                # 在24小时内，尝试自动登录
+                user = get_user_by_username(auto_username)
+                if user:
+                    # 自动登录成功
+                    session['username'] = auto_username
+                    session['role'] = user['role']
+                    session.permanent = True
+                    # 更新自动登录时间
+                    session['auto_login_time'] = datetime.now().isoformat()
+                    return redirect(url_for('admin_home_page'))
+                else:
+                    # 用户不存在，清除标记
+                    session.pop('auto_login_user', None)
+                    session.pop('auto_login_time', None)
+            else:
+                # 超过24小时，清除标记
+                session.pop('auto_login_user', None)
+                session.pop('auto_login_time', None)
+        except (ValueError, TypeError):
+            # 时间格式错误，清除标记
+            session.pop('auto_login_user', None)
+            session.pop('auto_login_time', None)
+    
+    # 没有自动登录标记或已过期，跳转到登录页面
+    return redirect(url_for('admin_login'))
 
-@app.route('/api/frontend/team-leaders')
-def get_frontend_team_leaders():
-    """前端获取团队核心领导数据"""
-    try:
-        from models.team_leader import TeamLeader
-        leaders = TeamLeader.query.filter_by(status='active').order_by(TeamLeader.sort_order).all()
-        return jsonify([leader.to_dict() for leader in leaders])
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
+# 前端展示首页路由
+@app.route('/frontend')
+def frontend_index():
+    """前端展示首页"""
+    return render_template('frontend/index.html')
+
+# 新增后台页面路由
+@app.route('/admin/home')
+@require_auth
+def admin_home_page():
+    current_user = get_user_by_username(session['username'])
+    display_name = current_user['display_name'] if current_user else session['username']
+    avatar_url = current_user['avatar'] if current_user else ''
+    
+    return render_template('admin/home.html', 
+                          username=display_name, 
+                          display_name=display_name, 
+                          avatar_url=avatar_url, 
+                          active_nav='home')
+
+# 前端获取指导老师数据的路由已移至 advisor_bp 中
 
 @app.route('/api/frontend/innovation-projects')
 def get_frontend_innovation_projects():
     """前端获取科创成果数据"""
     try:
-        from models.innovation_project import InnovationProject
-        projects = InnovationProject.query.filter_by(status='active').order_by(InnovationProject.sort_order).all()
-        return jsonify([project.to_dict() for project in projects])
+        with get_db() as conn:
+            cursor = conn.execute("SELECT * FROM innovation_projects WHERE status = 'active' ORDER BY sort_order")
+            projects = cursor.fetchall()
+            
+            # 将数据库行转换为字典列表
+            projects_data = []
+            for project in projects:
+                project_dict = dict(project)
+                projects_data.append(project_dict)
+            
+        return jsonify(projects_data)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -442,6 +638,10 @@ def get_frontend_innovation_projects():
 def algorithm():
     return render_template('frontend/algorithm.html')
 
+@app.route('/test-api')
+def test_api():
+    return send_file('test_api.html')
+
 @app.route('/matrix')
 def matrix():
     return render_template('frontend/matrix.html')
@@ -449,8 +649,6 @@ def matrix():
 @app.route('/blog-details')
 def blog_details():
     return render_template('frontend/Blog details.html')
-
-
 
 @app.route('/notification/<int:notification_id>')
 def notification_detail(notification_id):
@@ -587,10 +785,6 @@ def notification_detail(notification_id):
 def dynamic():
     return render_template('frontend/dynamic.html')
 
-
-
-
-
 @app.route('/introduction')
 def introduction():
     return render_template('frontend/Introduction to the Laboratory.html')
@@ -625,13 +819,7 @@ def innovation():
 def team():
     return render_template('frontend/team.html')
 
-# 后台管理系统路由
-@app.route('/admin')
-def admin_home():
-    """后台管理系统入口"""
-    if 'username' not in session:
-        return redirect(url_for('admin_login'))
-    return redirect(url_for('dashboard'))
+
 
 
 
@@ -641,23 +829,7 @@ def admin_login():
     """后台管理登录页面"""
     # 检查当前登录状态
     if request.method == 'GET' and session.get('username'):
-        return redirect(url_for('dashboard'))
-    
-    # 检查自动登录标记
-    if request.method == 'GET' and session.get('auto_login_user'):
-        auto_username = session.get('auto_login_user')
-        user = get_user_by_username(auto_username)
-        if user:
-            # 自动登录
-            session['username'] = auto_username
-            session['role'] = user['role']
-            session.permanent = True
-            # 清除自动登录标记
-            session.pop('auto_login_user', None)
-            return redirect(url_for('dashboard'))
-        else:
-            # 用户不存在，清除标记
-            session.pop('auto_login_user', None)
+        return redirect(url_for('admin_home_page'))
     
     if request.method == 'POST':
         username = request.form.get('username')
@@ -669,7 +841,13 @@ def admin_login():
                 session['username'] = username
                 session['role'] = user['role']
                 session.permanent = True
-                return redirect(url_for('dashboard'))
+                
+                # 设置自动登录标记和时间（24小时内有效）
+                from datetime import datetime
+                session['auto_login_user'] = username
+                session['auto_login_time'] = datetime.now().isoformat()
+                
+                return redirect(url_for('admin_home_page'))
             else:
                 return render_template('admin/login.html', error='用户名或密码错误')
         else:
@@ -680,49 +858,16 @@ def admin_login():
 @app.route('/admin/logout')
 def admin_logout():
     """后台管理登出"""
-    # 清除所有session数据
+    # 清除所有session数据，包括自动登录标记
     session.clear()
     return redirect(url_for('admin_login'))
 
-@app.route('/admin/dashboard')
-def dashboard():
-    """后台管理控制面板"""
-    if 'username' not in session:
-        return redirect(url_for('admin_login'))
-    
-    current_user = get_user_by_username(session['username'])
-    display_name = current_user['display_name'] if current_user else session['username']
-    avatar_url = current_user['avatar'] if current_user else ''
-    
-    return render_template('admin/dashboard.html', 
-                          username=display_name,
-                          display_name=display_name,
-                          avatar_url=avatar_url,
-                          projects=projects_data,
-                          applications=applications_data,
-                          active_nav='dashboard')
+
 
 # 新增后台页面路由
-@app.route('/admin/home')
-def admin_home_page():
-    if 'username' not in session:
-        return redirect(url_for('admin_login'))
-    
-    current_user = get_user_by_username(session['username'])
-    display_name = current_user['display_name'] if current_user else session['username']
-    avatar_url = current_user['avatar'] if current_user else ''
-    
-    return render_template('admin/home.html', 
-                          username=display_name, 
-                          display_name=display_name, 
-                          avatar_url=avatar_url, 
-                          active_nav='home')
-
 @app.route('/admin/team')
+@require_auth
 def admin_team_page():
-    if 'username' not in session:
-        return redirect(url_for('admin_login'))
-    
     current_user = get_user_by_username(session['username'])
     display_name = current_user['display_name'] if current_user else session['username']
     avatar_url = current_user['avatar'] if current_user else ''
@@ -734,10 +879,8 @@ def admin_team_page():
                           active_nav='team')
 
 @app.route('/admin/papers')
+@require_auth
 def admin_papers_page():
-    if 'username' not in session:
-        return redirect(url_for('admin_login'))
-    
     current_user = get_user_by_username(session['username'])
     display_name = current_user['display_name'] if current_user else session['username']
     avatar_url = current_user['avatar'] if current_user else ''
@@ -749,10 +892,8 @@ def admin_papers_page():
                           active_nav='papers')
 
 @app.route('/admin/innovation')
+@require_auth
 def admin_innovation_page():
-    if 'username' not in session:
-        return redirect(url_for('admin_login'))
-    
     current_user = get_user_by_username(session['username'])
     display_name = current_user['display_name'] if current_user else session['username']
     avatar_url = current_user['avatar'] if current_user else ''
@@ -764,10 +905,8 @@ def admin_innovation_page():
                           active_nav='innovation')
 
 @app.route('/admin/activities')
+@require_auth
 def admin_activities_page():
-    if 'username' not in session:
-        return redirect(url_for('admin_login'))
-    
     current_user = get_user_by_username(session['username'])
     display_name = current_user['display_name'] if current_user else session['username']
     avatar_url = current_user['avatar'] if current_user else ''
@@ -777,6 +916,80 @@ def admin_activities_page():
                           display_name=display_name, 
                           avatar_url=avatar_url, 
                           active_nav='activities')
+
+@app.route('/admin/algorithms')
+@require_auth
+def admin_algorithms_page():
+    """算法管理页面"""
+    current_user = get_user_by_username(session['username'])
+    display_name = current_user['display_name'] if current_user else session['username']
+    avatar_url = current_user['avatar'] if current_user else ''
+    
+    return render_template('admin/algorithms.html', 
+                          username=display_name, 
+                          display_name=display_name, 
+                          avatar_url=avatar_url, 
+                          active_nav='algorithms')
+
+@app.route('/test/algorithms')
+def test_algorithms_page():
+    """算法管理测试页面"""
+    return send_file('test_algorithms_page.html')
+
+@app.route('/test/admin-api')
+def test_admin_api_page():
+    """管理后台API测试页面"""
+    return send_file('test_admin_api.html')
+
+@app.route('/debug/admin-simple')
+def debug_admin_simple_page():
+    """管理后台简单调试页面"""
+    return send_file('debug_admin_simple.html')
+
+@app.route('/test/frontend-data')
+def test_frontend_data_page():
+    """前端数据加载测试页面"""
+    return send_file('test_frontend_data.html')
+
+@app.route('/debug/frontend')
+def debug_frontend_page():
+    """前端数据加载调试页面"""
+    return send_file('debug_frontend.html')
+
+@app.route('/simple-test')
+def simple_test_page():
+    """简化测试页面"""
+    return send_file('simple_test.html')
+
+@app.route('/admin/algorithms-fixed')
+def admin_algorithms_fixed():
+    """修复版本的算法管理页面"""
+    return render_template('admin/algorithms_fixed.html')
+
+@app.route('/debug-admin')
+def debug_admin():
+    """管理后台调试页面"""
+    return send_file('debug_admin_simple.html')
+
+@app.route('/debug-algorithms')
+def debug_algorithms():
+    """算法管理调试页面"""
+    return send_file('debug_algorithms.html')
+
+@app.route('/test/innovation')
+def test_innovation_page():
+    """创新模块测试页面"""
+    return send_file('test_innovation_page.html')
+
+@app.route('/test/innovation-api')
+def test_innovation_api_page():
+    """创新模块API测试页面"""
+    return send_file('test_innovation_api.html')
+
+@app.route('/test/algorithms-api')
+def test_algorithms_api_page():
+    """算法管理API测试页面"""
+    return send_file('test_algorithms_api.html')
 
 # API接口
 @app.route('/api/projects')
@@ -833,29 +1046,152 @@ def get_frontend_activities():
 
 # 团队成员排序 API - 已移至 api/team.py Blueprint
 
+# 论文类别 API
+@app.route('/api/paper-categories', methods=['GET'])
+def get_paper_categories_api():
+    """获取所有论文类别"""
+    try:
+        with get_db() as conn:
+            rows = conn.execute('''
+                SELECT id, name, level, description 
+                FROM paper_categories 
+                ORDER BY level, name
+            ''').fetchall()
+            
+            categories = []
+            for row in rows:
+                categories.append({
+                    'id': row['id'],
+                    'name': row['name'],
+                    'level': row['level'],
+                    'description': row['description']
+                })
+            
+            return jsonify(categories)
+    except Exception as e:
+        print(f"Error fetching paper categories: {e}")
+        return jsonify([])
+
 # 论文 API
 @app.route('/api/papers', methods=['GET'])
 def get_papers_api():
     """获取所有论文"""
     try:
-        papers = get_all_papers()
-        print(f"📚 返回论文数据: {len(papers)} 篇")
-        print(f"📊 论文ID顺序: {[p['id'] for p in papers]}")
-        return jsonify(papers)
+        with get_db() as conn:
+            # 获取所有论文
+            cursor = conn.execute("SELECT * FROM papers ORDER BY order_index ASC, updated_at DESC")
+            papers = cursor.fetchall()
+            
+            papers_data = []
+            for paper in papers:
+                paper_dict = dict(paper)
+                
+                # 从category_ids字段获取类别信息
+                categories = paper_dict.get('category_ids', '[]')
+                if isinstance(categories, str):
+                    try:
+                        categories = json.loads(categories)
+                    except:
+                        categories = []
+                
+                # 确保categories是列表格式
+                if not isinstance(categories, list):
+                    categories = []
+                
+                paper_dict['categories'] = categories
+                
+                # 处理authors字段，确保是列表格式
+                authors = paper_dict.get('authors', '[]')
+                if isinstance(authors, str):
+                    try:
+                        authors = json.loads(authors)
+                    except:
+                        authors = [authors] if authors else []
+                
+                if not isinstance(authors, list):
+                    authors = [authors] if authors else []
+                
+                paper_dict['authors'] = authors
+                
+                papers_data.append(paper_dict)
+            
+            print(f"📚 返回论文数据: {len(papers_data)} 篇")
+            print(f"📊 论文ID顺序: {[p['id'] for p in papers_data]}")
+            return jsonify(papers_data)
     except Exception as e:
         print(f"Error fetching papers: {e}")
+        import traceback
+        traceback.print_exc()
         return jsonify([])
 
 @app.route('/api/frontend/papers', methods=['GET'])
 def get_frontend_papers_api():
     """获取前三个论文用于前端成果展示"""
     try:
-        papers = get_all_papers()
-        # 只返回前三个论文
-        top_papers = papers[:3]
-        return jsonify(top_papers)
+        print("🔍 前端论文API被调用")
+        with get_db() as conn:
+            # 获取前三个论文，按排序顺序
+            cursor = conn.execute("SELECT * FROM papers ORDER BY order_index ASC, updated_at DESC LIMIT 3")
+            papers = cursor.fetchall()
+            print(f"📊 SQL查询返回 {len(papers)} 篇论文")
+            
+            papers_data = []
+            for paper in papers:
+                paper_dict = dict(paper)
+                print(f"📝 处理论文 ID: {paper_dict.get('id')}, 标题: {paper_dict.get('title')}")
+                
+                # 处理authors字段，确保是列表格式
+                authors = paper_dict.get('authors', '[]')
+                if isinstance(authors, str):
+                    try:
+                        authors = json.loads(authors)
+                    except:
+                        authors = [authors] if authors else []
+                
+                if not isinstance(authors, list):
+                    authors = [authors] if authors else []
+                
+                paper_dict['authors'] = authors
+                
+                # 从category_ids字段获取类别信息
+                categories = paper_dict.get('category_ids', '[]')
+                if isinstance(categories, str):
+                    try:
+                        categories = json.loads(categories)
+                    except:
+                        categories = []
+                
+                # 确保categories是列表格式
+                if not isinstance(categories, list):
+                    categories = []
+                
+                paper_dict['categories'] = categories
+                
+                # 获取类别名称（简化处理，直接使用类别ID映射）
+                category_names = []
+                category_map = {
+                    16: 'CCF-A', 17: 'CCF-B', 18: 'CCF-C',
+                    19: '中科院一区', 20: '中科院二区', 21: '中科院三区', 22: '中科院四区',
+                    23: 'JCR一区', 24: 'JCR二区', 25: 'JCR三区', 26: 'JCR四区',
+                    27: 'EI源刊', 28: 'EI会议', 29: '南核', 30: 'CSCD', 31: '北核', 32: '普刊'
+                }
+                
+                for cat_id in categories:
+                    if cat_id in category_map:
+                        category_names.append(category_map[cat_id])
+                
+                paper_dict['category_names'] = category_names
+                
+                papers_data.append(paper_dict)
+                print(f"✅ 论文 {paper_dict.get('id')} 处理完成")
+            
+            print(f"📚 前端论文API返回 {len(papers_data)} 篇论文")
+            print(f"📋 返回数据: {papers_data}")
+            return jsonify(papers_data)
     except Exception as e:
-        print(f"Error fetching frontend papers: {e}")
+        print(f"❌ Error fetching frontend papers: {e}")
+        import traceback
+        traceback.print_exc()
         return jsonify([])
 
 @app.route('/api/papers', methods=['POST'])
@@ -864,36 +1200,39 @@ def create_paper_api():
     if 'username' not in session or session.get('role') != 'admin':
         return jsonify({"error": "未授权"}), 401
     
-    data = request.get_json(force=True) or {}
-    title = str(data.get('title', '')).strip()
-    authors = data.get('authors', [])
-    journal = str(data.get('journal', '')).strip()
-    year = data.get('year', 2024)
-    abstract = str(data.get('abstract', '')).strip()
-    category = str(data.get('category', 'theory')).strip()
-    citation_count = int(data.get('citation_count', 0))
-    status = str(data.get('status', 'published')).strip()
-    pdf_url = str(data.get('pdf_url', '')).strip()
-    doi = str(data.get('doi', '')).strip()
-    code_url = str(data.get('code_url', '')).strip()
-    video_url = str(data.get('video_url', '')).strip()
-    demo_url = str(data.get('demo_url', '')).strip()
-    
-    if not title:
-        return jsonify({"error": "标题不能为空"}), 400
-    
     try:
+        data = request.get_json(force=True) or {}
+        title = str(data.get('title', '')).strip()
+        authors = data.get('authors', [])
+        journal = str(data.get('journal', '')).strip()
+        year = data.get('year', 2024)
+        abstract = str(data.get('abstract', '')).strip()
+        categories = data.get('categories', [])  # 使用categories字段
+        status = str(data.get('status', 'published')).strip()
+        citation_count = data.get('citation_count', 0)
+        doi = str(data.get('doi', '')).strip()
+        pdf_url = str(data.get('pdf_url', '')).strip()
+        code_url = str(data.get('code_url', '')).strip()
+        video_url = str(data.get('video_url', '')).strip()
+        demo_url = str(data.get('demo_url', '')).strip()
+        
+        if not title:
+            return jsonify({"error": "标题不能为空"}), 400
+        
+        # 直接使用categories字段作为类别ID列表
+        category_ids = categories if isinstance(categories, list) else []
+        
         paper_id = create_paper(
             title=title,
             authors=authors,
             journal=journal,
             year=year,
             abstract=abstract,
-            category=category,
-            citation_count=citation_count,
+            category_ids=category_ids,
             status=status,
-            pdf_url=pdf_url,
+            citation_count=citation_count,
             doi=doi,
+            pdf_url=pdf_url,
             code_url=code_url,
             video_url=video_url,
             demo_url=demo_url
@@ -908,7 +1247,7 @@ def create_paper_api():
         return jsonify(paper), 201
     except Exception as e:
         print(f"Error creating paper: {e}")
-        return jsonify({"error": "创建失败"}), 500
+        return jsonify({"error": f"创建失败: {str(e)}"}), 500
 
 @app.route('/api/papers/<int:paper_id>', methods=['PUT', 'PATCH'])
 def update_paper_api(paper_id: int):
@@ -916,9 +1255,9 @@ def update_paper_api(paper_id: int):
     if 'username' not in session or session.get('role') != 'admin':
         return jsonify({"error": "未授权"}), 401
     
-    data = request.get_json(force=True) or {}
-    
     try:
+        data = request.get_json(force=True) or {}
+        
         # 检查论文是否存在
         paper = get_paper_by_id(paper_id)
         if not paper:
@@ -926,21 +1265,29 @@ def update_paper_api(paper_id: int):
         
         # 构建更新数据
         update_data = {}
-        for key in ['title', 'journal', 'year', 'abstract', 'category', 'citation_count', 
-                   'status', 'pdf_url', 'doi', 'code_url', 'video_url', 'demo_url']:
+        for key in ['title', 'journal', 'year', 'abstract', 'status', 'pdf_url', 'citation_count', 'doi', 'code_url', 'video_url', 'demo_url']:
             if key in data:
-                if key == 'year' or key == 'citation_count':
+                if key == 'year':
+                    update_data[key] = int(data[key])
+                elif key == 'citation_count':
                     update_data[key] = int(data[key])
                 else:
                     update_data[key] = str(data[key]).strip()
         
+        # 处理作者列表
         if 'authors' in data:
             update_data['authors'] = data['authors']
         
-        if update_data:
-            update_paper(paper_id, **update_data)
+        # 处理类别字段
+        if 'categories' in data:
+            categories = data['categories']
+            category_ids = categories if isinstance(categories, list) else []
+            update_data['category_ids'] = category_ids
         
-        # 返回更新后的论文信息
+        # 更新论文
+        update_paper(paper_id, **update_data)
+        
+        # 获取更新后的论文信息
         updated_paper = get_paper_by_id(paper_id)
         
         # 通知前端刷新论文页面
@@ -949,7 +1296,7 @@ def update_paper_api(paper_id: int):
         return jsonify(updated_paper)
     except Exception as e:
         print(f"Error updating paper: {e}")
-        return jsonify({"error": "更新失败"}), 500
+        return jsonify({"error": f"更新失败: {str(e)}"}), 500
 
 @app.route('/api/papers/<int:paper_id>', methods=['DELETE'])
 def delete_paper_api(paper_id: int):
@@ -971,7 +1318,7 @@ def delete_paper_api(paper_id: int):
         return jsonify({"success": True})
     except Exception as e:
         print(f"Error deleting paper: {e}")
-        return jsonify({"error": "删除失败"}), 500
+        return jsonify({"error": f"删除失败: {str(e)}"}), 500
 
 # 论文排序 API
 @app.route('/api/papers/reorder', methods=['POST'])
@@ -980,46 +1327,24 @@ def reorder_papers_api():
     if 'username' not in session or session.get('role') != 'admin':
         return jsonify({"error": "未授权"}), 401
     
-    data = request.get_json(force=True) or {}
-    paper_ids = data.get('paper_ids', [])
-    
-    print(f"📤 收到排序请求: {paper_ids}")
-    
-    if not isinstance(paper_ids, list):
-        return jsonify({"error": "参数错误"}), 400
-    
     try:
-        print(f"🔄 开始执行排序...")
+        data = request.get_json(force=True) or {}
+        paper_ids = data.get('paper_ids', [])
+        
+        print(f"📤 收到排序请求: {paper_ids}")
+        
+        if not isinstance(paper_ids, list):
+            return jsonify({"error": "参数错误"}), 400
+        
         reorder_papers(paper_ids)
-        print(f"✅ 排序执行完成")
         
-        # 强制清理缓存
-        get_all_papers.cache_clear()
-        print(f"✅ 缓存已强制清理")
+        # 通知前端刷新论文页面
+        notify_page_refresh('papers', {'reordered': True, 'paper_ids': paper_ids})
         
-        # 延迟发送通知，避免立即触发前端数据重新获取
-        import threading
-        import time
-        
-        def delayed_notification():
-            time.sleep(1)  # 延迟1秒发送通知
-            try:
-                notify_page_refresh('papers', {'reordered': True})
-                print(f"✅ 延迟通知发送成功")
-            except Exception as notify_error:
-                print(f"⚠️ 延迟通知发送失败: {notify_error}")
-        
-        # 在后台线程中发送延迟通知
-        notification_thread = threading.Thread(target=delayed_notification)
-        notification_thread.daemon = True
-        notification_thread.start()
-        
-        return jsonify({"success": True})
+        return jsonify({"success": True, "message": "排序更新成功"})
     except Exception as e:
-        print(f"❌ 排序执行失败: {e}")
-        import traceback
-        traceback.print_exc()
-        return jsonify({"error": "排序失败"}), 500
+        print(f"Error reordering papers: {e}")
+        return jsonify({"error": f"排序失败: {str(e)}"}), 500
 
 # 研究领域 API - 已移至 api/team.py Blueprint
 # 删除重复路由定义，避免冲突
@@ -1027,6 +1352,11 @@ def reorder_papers_api():
 # ========================= 团队成员 API =========================
 # 团队成员API已移至 api/team.py Blueprint
 # ========================= 团队成员 API 结束 =========================
+
+# 算法管理 API - 已移至 api/algorithm.py Blueprint
+# 算法竞赛获奖记录管理 API - 已移至 api/algorithm.py Blueprint  
+# 项目概览管理 API - 已移至 api/algorithm.py Blueprint
+# 前端数据获取API - 已移至 api/algorithm.py Blueprint
 
 # 兼容原有的路由（保持向后兼容）
 @app.route('/login', methods=['GET', 'POST'])
@@ -1150,6 +1480,26 @@ def upload_admin_avatar():
     return jsonify({"success": True, "avatar_url": rel_url})
 
 
+# 算法竞赛获奖记录API - 已移至 api/algorithm.py Blueprint
+
+@app.route('/test-sync')
+def test_sync():
+    """测试实时同步功能页面"""
+    return render_template('frontend/test-sync.html')
+
+@app.route('/api/test-socket')
+def test_socket():
+    """测试Socket.IO连接"""
+    try:
+        # 发送测试消息到所有连接的客户端
+        socketio.emit('test_message', {
+            'message': 'Hello from server!',
+            'timestamp': datetime.now().isoformat()
+        })
+        return jsonify({"success": True, "message": "测试消息已发送"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 
 if __name__ == '__main__':
     print("=" * 60)
@@ -1163,42 +1513,30 @@ if __name__ == '__main__':
     print("   密码: admin123")
     print("=" * 60)
     
-    # 创建新的数据库表
-    with app.app_context():
-        db.create_all()
-        print("📊 数据库表初始化完成")
+    # 初始化数据库
+    try:
+        from db_utils import init_db
+        init_db()
+        print("📊 数据库初始化完成")
         
-        # 记录程序启动
-        try:
-            from api.analytics import record_program_start, reset_session_statistics
-            record_program_start()
-            print("📈 访问统计系统已启动")
-            
-            # 重置当前会话的统计数据
-            reset_session_statistics()
-            print("🔄 会话统计数据已重置")
-        except Exception as e:
-            print(f"访问统计系统启动失败: {e}")
+        # 访问统计系统已移除
+        print("📈 访问统计系统已移除")
+    except Exception as e:
+        print(f"⚠️ 数据库初始化警告: {e}")
     
     # 注册程序退出时的清理函数
     import atexit
     def cleanup():
         try:
             with app.app_context():
-                from api.analytics import record_program_stop, save_session_history
-                # 保存会话历史数据
-                save_session_history()
-                print("💾 会话历史数据已保存")
-                
-                # 记录程序停止
-                record_program_stop()
-                print("📉 程序运行记录已更新")
+                print("💾 系统清理完成")
         except Exception as e:
-            print(f"程序停止记录失败: {e}")
+            print(f"系统清理失败: {e}")
     
     atexit.register(cleanup)
     
     # 开发环境启用调试模式，禁用自动重载以避免watchdog兼容性问题
     import os
     debug_mode = os.environ.get('FLASK_DEBUG', 'True').lower() == 'true'
-    socketio.run(app, debug=debug_mode, host='0.0.0.0', port=5000, use_reloader=False)
+    port = int(os.environ.get('FLASK_PORT', 5000))
+    socketio.run(app, debug=debug_mode, host='0.0.0.0', port=port, use_reloader=False)

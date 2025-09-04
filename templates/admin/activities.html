@@ -13,7 +13,7 @@ body {
 }
 
 .main-content {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.05);
 }
 
 /* 消息提示系统 */
@@ -233,49 +233,7 @@ select option {
     padding: 8px;
 }
 
-/* 模态框美化 */
-.modal {
-    background: rgba(0, 0, 0, 0.8) !important;
-    backdrop-filter: blur(8px);
-}
-
-.modal-content {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05)) !important;
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 20px !important;
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
-    animation: modalSlideIn 0.3s ease;
-    color: #ffffff;
-}
-
-@keyframes modalSlideIn {
-    from {
-        opacity: 0;
-        transform: scale(0.9) translateY(-50px);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
-}
-
-.modal h3 {
-    color: #ffffff;
-    font-weight: 600;
-    margin-bottom: 20px;
-}
-
-.modal label {
-    color: rgba(255, 255, 255, 0.9);
-    font-weight: 500;
-    margin-bottom: 8px;
-}
-
-.modal label span {
-    color: #ffffff;
-    font-weight: 600;
-}
+/* 模态框样式已统一到base.html中 */
 
 /* 状态徽章美化 */
 .status {
@@ -448,7 +406,7 @@ select option {
     font-size: 15px;
     line-height: 1.7;
     color: #ffffff;
-    background: transparent;
+    background: rgba(255, 255, 255, 0.05);
     border: none;
     outline: none;
     resize: none;
@@ -664,7 +622,7 @@ select option {
 
 .tab-btn {
     padding: 12px 24px;
-    background: transparent;
+    background: rgba(255, 255, 255, 0.05);
     border: none;
     color: rgba(255, 255, 255, 0.7);
     cursor: pointer;
@@ -890,12 +848,12 @@ select option {
         </div>
 
 <!-- 弹窗：新增/编辑通知 -->
-<div id="notificationModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
-    <div class="modal-content" style="background:#fff;border-radius:8px;min-width:80vw;max-width:1200px;width:92vw;padding:16px 16px 8px;max-height:90vh;overflow-y:auto;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h3 id="modalTitle" style="margin:0;font-size:18px;">新增通知</h3>
-            <button id="modalClose" class="btn" style="border:none;background:transparent;font-size:20px;cursor:pointer;">×</button>
-    </div>
+<div id="notificationModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;z-index:9999;">
+            <div class="modal-content" style="min-width:80vw;max-width:1200px;width:92vw;padding:16px 16px 8px;max-height:90vh;overflow-y:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h3 id="modalTitle" style="margin:0;font-size:18px;color:#ffffff;">新增通知</h3>
+                <button id="modalClose" class="btn" style="border:none;background:rgba(255,255,255,0.1);font-size:20px;cursor:pointer;color:#ffffff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">×</button>
+        </div>
         
         <!-- Tab 切换 -->
         <div class="tab-container">

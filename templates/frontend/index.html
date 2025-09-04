@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/v4-shims.min.css" media="print" onload="this.media='all'">
     <script defer src="/static/highlight.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
     <script>
       tailwind.config = {
         theme: {
@@ -393,8 +394,7 @@
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            text-shadow: 0 0 20px rgba(0, 247, 255, 0.5);
-            animation: glow 2s ease-in-out infinite alternate;
+            /* 移除了文字阴影和发光动画效果 */
         }
         
         .hero h2 {
@@ -610,6 +610,83 @@
             position: relative;
         }
         
+        /* 团队卡片居中优化 */
+        #team .grid {
+            justify-content: center !important;
+            justify-items: center !important;
+        }
+        
+        #team .grid > * {
+            justify-self: center !important;
+        }
+        
+        /* 确保指导老师容器居中 */
+        #teamLeadersContainer {
+            justify-content: center !important;
+            justify-items: center !important;
+        }
+        
+        #teamLeadersContainer > * {
+            justify-self: center !important;
+        }
+        
+        /* 确保团队成员容器居中 */
+        #teamMembersContainer {
+            justify-content: center !important;
+            justify-items: center !important;
+        }
+        
+        #teamMembersContainer > * {
+            justify-self: center !important;
+        }
+        
+        /* 额外的居中保障 */
+        .core-leaders {
+            display: grid !important;
+            justify-content: center !important;
+            justify-items: center !important;
+        }
+        
+        /* 当只有1个指导老师时的特殊处理 */
+        .core-leaders:has(> div:only-child) {
+            grid-template-columns: minmax(auto, 400px) !important;
+        }
+        
+        /* 当只有2个指导老师时的特殊处理 */
+        .core-leaders:has(> div:nth-child(2):last-child) {
+            grid-template-columns: repeat(2, minmax(auto, 400px)) !important;
+        }
+        
+        /* 团队成员网格的特殊处理 */
+        #teamMembersContainer {
+            display: grid !important;
+            justify-content: center !important;
+            justify-items: center !important;
+        }
+        
+        /* 当团队成员数量不足一行时的处理 */
+        #teamMembersContainer:has(> div:nth-child(-n+4):last-child) {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 250px)) !important;
+        }
+        
+        /* 使用Flexbox作为备用方案确保居中 */
+        @media (max-width: 768px) {
+            .core-leaders,
+            #teamMembersContainer {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                justify-content: center !important;
+                align-items: stretch !important;
+                gap: 1rem !important;
+            }
+            
+            .core-leaders > *,
+            #teamMembersContainer > * {
+                flex: 0 1 auto !important;
+                max-width: 300px !important;
+            }
+        }
+        
         .team-bg-overlay {
             position: absolute;
             top: 0;
@@ -621,6 +698,35 @@
                 linear-gradient(90deg, rgba(58, 134, 255, 0.1) 1px, transparent 1px);
             background-size: 20px 20px;
             opacity: 0.3;
+        }
+        
+        /* 文本截断样式 */
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* 团队成员卡片优化样式 */
+        #teamMembersContainer .card-3d {
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border: 1px solid transparent;
+        }
+        
+        #teamMembersContainer .card-3d:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: var(--primary);
+            box-shadow: 0 15px 35px rgba(58, 134, 255, 0.2);
+        }
+        
+        #teamMembersContainer .card-3d img {
+            transition: all 0.3s ease;
+        }
+        
+        #teamMembersContainer .card-3d:hover img {
+            transform: scale(1.1);
         }
         
         .team-container {
@@ -1740,15 +1846,17 @@
         #acm-lab-title {
             transition: all 0.3s ease;
             position: relative;
+            /* 确保没有任何边框和轮廓 */
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
         }
         
         #acm-lab-title:hover {
-            transform: scale(1.05);
-            text-shadow: 
-                0 0 20px rgba(0, 247, 255, 0.8), 
-                0 0 30px rgba(0, 247, 255, 0.6), 
-                0 0 40px rgba(255, 0, 170, 0.4),
-                0 0 50px rgba(0, 255, 65, 0.3);
+            /* 移除了缩放和文字阴影效果 */
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
         }
         
         /* 导航栏高亮样式 */
@@ -2013,20 +2121,16 @@
         <a href="/" class="logo">ACM LAB</a>
         <div class="nav-links">
             <div class="dropdown">
-                <a href="/introduction" class="nav-link">实验室概况</a>
-                <div class="dropdown-content">
-                    <a href="/introduction" class="dropdown-link">实验室简介</a>
-                        <a href="/charter" class="dropdown-link">实验室章程</a>
-                </div>
+                <a href="/introduction" class="nav-link">概况</a>
             </div>
             
             <a href="/team" class="nav-link">团队</a>
             
             <div class="dropdown">
-                <a href="/paper" class="nav-link">成果性展示</a>
+                <a href="/algorithm" class="nav-link">成果</a>
                 <div class="dropdown-content">
-                    <a href="/paper" class="dropdown-link">论文</a>
                         <a href="/algorithm" class="dropdown-link">算法</a>
+                        <a href="/paper" class="dropdown-link">论文</a>
                         <a href="/innovation" class="dropdown-link">科创</a>
                 </div>
             </div>
@@ -2034,14 +2138,14 @@
             <a href="/dynamic" class="nav-link">动态</a>
             
             <div class="dropdown">
-                <a href="#join" class="nav-link">加入我们</a>
+                <a href="/algorithm-recruitment" class="nav-link">加入我们</a>
                 <div class="dropdown-content">
                     <a href="/algorithm-recruitment" class="dropdown-link">算法组招生</a>
                         <a href="/project-recruitment" class="dropdown-link">项目组招生</a>
                 </div>
             </div>
             
-            <a href="/admin" class="nav-link">管理员登录</a>
+
         </div>
         <div class="menu-toggle">☰</div>
         </nav>
@@ -2079,17 +2183,6 @@
                 </div>
             </div>
             
-            <div class="card">
-                <div class="card-icon">
-                    <i class="fas fa-book"></i>
-                </div>
-                <div class="card-content">
-                    <h3>实验室章程</h3>
-                    <p>我们的章程详细规定了实验室的使命、组织结构、研究方向和成员职责，确保实验室高效运作和持续创新。</p>
-                    <a href="/charter" class="card-btn">查看章程</a>
-                </div>
-            </div>
-            
     
         </div>
     </section>
@@ -2105,10 +2198,10 @@
                 <div class="w-20 h-1 bg-gradient-to-r from-accent to-secondary mx-auto mt-4"></div>
             </div>
             
-            <!-- 团队领导 -->
-            <h3 class="text-2xl font-bold mb-8 text-center">核心领导</h3>
-            <div class="grid md:grid-cols-3 gap-8 mb-16 core-leaders" id="teamLeadersContainer">
-                <!-- 动态加载团队核心领导数据 -->
+            <!-- 指导老师 -->
+            <h3 class="text-2xl font-bold mb-8 text-center">指导老师</h3>
+            <div class="grid md:grid-cols-3 gap-8 mb-16 core-leaders justify-items-center justify-center" id="teamLeadersContainer">
+                <!-- 动态加载指导老师数据 -->
                 <div class="text-center py-8 col-span-3">
                     <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
                     <p class="mt-2 text-gray-400">加载中...</p>
@@ -2117,7 +2210,7 @@
             
             <!-- 研究团队 -->
             <h3 class="text-2xl font-bold mb-8 text-center">团队</h3>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" id="teamMembersContainer">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 justify-items-center justify-center" id="teamMembersContainer">
                 <!-- 动态加载团队成员数据 -->
                 <div class="text-center py-8 col-span-4">
                     <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
@@ -2148,9 +2241,9 @@
             
             <!-- 成果分类标签 -->
             <div class="flex flex-wrap justify-center gap-4 mb-12">
-                <button class="achievement-tab px-6 py-2 rounded-full bg-gray-custom text-white font-medium hover:bg-primary/80 transition-colors">论文</button>
-                <button class="achievement-tab active bg-primary px-6 py-2 rounded-full text-white font-medium hover:bg-primary/80 transition-colors">算法</button>
-                <button class="achievement-tab px-6 py-2 rounded-full bg-gray-custom text-white font-medium hover:bg-primary/80 transition-colors">科创</button>
+                <button class="achievement-tab px-6 py-2 rounded-full bg-gray-custom text-white font-medium hover:bg-primary/80 transition-colors" onclick="switchToPapers()">论文</button>
+                <button class="achievement-tab active bg-primary px-6 py-2 rounded-full text-white font-medium hover:bg-primary/80 transition-colors" onclick="switchToAlgorithms()">算法</button>
+                <button class="achievement-tab px-6 py-2 rounded-full bg-gray-custom text-white font-medium hover:bg-primary/80 transition-colors" onclick="switchToInnovation()">科创</button>
             </div>
             
             <!-- 论文成果 -->
@@ -2234,7 +2327,9 @@
     <!-- 动态部分（从 11/新建 文本文档.html 迁移） -->
     <section class="news-section" id="news">
         <div class="section">
-            <h2 class="section-title">实验室动态</h2>
+            <h2 class="section-title">
+                <span class="bg-gradient-to-r from-primary to-secondary text-gradient">实验室动态</span>
+            </h2>
             <div class="news-timeline" id="activitiesContainer">
                 <!-- 动态加载活动数据 -->
                 <div class="text-center py-8">
@@ -2394,11 +2489,10 @@
         <a href="/" class="footer-logo">ACM实验室</a>
         
         <div class="footer-links">
-            <a href="/introduction" class="footer-link">实验室简介</a>
-            <a href="/charter" class="footer-link">实验室章程</a>
+            <a href="/introduction" class="footer-link">概况</a>
             <a href="/team" class="footer-link">团队</a>
-            <a href="/paper" class="footer-link">论文</a>
             <a href="/algorithm" class="footer-link">算法</a>
+            <a href="/paper" class="footer-link">论文</a>
             <a href="/innovation" class="footer-link">科创</a>
             <a href="/dynamic" class="footer-link">动态</a>
             <a href="/algorithm-recruitment" class="footer-link">算法组招生</a>
@@ -2407,8 +2501,8 @@
         
         <div class="footer-social">
             <a href="#" class="social-icon" title="微信"><i class="fab fa-weixin"></i></a>
-            <a href="https://s1.imagehub.cc/images/2025/08/22/9315640750c8f60ec4617fdb9c250c51.jpg" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
-            <a href="https://s1.imagehub.cc/images/2025/08/22/45dc27e11b83feb736e0567c91bc4488.jpg" class="social-icon" title="小红书"><i class="fab fa-heart"></i></a>
+            <a href="https://s1.imagehub.cc/images/2025/08/28/d80fe4abf0cd9a20fde76c7a3d5849a8.png" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
+            <a href="https://s1.imagehub.cc/images/2025/08/28/4859e46f5945f5d8210456ecc89f7494.jpeg" class="social-icon" title="小红书"><i class="fas fa-book-open"></i></a>
             <a href="#" class="social-icon" title="GitHub"><i class="fab fa-github"></i></a>
             <a href="https://mp.weixin.qq.com/s/your-wechat-official-account" class="social-icon" title="微信公众号"><i class="fas fa-newspaper"></i></a>
             <a href="https://space.bilibili.com/1599858052?spm_id_from=333.788.upinfo.head.click" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
@@ -2420,7 +2514,7 @@
     
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-    <script src="/static/js/analytics.js"></script>
+    <!-- 访问统计系统已移除 -->
     <script>
         // 全屏导航切换（元素存在时才绑定，兼容已删除全屏菜单的情况）
         const menuToggle = document.querySelector('.menu-toggle');
@@ -3075,24 +3169,24 @@
             }, 3000);
         }
 
-        // 加载团队核心领导数据
+        // 加载指导老师数据
         window.loadTeamLeaders = async function() {
             try {
-                const response = await fetch('/api/frontend/team-leaders');
+                const response = await fetch('/api/frontend/advisors');
                 const leaders = await response.json();
                 
                 const container = document.getElementById('teamLeadersContainer');
                 if (leaders.length === 0) {
                     container.innerHTML = `
                         <div class="text-center py-8 col-span-3">
-                            <p class="text-gray-400">暂无团队核心领导数据</p>
+                            <p class="text-gray-400">暂无指导老师数据</p>
                         </div>
                     `;
                     return;
                 }
                 
                 container.innerHTML = leaders.map(leader => `
-                    <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
+                    <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group w-full max-w-sm mx-auto">
                         <div class="flex justify-center mb-6">
                             <div class="w-40 h-40 rounded-full overflow-hidden border-4 border-transparent group-hover:border-${leader.border_color || 'primary'} transition-colors">
                                 <img src="${leader.image_url || 'https://picsum.photos/300/300?random=' + Math.floor(Math.random() * 100)}" alt="${leader.name}，${leader.position}" class="w-full h-full object-cover">
@@ -3101,7 +3195,7 @@
                         <h4 class="text-xl font-bold text-center mb-1">${leader.name}</h4>
                         <p class="text-secondary text-center mb-4">${leader.position}</p>
                         <p class="text-gray-400 text-center text-sm">
-                            ${leader.description || '暂无个人简介'}
+                            ${leader.description || '暂无研究方向'}
                         </p>
                         <div class="flex justify-center mt-6 space-x-4">
                             ${leader.email ? `<a href="mailto:${leader.email}" class="w-8 h-8 rounded-full bg-gray-custom flex items-center justify-center hover:bg-primary transition-colors" title="发送邮件">
@@ -3117,101 +3211,236 @@
                     </div>
                 `).join('');
             } catch (error) {
-                console.error('加载团队核心领导数据失败:', error);
+                console.error('加载指导老师数据失败:', error);
                 const container = document.getElementById('teamLeadersContainer');
                 container.innerHTML = `
                     <div class="text-center py-8 col-span-3">
-                        <p class="text-red-400">加载团队核心领导数据失败</p>
+                        <p class="text-red-400">加载指导老师数据失败</p>
                     </div>
                 `;
             }
         };
 
-        // 加载团队成员数据（前8个）
+        // 加载团队成员数据（前8个）- 优化版本
         window.loadTeamMembers = async function() {
+            console.log('🔄 开始加载首页团队成员数据...');
             try {
-                const response = await fetch('/api/team');
-                const members = await response.json();
-                
-                // 只取前8个成员，保持与管理页面的顺序一致
-                const topMembers = members.slice(0, 8);
-                
+                // 显示加载状态
                 const container = document.getElementById('teamMembersContainer');
+                container.innerHTML = `
+                    <div class="text-center py-8 col-span-4">
+                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                        <p class="mt-2 text-gray-400">正在加载团队成员数据...</p>
+                    </div>
+                `;
+                
+                // 添加缓存控制，避免浏览器缓存
+                const response = await fetch('/api/team', {
+                    headers: {
+                        'Cache-Control': 'no-cache',
+                        'Pragma': 'no-cache',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const gradeData = await response.json();
+                
+                // 将年级分组数据转换为扁平化的成员列表，按order_index排序
+                let allMembers = [];
+                if (Array.isArray(gradeData)) {
+                    gradeData.forEach(grade => {
+                        if (grade.members && Array.isArray(grade.members)) {
+                            grade.members.forEach(member => {
+                                // 确保每个成员都有年级信息
+                                allMembers.push({
+                                    ...member,
+                                    grade: grade.grade || '2024级'
+                                });
+                            });
+                        }
+                    });
+                }
+                
+                console.log(`📊 解析到 ${allMembers.length} 位团队成员，来自 ${gradeData.length} 个年级`);
+                
+                // 按order_index排序，确保与管理页面的顺序一致
+                allMembers.sort((a, b) => {
+                    const orderA = a.order_index || 0;
+                    const orderB = b.order_index || 0;
+                    return orderA - orderB;
+                });
+                
+                // 只取前8个成员
+                const topMembers = allMembers.slice(0, 8);
+                
                 if (topMembers.length === 0) {
                     container.innerHTML = `
                         <div class="text-center py-8 col-span-4">
                             <p class="text-gray-400">暂无团队成员数据</p>
+                            <p class="text-sm text-gray-500 mt-2">请在后端管理系统中添加团队成员</p>
                         </div>
                     `;
                     return;
                 }
                 
+                // 如果成员数量少于8个，显示提示
+                if (allMembers.length < 8) {
+                    console.log(`ℹ️ 团队成员数量较少 (${allMembers.length}人)，建议添加更多成员`);
+                }
+                
+                // 渲染团队成员卡片
                 container.innerHTML = topMembers.map(member => `
-                    <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group">
+                    <div class="card-3d relative overflow-hidden bg-dark-light rounded-xl p-5 text-center hover:bg-gray-custom transition-colors group w-full max-w-xs mx-auto">
                         <div class="w-28 h-28 rounded-full overflow-hidden mx-auto mb-4 border-2 border-transparent group-hover:border-primary transition-colors">
-                            <img src="${member.img || member.image_url || 'https://picsum.photos/200/200?random=' + Math.floor(Math.random() * 100)}" alt="${member.name || '未知成员'}" class="w-full h-full object-cover">
+                            <img src="${member.img || member.image_url || 'https://picsum.photos/200/200?random=' + Math.floor(Math.random() * 100)}" 
+                                 alt="${member.name || '未知成员'}" 
+                                 class="w-full h-full object-cover" 
+                                 onerror="this.src='https://picsum.photos/200/200?random=' + Math.floor(Math.random() * 100)"
+                                 loading="lazy">
                         </div>
-                        <h5 class="font-semibold">${member.name || '未知成员'}</h5>
+                        <h5 class="font-semibold text-white">${member.name || '未知成员'}</h5>
                         <p class="text-sm text-secondary">${member.position || member.role || '成员'}</p>
-                        ${member.desc ? `<p class="text-xs text-gray-400 mt-2">${member.desc}</p>` : ''}
+                        ${member.grade ? `<p class="text-xs text-gray-400 mt-1">${member.grade}</p>` : ''}
+                        ${member.desc ? `<p class="text-xs text-gray-400 mt-2 line-clamp-2" title="${member.desc}">${member.desc.length > 50 ? member.desc.substring(0, 50) + '...' : member.desc}</p>` : ''}
                     </div>
                 `).join('');
+                
+                // 保存最新数据用于比较
+                window.lastTeamData = gradeData;
+                
+                console.log(`✅ 团队成员数据加载成功，显示前${topMembers.length}位成员`);
+                
+                // 显示成功消息（可选）
+                if (topMembers.length > 0) {
+                    console.log('🎉 团队成员数据已成功加载到首页');
+                }
+                
             } catch (error) {
                 console.error('加载团队成员数据失败:', error);
                 const container = document.getElementById('teamMembersContainer');
                 container.innerHTML = `
                     <div class="text-center py-8 col-span-4">
                         <p class="text-red-400">加载团队成员数据失败</p>
+                        <p class="text-sm text-gray-500 mt-2">错误信息: ${error.message}</p>
+                        <button onclick="loadTeamMembers()" class="mt-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/80 transition-colors">
+                            🔄 重试加载
+                        </button>
                     </div>
                 `;
             }
         };
 
-        // 加载论文数据
+        // 加载论文数据 - 优化版本
         window.loadPapers = async function() {
+            console.log('📚 开始加载首页论文数据...');
             try {
-                const response = await fetch('/api/frontend/papers');
-                const papers = await response.json();
-                
+                // 显示加载状态
                 const container = document.getElementById('papersContainer');
-                if (papers.length === 0) {
+                if (!container) {
+                    console.error('❌ 找不到papersContainer元素');
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <div class="text-center py-8 col-span-3">
+                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                        <p class="mt-2 text-gray-400">正在加载论文数据...</p>
+                    </div>
+                `;
+                
+                console.log('🔍 正在调用API: /api/frontend/papers');
+                
+                // 添加缓存控制，避免浏览器缓存
+                const response = await fetch('/api/frontend/papers', {
+                    headers: {
+                        'Cache-Control': 'no-cache',
+                        'Pragma': 'no-cache',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                console.log('📡 API响应状态:', response.status, response.statusText);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const papers = await response.json();
+                console.log(`📊 获取到 ${papers.length} 篇论文数据`);
+                console.log('📋 论文数据详情:', papers);
+                
+                if (!papers || papers.length === 0) {
                     container.innerHTML = `
                         <div class="text-center py-8 col-span-3">
                             <p class="text-gray-400">暂无论文数据</p>
+                            <p class="text-sm text-gray-500 mt-2">请在后端管理系统中添加论文</p>
                         </div>
                     `;
                     return;
                 }
                 
+                // 渲染论文卡片
                 const papersHtml = papers.map(paper => `
-                    <div class="bg-dark rounded-xl overflow-hidden group hover:shadow-lg hover:shadow-primary/20 transition-all">
-                        <div class="h-48 bg-gray-custom flex items-center justify-center p-6">
-                            <div class="text-center">
+                    <div class="bg-dark rounded-xl overflow-hidden group hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 transform hover:-translate-y-2">
+                        <div class="h-48 bg-gray-custom flex items-center justify-center p-6 relative overflow-hidden">
+                            <div class="text-center relative z-10">
                                 <i class="fa fa-file-text-o text-6xl text-primary/70 group-hover:text-primary transition-colors"></i>
                                 <p class="mt-4 text-gray-400">${paper.journal || '暂无期刊信息'}</p>
                             </div>
+                            <div class="absolute inset-0 bg-gradient-to-br from-primary/10 to-secondary/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                         </div>
                         <div class="p-6">
-                            <span class="inline-block px-3 py-1 bg-primary/20 text-primary text-xs rounded-full mb-3">${paper.year || '未知年份'}</span>
-                            <h4 class="text-xl font-semibold mb-3 group-hover:text-primary transition-colors">${paper.title || '未命名论文'}</h4>
-                            <p class="text-gray-400 text-sm mb-4">${paper.abstract || '暂无摘要'}</p>
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="inline-block px-3 py-1 bg-primary/20 text-primary text-xs rounded-full">${paper.year || '未知年份'}</span>
+                                ${paper.pdf_url ? '<span class="inline-block px-2 py-1 bg-green-500/20 text-green-400 text-xs rounded-full">📄 PDF</span>' : ''}
+                                ${paper.code_url ? '<span class="inline-block px-2 py-1 bg-blue-500/20 text-blue-400 text-xs rounded-full">💻 代码</span>' : ''}
+                            </div>
+                            ${paper.category_names && paper.category_names.length > 0 ? `
+                                <div class="flex flex-wrap gap-2 mb-3">
+                                    ${paper.category_names.slice(0, 3).map(category => `<span class="inline-block px-2 py-1 bg-secondary/20 text-secondary text-xs rounded-full">${category}</span>`).join('')}
+                                    ${paper.category_names.length > 3 ? `<span class="inline-block px-2 py-1 bg-gray-500/20 text-gray-400 text-xs rounded-full">+${paper.category_names.length - 3}</span>` : ''}
+                                </div>
+                            ` : ''}
+                            <h4 class="text-xl font-semibold mb-3 group-hover:text-primary transition-colors line-clamp-2" title="${paper.title || '未命名论文'}">${paper.title || '未命名论文'}</h4>
                             <div class="flex justify-between items-center">
-                                <p class="text-sm text-gray-500">${(paper.authors || []).join(', ') || '未知作者'}</p>
-                                <a href="/paper" class="text-secondary hover:text-white transition-colors">查看详情</a>
+                                <p class="text-sm text-gray-500 truncate flex-1 mr-2" title="${(paper.authors || []).join(', ') || '未知作者'}">${(paper.authors || []).join(', ') || '未知作者'}</p>
+                                <a href="/paper" class="text-secondary hover:text-white transition-colors flex-shrink-0">查看详情 →</a>
                             </div>
                         </div>
                     </div>
                 `).join('');
                 
                 container.innerHTML = papersHtml;
+                
+                // 保存最新数据用于比较
+                window.lastPapersData = papers;
+                
+                console.log(`✅ 首页论文数据加载成功，显示 ${papers.length} 篇论文`);
+                
+                // 显示成功消息（可选）
+                if (papers.length > 0) {
+                    console.log('🎉 论文数据已成功加载到首页');
+                    showMessage(`成功加载 ${papers.length} 篇论文`, 'success');
+                }
+                
             } catch (error) {
-                console.error('加载论文数据失败:', error);
+                console.error('❌ 加载论文数据失败:', error);
                 const container = document.getElementById('papersContainer');
-                container.innerHTML = `
-                    <div class="text-center py-8 col-span-3">
-                        <p class="text-red-400">加载论文数据失败</p>
-                    </div>
-                `;
+                if (container) {
+                    container.innerHTML = `
+                        <div class="text-center py-8 col-span-3">
+                            <p class="text-red-400">加载论文数据失败</p>
+                            <p class="text-sm text-gray-500 mt-2">错误信息: ${error.message}</p>
+                            <button onclick="loadPapers()" class="mt-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/80 transition-colors">
+                                🔄 重试加载
+                            </button>
+                        </div>
+                    `;
+                }
             }
         };
 
@@ -3329,27 +3558,43 @@
             }
         };
 
-        // 页面加载完成后执行
+        // 页面加载完成后执行 - 优化版本
         document.addEventListener('DOMContentLoaded', function() {
-            // 加载动态数据
-            loadTeamLeaders();
-            loadTeamMembers(); // 加载团队成员数据
-            loadActivities(); // 加载活动数据
-            // 初始化时也加载论文和科创数据，确保数据已准备好
-            loadPapers();
-            loadInnovationProjects();
+            console.log('🏠 首页开始初始化...');
+            
+            // 立即加载团队成员数据（优先级最高）
+            loadTeamMembers().then(() => {
+                console.log('✅ 团队成员数据加载完成');
+            }).catch(error => {
+                console.error('❌ 团队成员数据加载失败:', error);
+            });
+            
+            // 并行加载其他数据
+            Promise.allSettled([
+                loadTeamLeaders(),
+                loadActivities(),
+                loadPapers(),
+                loadInnovationProjects()
+            ]).then(results => {
+                console.log('📊 所有数据加载完成:', results.map(r => r.status));
+            });
+            
+            // 设置论文数据实时更新监听
+            setupPapersRealtimeUpdates();
             
             // 延迟设置页面类型，确保Socket.IO已经初始化
             setTimeout(function() {
                 if (typeof setCurrentPage === 'function') {
                     setCurrentPage('home');
+                    console.log('📍 页面类型已设置为: home');
                 }
-            }, 1500);
+            }, 1000); // 减少延迟
             
             // 设置实时更新系统
             setTimeout(function() {
                 setupRealtimeUpdates();
-            }, 2000); // 等待Socket.IO加载完成
+                console.log('🔄 实时更新系统已启动');
+            }, 1500); // 减少延迟
             
             // 通知管理后台页面已准备就绪
             try {
@@ -3358,10 +3603,24 @@
                         type: 'FRONTEND_READY',
                         timestamp: Date.now()
                     }, '*');
+                    console.log('📢 已通知管理后台页面');
                 }
             } catch (e) {
                 console.log('无法通知管理后台页面');
             }
+            
+            // 添加页面可见性监听，优化性能
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    console.log('📱 页面变为可见，检查数据更新');
+                    // 页面变为可见时，检查数据是否需要更新
+                    setTimeout(() => {
+                        if (typeof loadTeamMembers === 'function') {
+                            loadTeamMembers();
+                        }
+                    }, 1000);
+                }
+            });
         });
         
         // 监听来自管理后台的更新消息
@@ -3374,8 +3633,8 @@
                 console.log('收到管理后台更新通知，刷新论文数据');
                 loadPapers();
             }
-            if (event.data && event.data.type === 'TEAM_LEADERS_UPDATED') {
-                console.log('收到管理后台更新通知，刷新团队核心领导数据');
+            if (event.data && event.data.type === 'ADVISORS_UPDATED') {
+                console.log('收到管理后台更新通知，刷新指导老师数据');
                 loadTeamLeaders();
             }
             if (event.data && event.data.type === 'TEAM_MEMBERS_UPDATED') {
@@ -3388,10 +3647,119 @@
             }
         });
         
-        // 实时更新系统 - 新增
+        // 论文数据实时更新系统
+        function setupPapersRealtimeUpdates() {
+            let lastUpdateTime = 0;
+            const updateCooldown = 2000; // 2秒冷却时间
+            
+            // 监听来自管理页面的postMessage通知
+            window.addEventListener('message', function(event) {
+                if (event.data && event.data.type === 'PAPERS_UPDATED') {
+                    const now = Date.now();
+                    if (now - lastUpdateTime < updateCooldown) {
+                        console.log('⏱️ 论文更新过于频繁，跳过此次更新');
+                        return;
+                    }
+                    lastUpdateTime = now;
+                    
+                    console.log('✅ 收到论文数据更新通知，操作类型:', event.data.operation);
+                    
+                    // 检查是否是排序操作
+                    if (event.data.operation === 'papers_reordered') {
+                        console.log('🔄 检测到排序操作，延迟更新数据...');
+                        setTimeout(() => {
+                            loadPapers();
+                        }, 1500);
+                    } else {
+                        console.log('🔄 开始重新加载论文数据...');
+                        loadPapers();
+                    }
+                    
+                    showMessage(`论文数据已更新 (${event.data.operation})`, 'info');
+                }
+            });
+            
+            // 监听localStorage变化（多标签页同步）
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'papers_data_updated') {
+                    const now = Date.now();
+                    if (now - lastUpdateTime < updateCooldown) {
+                        console.log('⏱️ 存储事件更新过于频繁，跳过此次更新');
+                        return;
+                    }
+                    lastUpdateTime = now;
+                    
+                    try {
+                        const updateData = JSON.parse(e.newValue);
+                        console.log('📱 检测到其他标签页论文数据更新:', updateData);
+                        
+                        if (updateData.operation === 'papers_reordered') {
+                            setTimeout(() => {
+                                loadPapers();
+                            }, 1500);
+                        } else {
+                            loadPapers();
+                        }
+                        
+                        showMessage(`论文数据已同步更新 (${updateData.operation})`, 'info');
+                    } catch (error) {
+                        console.error('解析存储事件数据失败:', error);
+                    }
+                }
+            });
+            
+            // Socket.IO实时更新（如果可用）
+            if (typeof socket !== 'undefined' && socket) {
+                socket.on('papers_updated', function(data) {
+                    const now = Date.now();
+                    if (now - lastUpdateTime < updateCooldown) {
+                        return;
+                    }
+                    lastUpdateTime = now;
+                    
+                    console.log('🔗 Socket.IO收到论文更新通知:', data);
+                    loadPapers();
+                    showMessage('论文数据已实时更新', 'success');
+                });
+            }
+            
+            // 定期检查数据更新（备用方案）
+            setInterval(async () => {
+                // 只在页面可见时进行检查
+                if (document.hidden) {
+                    return;
+                }
+                
+                try {
+                    const response = await fetch('/api/frontend/papers', {
+                        headers: {
+                            'Cache-Control': 'no-cache',
+                            'Pragma': 'no-cache'
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const newData = await response.json();
+                        
+                        if (window.lastPapersData && JSON.stringify(window.lastPapersData) !== JSON.stringify(newData)) {
+                            console.log('🔄 检测到论文数据变化，自动更新...');
+                            window.lastPapersData = newData;
+                            loadPapers();
+                            showMessage('论文数据已自动更新', 'info');
+                        } else if (!window.lastPapersData) {
+                            window.lastPapersData = newData;
+                        }
+                    }
+                } catch (err) {
+                    console.error('定期检查论文数据更新失败:', err);
+                }
+            }, 30000); // 每30秒检查一次
+        }
+        
+        // 实时更新系统 - 优化版本
         function setupRealtimeUpdates() {
             let lastUpdateTime = 0;
-            const updateCooldown = 500; // 500毫秒冷却时间
+            const updateCooldown = 300; // 减少冷却时间，提高响应速度
             
             // 防抖函数
             function debounce(func, wait) {
@@ -3404,9 +3772,9 @@
                     clearTimeout(timeout);
                     timeout = setTimeout(later, wait);
                 };
-                }
+            }
             
-            // 即时更新函数
+            // 即时更新函数 - 优化版本
             function immediateUpdate(type, operation) {
                 console.log(`🚀 首页执行即时更新: ${type}, 操作: ${operation}`);
                 
@@ -3415,8 +3783,8 @@
                 if (type === 'team_leaders') {
                     loadTeamLeaders().then(() => {
                         const duration = Date.now() - startTime;
-                        console.log(`团队核心领导数据更新完成，耗时: ${duration}ms`);
-                        showMessage(`团队核心领导数据已更新 (${operation})`, 'info');
+                        console.log(`指导老师数据更新完成，耗时: ${duration}ms`);
+                        showMessage(`指导老师数据已更新 (${operation})`, 'info');
                     });
                 } else if (type === 'team_members') {
                     loadTeamMembers().then(() => {
@@ -3445,7 +3813,7 @@
                 }
             }
             
-            // Socket.IO实时刷新
+            // Socket.IO实时刷新 - 优化版本
             if (typeof socket !== 'undefined' && socket) {
                 socket.on('page_refresh', function(data) {
                     const now = Date.now();
@@ -3457,16 +3825,16 @@
                     
                     console.log('首页收到数据更新通知:', data);
                     
-                    if (data.page === 'home' || data.page === 'all') {
+                    if (data.page === 'home' || data.page === 'all' || data.page === 'team') {
                         console.log('刷新首页数据...');
                         
                         // 根据操作类型决定更新策略
-                        if (data.isReorder || data.type === 'reordered') {
+                        if (data.isReorder || data.type === 'reordered' || data.operation === 'reordered') {
                             setTimeout(() => {
                                 immediateUpdate('team_members', 'reordered');
                                 immediateUpdate('papers', 'reordered');
                                 immediateUpdate('innovation', 'reordered');
-                            }, 800);
+                            }, 500); // 减少延迟
                         } else {
                             // 其他操作立即更新
                             immediateUpdate('team_members', data.operation || 'updated');
@@ -3485,9 +3853,15 @@
                 socket.on('disconnect', function() {
                     console.log('首页Socket.IO连接断开');
                 });
+                
+                // 监听特定类型的更新通知
+                socket.on('team_members_updated', function(data) {
+                    console.log('收到团队成员更新通知:', data);
+                    immediateUpdate('team_members', data.operation || 'updated');
+                });
             }
             
-            // 监听存储变化事件（多标签页同步）
+            // 监听存储变化事件（多标签页同步）- 优化版本
             window.addEventListener('storage', (e) => {
                 const now = Date.now();
                 if (now - lastUpdateTime < updateCooldown) {
@@ -3512,9 +3886,17 @@
                 }
             });
             
-            // 定期检查数据更新（备用方案）
+            // 监听来自管理页面的消息
+            window.addEventListener('message', function(event) {
+                if (event.data && event.data.type === 'TEAM_MEMBERS_UPDATED') {
+                    console.log('收到管理页面团队成员更新通知:', event.data);
+                    immediateUpdate('team_members', event.data.operation || 'updated');
+                }
+            });
+            
+            // 定期检查数据更新（备用方案）- 优化版本
             let lastCheckTime = 0;
-            const checkInterval = 30000; // 30秒检查一次
+            const checkInterval = 20000; // 减少到20秒检查一次
             
             setInterval(async () => {
                 const now = Date.now();
@@ -3532,7 +3914,12 @@
                 try {
                     // 并行检查数据更新
                     const [teamRes, papersRes, innovationRes] = await Promise.all([
-                        fetch('/api/team'),
+                        fetch('/api/team', {
+                            headers: {
+                                'Cache-Control': 'no-cache',
+                                'Pragma': 'no-cache'
+                            }
+                        }),
                         fetch('/api/frontend/papers'),
                         fetch('/api/frontend/innovation-projects')
                     ]);
@@ -3579,19 +3966,85 @@
         }
         
         // 使用统一的访问统计追踪系统
-        // 追踪系统已在 /static/js/analytics.js 中自动初始化
+        // 访问统计系统已移除
         
-        // 延迟加载Socket.IO
-        setTimeout(() => {
-            const socketScript = document.createElement('script');
-            socketScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js';
-            socketScript.onload = () => {
-                const clientScript = document.createElement('script');
-                clientScript.src = '/static/socket-client.js';
-                document.head.appendChild(clientScript);
-            };
-            document.head.appendChild(socketScript);
-        }, 2000); // 页面加载完成2秒后加载WebSocket
+        // 初始化Socket.IO实时同步
+        let socket = null;
+        
+        function initSocketIO() {
+            try {
+                socket = io({
+                    transports: ['websocket', 'polling'],
+                    timeout: 15000,
+                    reconnection: true,
+                    reconnectionAttempts: 10,
+                    reconnectionDelay: 1000
+                });
+
+                socket.on('connect', function() {
+                    console.log('🔗 Socket.IO 连接成功，ID:', socket.id);
+                    
+                    // 加入首页
+                    socket.emit('join_page', { page: 'home' });
+                    
+                    // 显示连接状态
+                    showMessage('实时同步已连接', 'success', 2000);
+                });
+
+                socket.on('disconnect', function(reason) {
+                    console.log('🔌 Socket.IO 连接断开:', reason);
+                    showMessage('实时同步连接断开', 'warning', 3000);
+                });
+
+                socket.on('connect_error', function(error) {
+                    console.error('❌ Socket.IO 连接错误:', error.message);
+                    showMessage('实时同步连接失败', 'error', 3000);
+                });
+
+                // 监听团队成员更新通知
+                socket.on('team_members_updated', function(data) {
+                    console.log('🔄 收到团队成员更新通知:', data);
+                    showMessage('团队成员数据已更新', 'success', 3000);
+                    
+                    // 自动刷新团队成员数据
+                    setTimeout(() => {
+                        loadTeamMembers();
+                    }, 500);
+                });
+
+                // 监听页面刷新通知
+                socket.on('page_refresh', function(data) {
+                    console.log('🔄 收到页面刷新通知:', data);
+                    
+                    if (data.action === 'updated' || data.action === 'deleted' || data.action === 'reordered') {
+                        showMessage('数据已更新，正在刷新...', 'info', 2000);
+                        
+                        // 根据操作类型刷新相应数据
+                        setTimeout(() => {
+                            if (data.action === 'updated' || data.action === 'deleted') {
+                                loadTeamMembers();
+                            }
+                        }, 500);
+                    }
+                });
+
+            } catch (error) {
+                console.error('❌ 初始化Socket.IO失败:', error);
+                showMessage('实时同步初始化失败', 'error', 3000);
+            }
+        }
+
+        // 页面加载完成后初始化Socket.IO
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(initSocketIO, 1000);
+        });
+
+        // 页面卸载时断开连接
+        window.addEventListener('beforeunload', function() {
+            if (socket) {
+                socket.disconnect();
+            }
+        });
         
         // 加载性能监控器（开发环境）
         if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
@@ -3599,6 +4052,172 @@
             perfScript.src = '/static/js/performance-monitor.js';
             document.head.appendChild(perfScript);
         }
+        
+        // 添加调试功能
+        window.debugTeamMembers = function() {
+            console.log('🔍 调试首页团队成员数据:');
+            console.log('lastTeamData:', window.lastTeamData);
+            console.log('teamMembersContainer:', document.getElementById('teamMembersContainer'));
+            
+            // 测试API调用
+            fetch('/api/team')
+                .then(res => res.json())
+                .then(data => {
+                    console.log('🔍 当前API响应:', data);
+                    showMessage('API测试完成，请查看控制台', 'info');
+                })
+                .catch(err => {
+                    console.error('❌ API测试失败:', err);
+                    showMessage('API测试失败', 'error');
+                });
+        };
+        
+        // 添加手动刷新功能
+        window.refreshTeamMembers = function() {
+            console.log('🔄 手动刷新首页团队成员数据...');
+            loadTeamMembers();
+        };
+        
+        // 添加论文数据调试功能
+        window.debugPapers = function() {
+            console.log('🔍 调试首页论文数据:');
+            console.log('lastPapersData:', window.lastPapersData);
+            console.log('papersContainer:', document.getElementById('papersContainer'));
+            
+            // 测试API调用
+            fetch('/api/frontend/papers')
+                .then(res => res.json())
+                .then(data => {
+                    console.log('🔍 论文API响应:', data);
+                    showMessage('论文API测试完成，请查看控制台', 'info');
+                })
+                .catch(err => {
+                    console.error('❌ 论文API测试失败:', err);
+                    showMessage('论文API测试失败', 'error');
+                });
+        };
+        
+        // 添加论文数据手动刷新功能
+        window.refreshPapers = function() {
+            console.log('🔄 手动刷新首页论文数据...');
+            loadPapers();
+        };
+        
+        // 添加调试工具
+        window.debugPapersContainer = function() {
+            console.log('🔍 调试论文容器:');
+            const container = document.getElementById('papersContainer');
+            console.log('papersContainer元素:', container);
+            console.log('papersContainer内容:', container ? container.innerHTML : '元素不存在');
+            
+            // 检查所有相关元素
+            const papersSection = document.getElementById('achievement-papers');
+            const algorithmsSection = document.getElementById('achievement-algorithms');
+            const innovationSection = document.getElementById('achievement-innovation');
+            
+            console.log('论文区域:', papersSection);
+            console.log('算法区域:', algorithmsSection);
+            console.log('科创区域:', innovationSection);
+            
+            // 检查当前显示状态
+            console.log('论文区域显示状态:', papersSection ? papersSection.classList.contains('hidden') : '元素不存在');
+            console.log('算法区域显示状态:', algorithmsSection ? algorithmsSection.classList.contains('hidden') : '元素不存在');
+            console.log('科创区域显示状态:', innovationSection ? innovationSection.classList.contains('hidden') : '元素不存在');
+        };
+        
+        // 手动测试API调用
+        window.testPapersAPI = async function() {
+            console.log('🧪 手动测试论文API...');
+            try {
+                const response = await fetch('/api/frontend/papers');
+                console.log('API响应状态:', response.status);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('API返回数据:', data);
+                    showMessage(`API测试成功，返回 ${data.length} 篇论文`, 'success');
+                } else {
+                    console.error('API请求失败:', response.statusText);
+                    showMessage('API测试失败', 'error');
+                }
+            } catch (error) {
+                console.error('API测试异常:', error);
+                showMessage('API测试异常', 'error');
+            }
+        };
+        
+        // 标签切换函数
+        window.switchToPapers = function() {
+            console.log('📚 切换到论文标签');
+            
+            // 更新标签状态
+            document.querySelectorAll('.achievement-tab').forEach(tab => {
+                tab.classList.remove('active', 'bg-primary');
+                tab.classList.add('bg-gray-custom');
+            });
+            event.target.classList.add('active', 'bg-primary');
+            event.target.classList.remove('bg-gray-custom');
+            
+            // 隐藏所有内容
+            document.getElementById('achievement-papers').classList.add('hidden');
+            document.getElementById('achievement-algorithms').classList.add('hidden');
+            document.getElementById('achievement-innovation').classList.add('hidden');
+            
+            // 显示论文内容
+            document.getElementById('achievement-papers').classList.remove('hidden');
+            
+            // 加载论文数据
+            loadPapers();
+            
+            showMessage('已切换到论文展示', 'info');
+        };
+        
+        window.switchToAlgorithms = function() {
+            console.log('⚡ 切换到算法标签');
+            
+            // 更新标签状态
+            document.querySelectorAll('.achievement-tab').forEach(tab => {
+                tab.classList.remove('active', 'bg-primary');
+                tab.classList.add('bg-gray-custom');
+            });
+            event.target.classList.add('active', 'bg-primary');
+            event.target.classList.remove('bg-gray-custom');
+            
+            // 隐藏所有内容
+            document.getElementById('achievement-papers').classList.add('hidden');
+            document.getElementById('achievement-algorithms').classList.add('hidden');
+            document.getElementById('achievement-innovation').classList.add('hidden');
+            
+            // 显示算法内容
+            document.getElementById('achievement-algorithms').classList.remove('hidden');
+            
+            showMessage('已切换到算法展示', 'info');
+        };
+        
+        window.switchToInnovation = function() {
+            console.log('🚀 切换到科创标签');
+            
+            // 更新标签状态
+            document.querySelectorAll('.achievement-tab').forEach(tab => {
+                tab.classList.remove('active', 'bg-primary');
+                tab.classList.add('bg-gray-custom');
+            });
+            event.target.classList.add('active', 'bg-primary');
+            event.target.classList.remove('bg-gray-custom');
+            
+            // 隐藏所有内容
+            document.getElementById('achievement-papers').classList.add('hidden');
+            document.getElementById('achievement-algorithms').classList.add('hidden');
+            document.getElementById('achievement-innovation').classList.add('hidden');
+            
+            // 显示科创内容
+            document.getElementById('achievement-innovation').classList.remove('hidden');
+            
+            // 加载科创数据
+            loadInnovationProjects();
+            
+            showMessage('已切换到科创展示', 'info');
+        };
     </script>
        </body>
    </html>
