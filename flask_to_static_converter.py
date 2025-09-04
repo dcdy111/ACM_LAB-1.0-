@@ -68,14 +68,17 @@ class FlaskToStaticConverter:
         
         # 需要转换的前端路由
         self.frontend_routes = [
-            '/',              # 首页
-            '/algorithm',     # 算法页面
-            '/matrix',        # 矩阵页面
-            '/dynamic',       # 动态页面
-            '/paper',         # 论文页面
-            '/team',          # 团队页面
-            '/innovation',    # 科技创新页面
-            '/introduction',  # 实验室介绍
+            '/',                      # 首页
+            '/algorithm',             # 算法页面
+            '/matrix',                # 矩阵页面
+            '/dynamic',               # 动态页面
+            '/paper',                 # 论文页面
+            '/team',                  # 团队页面
+            '/innovation',            # 科技创新页面
+            '/introduction',          # 实验室介绍
+            '/algorithm-recruitment', # 算法组招生
+            '/project-recruitment',   # 项目组招生
+            '/blog-details',          # 博客详情
         ]
         
         # 需要导出的数据表和对应的API端点
@@ -212,11 +215,8 @@ class FlaskToStaticConverter:
                             # 处理HTML内容
                             html_content = self._process_html_content(html_content, route)
                             
-                            # 确定输出文件名
-                            if route == '/':
-                                filename = "index.html"
-                            else:
-                                filename = f"{route.strip('/')}.html"
+                            # 确定输出文件名 - 处理特殊路由映射
+                            filename = self._get_output_filename(route)
                             
                             # 保存HTML文件
                             html_file = self.output_dir / filename
@@ -272,63 +272,64 @@ class FlaskToStaticConverter:
         except Exception as e:
             logger.error(f"  ❌ 渲染通知详情页面失败: {e}")
     
+    def _get_output_filename(self, route: str) -> str:
+        """
+        获取路由对应的输出文件名
+        处理特殊字符和空格的文件名映射
+        
+        Args:
+            route: Flask路由
+            
+        Returns:
+            安全的HTML文件名
+        """
+        # 特殊路由映射表
+        route_filename_mapping = {
+            '/': 'index.html',
+            '/algorithm-recruitment': 'algorithm-recruitment.html',
+            '/project-recruitment': 'project-recruitment.html', 
+            '/blog-details': 'blog-details.html',
+        }
+        
+        # 检查是否有特殊映射
+        if route in route_filename_mapping:
+            return route_filename_mapping[route]
+        
+        # 默认处理：去掉开头的斜杠并添加.html
+        return f"{route.strip('/')}.html"
+    
     def _process_html_content(self, html_content: str, route: str) -> str:
         """
-        处理HTML内容，替换动态加载为静态数据
+        处理HTML内容，完美复刻原版效果
         
         Args:
             html_content: 原始HTML内容
             route: 当前路由
             
         Returns:
-            处理后的HTML内容
+            处理后的HTML内容，保持100%原版效果
         """
-        # 1. 移除WebSocket相关代码
-        html_content = self._remove_websocket_code(html_content)
+        # 1. 嵌入静态数据到HTML中（保持原有结构）
+        html_content = self._embed_static_data_safely(html_content, route)
         
-        # 2. 嵌入静态数据到HTML中
-        html_content = self._embed_static_data(html_content, route)
+        # 2. 智能替换WebSocket为静态模式（保留代码结构）
+        html_content = self._convert_websocket_to_static(html_content)
         
-        # 3. 修复资源路径
-        html_content = self._fix_asset_paths(html_content)
+        # 3. 修复资源路径（保持相对路径）
+        html_content = self._fix_asset_paths_carefully(html_content)
         
         # 4. 修复页面跳转链接
         html_content = self._fix_navigation_links(html_content)
         
-        # 5. 移除动态加载代码，添加静态数据渲染脚本
-        html_content = self._replace_dynamic_loading_with_static(html_content)
+        # 5. 添加静态数据支持（渐进式增强，不破坏原有代码）
+        html_content = self._add_static_data_support(html_content)
         
         return html_content
     
-    def _remove_websocket_code(self, html_content: str) -> str:
-        """移除WebSocket相关代码"""
-        # 移除Socket.IO脚本
-        html_content = re.sub(
-            r'<script[^>]*socket\.io[^>]*></script>',
-            '',
-            html_content,
-            flags=re.IGNORECASE
-        )
-        
-        # 移除WebSocket连接代码
-        html_content = re.sub(
-            r'const\s+socket\s*=\s*io\([^)]*\);.*?(?=</script>|$)',
-            '',
-            html_content,
-            flags=re.DOTALL
-        )
-        
-        # 移除socket相关事件监听
-        html_content = re.sub(
-            r'socket\.[^;]+;',
-            '',
-            html_content
-        )
-        
-        return html_content
+    # 此方法已被_convert_websocket_to_static替代
     
-    def _embed_static_data(self, html_content: str, route: str) -> str:
-        """将静态数据直接嵌入HTML中"""
+    def _embed_static_data_safely(self, html_content: str, route: str) -> str:
+        """安全地将静态数据嵌入HTML中，不破坏原有结构"""
         try:
             # 加载所有需要的数据
             static_data = {}
@@ -343,6 +344,12 @@ class FlaskToStaticConverter:
                 'innovation_projects': self.data_dir / 'innovation_projects.json',
                 'advisors': self.data_dir / 'advisors.json',
                 'activities': self.data_dir / 'activities.json',
+                'innovation_stats': self.data_dir / 'innovation_stats.json',
+                'innovation_carousel': self.data_dir / 'innovation_carousel.json',
+                'achievements': self.data_dir / 'achievements.json',
+                'training_projects': self.data_dir / 'training_projects.json',
+                'intellectual_properties': self.data_dir / 'intellectual_properties.json',
+                'enterprise_cooperations': self.data_dir / 'enterprise_cooperations.json',
                 'notification_details': self.data_dir / 'notification_details.json',
             }
             
@@ -351,22 +358,176 @@ class FlaskToStaticConverter:
                     with open(file_path, 'r', encoding='utf-8') as f:
                         static_data[key] = json.load(f)
                 else:
-                    static_data[key] = []
+                    static_data[key] = [] if key != 'notification_details' else {}
             
-            # 将数据嵌入到HTML中
+            # 将数据嵌入到HTML中，在原有script之前
             data_script = f'''
-            <script>
-            // 静态数据 - 由转换器自动生成
-            window.STATIC_DATA = {json.dumps(static_data, ensure_ascii=False, indent=2)};
-            console.log('✅ 静态数据已加载:', Object.keys(window.STATIC_DATA));
-            </script>
-            '''
+    <!-- 静态数据注入 - 完美复刻模式 -->
+    <script>
+    // 静态数据存储
+    window.STATIC_DATA = {json.dumps(static_data, ensure_ascii=False, indent=4)};
+    
+    // 原版兼容性标记
+    window.STATIC_MODE = true;
+    window.IS_STATIC_SITE = true;
+    
+    console.log('🎨 静态数据已加载，完美复刻模式启动:', Object.keys(window.STATIC_DATA));
+    </script>'''
             
             # 在</head>标签前插入数据脚本
             html_content = html_content.replace('</head>', data_script + '\n</head>')
             
         except Exception as e:
-            logger.error(f"嵌入静态数据失败: {e}")
+            logger.error(f"安全嵌入静态数据失败: {e}")
+        
+        return html_content
+    
+    def _convert_websocket_to_static(self, html_content: str) -> str:
+        """智能转换WebSocket为静态模式，保留原版代码结构"""
+        # 保留Socket.IO脚本但添加静态模式标记
+        websocket_override = '''
+    <script>
+    // WebSocket静态模式覆盖 - 保持原版兼容性
+    if (typeof io !== 'undefined') {
+        // 创建模拟Socket.IO对象
+        const originalIo = io;
+        window.io = function() {
+            return {
+                on: function() { /* 静态模式：忽略Socket事件 */ },
+                emit: function() { /* 静态模式：忽略发送事件 */ },
+                connect: function() { /* 静态模式：忽略连接 */ },
+                disconnect: function() { /* 静态模式：忽略断开 */ }
+            };
+        };
+    }
+    
+    // 覆盖fetch API，使其支持静态数据
+    if (window.STATIC_MODE) {
+        const originalFetch = window.fetch;
+        window.fetch = function(url, options) {
+            // API路径映射到静态数据
+            const apiMap = {
+                '/api/team': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.team_members || [])}),
+                '/api/papers': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.papers || [])}),
+                '/api/frontend/papers': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.frontend_papers || [])}),
+                '/api/algorithms': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.algorithms || [])}),
+                '/api/algorithm-awards': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.algorithm_awards || [])}),
+                '/api/frontend/innovation-projects': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_projects || [])}),
+                '/api/advisors': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.advisors || [])}),
+                '/api/frontend/activities': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.activities || [])}),
+                '/api/innovation/stats': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_stats || {})}),
+                '/api/innovation/carousel': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_carousel || [])}),
+                '/api/innovation/achievements': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.achievements || [])}),
+                '/api/innovation/training-projects': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.training_projects || [])}),
+                '/api/innovation/intellectual-properties': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.intellectual_properties || [])}),
+                '/api/innovation/enterprise-cooperations': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.enterprise_cooperations || [])})
+            };
+            
+            // 检查是否是API请求
+            if (typeof url === 'string' && apiMap[url]) {
+                console.log('🔄 静态模式API调用:', url);
+                return apiMap[url]();
+            }
+            
+            // 其他请求使用原版fetch
+            return originalFetch(url, options);
+        };
+    }
+    </script>
+        '''
+        
+        # 在</head>前插入WebSocket覆盖脚本
+        html_content = html_content.replace('</head>', websocket_override + '\n</head>')
+        
+        return html_content
+    
+    def _fix_asset_paths_carefully(self, html_content: str) -> str:
+        """谨慎修复资源路径，保持相对路径"""
+        # 只修复必要的静态资源路径
+        html_content = html_content.replace('src="/static/', 'src="./')
+        html_content = html_content.replace('href="/static/', 'href="./')
+        
+        # 保持上传文件路径的结构
+        html_content = re.sub(r'src="([^"]*)/static/uploads/', r'src="./uploads/', html_content)
+        html_content = re.sub(r'href="([^"]*)/static/uploads/', r'href="./uploads/', html_content)
+        
+        return html_content
+    
+    def _add_static_data_support(self, html_content: str) -> str:
+        """添加静态数据支持，渐进式增强原有功能"""
+        # 静态增强脚本 - 不破坏原有代码，只做增强
+        enhancement_script = '''
+    <script>
+    // 静态数据增强器 - 完美复刻模式
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!window.STATIC_MODE) return; // 只在静态模式下运行
+        
+        console.log('🎨 启动静态数据增强器...');
+        
+        // 等待原版脚本执行完成后再增强
+        setTimeout(function() {
+            // 检查并增强原版的数据加载函数
+            if (typeof window.loadTeamMembers === 'function') {
+                const original = window.loadTeamMembers;
+                window.loadTeamMembers = function() {
+                    console.log('📊 静态模式：使用本地团队数据');
+                    // 调用原版函数，数据会通过被覆盖的fetch获取
+                    return original.apply(this, arguments);
+                };
+            }
+            
+            if (typeof window.loadPapers === 'function') {
+                const original = window.loadPapers;
+                window.loadPapers = function() {
+                    console.log('📊 静态模式：使用本地论文数据');
+                    return original.apply(this, arguments);
+                };
+            }
+            
+            if (typeof window.loadInnovationProjects === 'function') {
+                const original = window.loadInnovationProjects;
+                window.loadInnovationProjects = function() {
+                    console.log('📊 静态模式：使用本地科创数据');
+                    return original.apply(this, arguments);
+                };
+            }
+            
+            if (typeof window.loadActivities === 'function') {
+                const original = window.loadActivities;
+                window.loadActivities = function() {
+                    console.log('📊 静态模式：使用本地活动数据');
+                    return original.apply(this, arguments);
+                };
+            }
+            
+            if (typeof window.loadAlgorithms === 'function') {
+                const original = window.loadAlgorithms;
+                window.loadAlgorithms = function() {
+                    console.log('📊 静态模式：使用本地算法数据');
+                    return original.apply(this, arguments);
+                };
+            }
+            
+            // 手动触发原版的数据加载函数（如果存在）
+            setTimeout(function() {
+                if (typeof window.loadTeamMembers === 'function') window.loadTeamMembers();
+                if (typeof window.loadTeamLeaders === 'function') window.loadTeamLeaders();
+                if (typeof window.loadPapers === 'function') window.loadPapers();
+                if (typeof window.loadInnovationProjects === 'function') window.loadInnovationProjects();
+                if (typeof window.loadActivities === 'function') window.loadActivities();
+                if (typeof window.loadAlgorithms === 'function') window.loadAlgorithms();
+                if (typeof window.loadInnovationData === 'function') window.loadInnovationData();
+                
+                console.log('✅ 静态数据增强完成，原版功能保持');
+            }, 500);
+            
+        }, 100);
+    });
+    </script>
+        '''
+        
+        # 在</body>前插入增强脚本
+        html_content = html_content.replace('</body>', enhancement_script + '\n</body>')
         
         return html_content
     
@@ -908,44 +1069,9 @@ class FlaskToStaticConverter:
         
         return html_content
     
-    def _replace_api_calls(self, html_content: str) -> str:
-        """替换API调用为静态数据加载"""
-        # 替换fetch API调用
-        api_replacements = {
-            '/api/team': 'data/team_members.json',
-            '/api/papers': 'data/papers.json',
-            '/api/frontend/papers': 'data/frontend_papers.json',
-            '/api/algorithms': 'data/algorithms.json',
-            '/api/algorithm-awards': 'data/algorithm_awards.json',
-            '/api/project-overview': 'data/project_overview.json',
-            '/api/frontend/innovation-projects': 'data/innovation_projects.json',
-            '/api/advisors': 'data/advisors.json',
-            '/api/frontend/activities': 'data/activities.json',
-            '/api/innovation/stats': 'data/innovation_stats.json',
-            '/api/innovation/carousel': 'data/innovation_carousel.json',
-            '/api/innovation/achievements': 'data/achievements.json',
-            '/api/innovation/training-projects': 'data/training_projects.json',
-            '/api/innovation/intellectual-properties': 'data/intellectual_properties.json',
-            '/api/innovation/enterprise-cooperations': 'data/enterprise_cooperations.json',
-        }
-        
-        for api_path, json_path in api_replacements.items():
-            # 替换fetch调用
-            html_content = html_content.replace(f"'{api_path}'", f"'{json_path}'")
-            html_content = html_content.replace(f'"{api_path}"', f'"{json_path}"')
-            html_content = html_content.replace(f"`{api_path}`", f"`{json_path}`")
-        
-        return html_content
+    # 此方法已被_convert_websocket_to_static中的fetch覆盖替代
     
-    def _fix_asset_paths(self, html_content: str) -> str:
-        """修复静态资源路径"""
-        # 修复CSS和JS文件路径
-        html_content = html_content.replace('/static/', './')
-        
-        # 修复上传文件路径
-        html_content = html_content.replace('/static/uploads/', './uploads/')
-        
-        return html_content
+    # 此方法已被_fix_asset_paths_carefully替代
     
     def _fix_navigation_links(self, html_content: str) -> str:
         """修复页面间跳转链接为相对路径"""
@@ -967,6 +1093,12 @@ class FlaskToStaticConverter:
             'href="/innovation"': 'href="innovation.html"',
             "href='/introduction'": "href='introduction.html'",
             'href="/introduction"': 'href="introduction.html"',
+            "href='/algorithm-recruitment'": "href='algorithm-recruitment.html'",
+            'href="/algorithm-recruitment"': 'href="algorithm-recruitment.html"',
+            "href='/project-recruitment'": "href='project-recruitment.html'",
+            'href="/project-recruitment"': 'href="project-recruitment.html"',
+            "href='/blog-details'": "href='blog-details.html'",
+            'href="/blog-details"': 'href="blog-details.html"',
         }
         
         for old_link, new_link in navigation_links.items():
@@ -981,58 +1113,7 @@ class FlaskToStaticConverter:
         
         return html_content
     
-    def _add_static_data_loader(self, html_content: str) -> str:
-        """添加静态数据加载脚本"""
-        static_loader_script = '''
-        <script>
-        // 静态数据加载器
-        window.StaticDataLoader = {
-            cache: {},
-            
-            async loadData(endpoint) {
-                if (this.cache[endpoint]) {
-                    return this.cache[endpoint];
-                }
-                
-                try {
-                    const response = await fetch(endpoint);
-                    const data = await response.json();
-                    this.cache[endpoint] = data;
-                    return data;
-                } catch (error) {
-                    console.error(`加载数据失败: ${endpoint}`, error);
-                    return [];
-                }
-            },
-            
-            // 获取通知详情
-            async getNotificationDetail(id) {
-                const details = await this.loadData('data/notification_details.json');
-                return details[id] || null;
-            }
-        };
-        
-        // 禁用实时同步功能
-        if (typeof socket !== 'undefined') {
-            socket = null;
-        }
-        
-        // 替换原有的fetch函数，使其支持相对路径
-        const originalFetch = window.fetch;
-        window.fetch = function(url, options) {
-            // 如果是相对路径且不是以./开头，添加./前缀
-            if (typeof url === 'string' && !url.startsWith('http') && !url.startsWith('./') && !url.startsWith('/')) {
-                url = './' + url;
-            }
-            return originalFetch(url, options);
-        };
-        </script>
-        '''
-        
-        # 在</body>标签前插入脚本
-        html_content = html_content.replace('</body>', static_loader_script + '\n</body>')
-        
-        return html_content
+    # 此方法已被_add_static_data_support替代
     
     def copy_static_assets(self):
         """复制静态资源文件"""

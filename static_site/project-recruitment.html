@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACM算法研究实验室</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Exo+2:wght@300;500&display=swap" rel="stylesheet">
+    
+    <!-- 引入外部资源 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/v4-shims.min.css">
+<link rel="stylesheet" href="./highlight.css">
+<script defer src="./highlight.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    
+    <!-- 配置Tailwind自定义主题 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-pink': '#ff00ff',
+                        'neon-blue': '#00ffff',
+                        'neon-green': '#00ff00',
+                        'neon-yellow': '#ffff00',
+                        'dark-bg': '#0a0a16',
+                        'dark-card': '#121229'
+                    },
+                    fontFamily: {
+                        'orbitron': ['Orbitron', 'sans-serif'],
+                        'code': ['Consolas', 'Monaco', 'monospace']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'scan': 'scan 4s linear infinite',
+                        'flow': 'flow 20s linear infinite',
+                        'fade-in': 'fadeIn 1.5s ease-out forwards',
+                        'slide-up': 'slideUp 1s ease-out forwards',
+                        'tech-float': 'techFloat 6s ease-in-out infinite',
+                        'progress': 'progress 1.5s ease-out forwards'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' }
+                        },
+                        techFloat: {
+                            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)' },
+                            '25%': { transform: 'translate(-10px, -5px) rotate(-2deg)' },
+                            '50%': { transform: 'translate(-5px, -10px) rotate(1deg)' },
+                            '75%': { transform: 'translate(5px, -5px) rotate(-1deg)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 5px rgba(255, 0, 255, 0.7), 0 0 10px rgba(255, 0, 255, 0.5)' },
+                            '100%': { boxShadow: '0 0 10px rgba(255, 0, 255, 0.9), 0 0 20px rgba(255, 0, 255, 0.7), 0 0 30px rgba(255, 0, 255, 0.5)' }
+                        },
+                        scan: {
+                            '0%': { backgroundPosition: '0% 0%' },
+                            '100%': { backgroundPosition: '0% 100%' }
+                        },
+                        flow: {
+                            '0%': { backgroundPosition: '0 0' },
+                            '100%': { backgroundPosition: '-1000px 0' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        progress: {
+                            '0%': { width: '0%' },
+                            '100%': { width: 'var(--progress-width, 0%)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --primary: #3a86ff;
+            --secondary: #00ffcc;
+            --accent: #ff2d75;
+            --accent2: #b967ff;
+            --dark-bg: linear-gradient(135deg, #0a0a1a 0%, #1a1a3a 100%);
+            --text-light: #e0e0ff;
+            --text: var(--text-light);
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Exo 2', sans-serif;
+            color: var(--text-light);
+            background: var(--dark-bg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* 粒子背景（展示相关，保留） */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        /* 导航栏（展示相关，保留） */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            backdrop-filter: blur(10px);
+            background: var(--glass);
+            border-bottom: 1px solid rgba(58, 134, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo::before {
+            content: "";
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%233a86ff"><path d="M12 2L1 12h3v9h6v-6h4v6h6v-9h3L12 2zm0 2.8L18 10v9h-2v-6H8v6H6v-9l6-7.2z"/></svg>') no-repeat center;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            white-space: nowrap;
+        }
+        
+        .nav-link {
+            position: relative;
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 500;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover { color: var(--primary); }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after { width: 100%; }
+        
+        /* 下拉菜单（展示相关，保留） */
+        .dropdown { position: relative; }
+        
+        .dropdown-content {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            min-width: 220px;
+            background: rgba(10, 10, 26, 0.98);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(58, 134, 255, 0.25);
+            border-radius: 8px;
+            padding: 0.6rem 0;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(6px);
+            transition: all 0.22s ease;
+            z-index: 200;
+            white-space: nowrap;
+        }
+        
+        .dropdown:hover .dropdown-content {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .dropdown-link {
+            display: block;
+            padding: 0.5rem 1.25rem;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.18s ease;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .dropdown-link:hover {
+            background: rgba(58, 134, 255, 0.12);
+            color: var(--primary);
+            padding-left: 1.5rem;
+        }
+        
+        /* 页脚（展示相关，保留） */
+        footer {
+            background: var(--dark-bg);
+            padding: 3rem 5%;
+            text-align: center;
+            margin-top: 0;
+            position: relative;
+            z-index: 20;
+        }
+        
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            opacity: 0.3;
+        }
+        
+        .footer-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .footer-link { color: var(--text-light); text-decoration: none; transition: color 0.3s; }
+        .footer-link:hover { color: var(--primary); }
+        
+        .footer-social {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .social-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(0, 240, 255, 0.1);
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .social-icon:hover {
+            background-color: var(--primary);
+            color: var(--dark);
+            transform: translateY(-3px);
+        }
+        
+        .social-icon i {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .social-icon:hover i {
+            background: none;
+            -webkit-background-clip: initial;
+            background-clip: initial;
+            color: var(--dark);
+        }
+        
+        .copyright { font-size: 0.9rem; color: rgba(224, 224, 255, 0.6); }
+        
+        /* 必要动画（logo 脉冲） */
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+        
+        /* 项目组招生页面样式 */
+        .project-recruitment-content {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            background: var(--dark-bg);
+        }
+        
+        .text-shadow-neon-pink {
+            text-shadow: 0 0 5px rgba(255, 0, 255, 0.7), 0 0 10px rgba(255, 0, 255, 0.5);
+        }
+        .text-shadow-neon-blue {
+            text-shadow: 0 0 5px rgba(0, 255, 255, 0.7), 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+        .border-glow-pink {
+            box-shadow: 0 0 5px rgba(255, 0, 255, 0.7), 0 0 10px rgba(255, 0, 255, 0.5);
+        }
+        .border-glow-blue {
+            box-shadow: 0 0 5px rgba(0, 255, 255, 0.7), 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+        .hologram-pink {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 0, 255, 0.1),
+                rgba(255, 0, 255, 0.05)
+            );
+            border: 1px solid rgba(255, 0, 255, 0.3);
+        }
+        .hologram-pink::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 0, 255, 0.8),
+                transparent
+            );
+            animation: scan 4s linear infinite;
+            background-size: 200% 100%;
+        }
+        .grid-pattern-pink {
+            background-image: 
+                linear-gradient(rgba(255, 0, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 255, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .circuit-bg-pink {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ff00ff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            animation: flow 20s linear infinite;
+        }
+        .tech-badge {
+            position: absolute;
+            color: rgba(255, 0, 255, 0.7);
+            font-weight: bold;
+            pointer-events: none;
+            border: 1px solid rgba(255, 0, 255, 0.3);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            z-index: 5;
+        }
+        .progress-bar {
+            height: 6px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-value {
+            height: 100%;
+            background-color: rgba(255, 0, 255, 0.7);
+            border-radius: 3px;
+            animation: progress 1.5s ease-out forwards;
+        }
+        
+        @keyframes scan {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 0% 100%; }
+        }
+        
+        @keyframes flow {
+            0% { background-position: 0 0; }
+            100% { background-position: -1000px 0; }
+        }
+        
+        @keyframes techFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-10px, -5px) rotate(-2deg); }
+            50% { transform: translate(-5px, -10px) rotate(1deg); }
+            75% { transform: translate(5px, -5px) rotate(-1deg); }
+        }
+        
+        .animate-tech-float {
+            animation: techFloat 6s ease-in-out infinite;
+        }
+        
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        /* Tailwind兼容样式 */
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .font-code { font-family: 'Consolas', 'Monaco', monospace; }
+        .text-neon-pink { color: #ff00ff; }
+        .text-neon-blue { color: #00ffff; }
+        .bg-dark-bg { background-color: #0a0a16; }
+        .bg-dark-card { background-color: #121229; }
+        .border-neon-pink { border-color: #ff00ff; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .grid { display: grid; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-10 { gap: 2.5rem; }
+        .gap-8 { gap: 2rem; }
+        .gap-6 { gap: 1.5rem; }
+        .gap-4 { gap: 1rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-2 { gap: 0.5rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .py-16 { padding-top: 4rem; padding-bottom: 4rem; }
+        .pt-32 { padding-top: 8rem; }
+        .pb-20 { padding-bottom: 5rem; }
+        .mb-16 { margin-bottom: 4rem; }
+        .mb-10 { margin-bottom: 2.5rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-3 { margin-bottom: 0.75rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mt-6 { margin-top: 1.5rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .text-center { text-align: center; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .fixed { position: fixed; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .z-0 { z-index: 0; }
+        .z-10 { z-index: 10; }
+        .w-full { width: 100%; }
+        .w-24 { width: 6rem; }
+        .w-14 { width: 3.5rem; }
+        .w-10 { width: 2.5rem; }
+        .w-8 { width: 2rem; }
+        .h-1 { height: 0.25rem; }
+        .h-64 { height: 16rem; }
+        .h-14 { height: 3.5rem; }
+        .h-10 { height: 2.5rem; }
+        .h-8 { height: 2rem; }
+        .h-full { height: 100%; }
+        .max-w-2xl { max-width: 42rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-full { border-radius: 9999px; }
+        .border-4 { border-width: 4px; }
+        .border-2 { border-width: 2px; }
+        .border { border-width: 1px; }
+        .p-8 { padding: 2rem; }
+        .p-6 { padding: 1.5rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .text-4xl { font-size: 2.25rem; }
+        .text-3xl { font-size: 1.875rem; }
+        .text-2xl { font-size: 1.5rem; }
+        .text-xl { font-size: 1.25rem; }
+        .text-lg { font-size: 1.125rem; }
+        .text-sm { font-size: 0.875rem; }
+        .text-xs { font-size: 0.75rem; }
+        .font-bold { font-weight: 700; }
+        .font-medium { font-weight: 500; }
+        .leading-tight { line-height: 1.25; }
+        .text-white { color: rgb(255 255 255); }
+        .text-gray-300 { color: rgb(209 213 219); }
+        .text-gray-400 { color: rgb(156 163 175); }
+        .bg-gradient-to-t { background-image: linear-gradient(to top, var(--tw-gradient-stops)); }
+        .bg-gradient-to-b { background-image: linear-gradient(to bottom, var(--tw-gradient-stops)); }
+        .from-dark-bg { --tw-gradient-from: #0a0a16; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgba(10, 10, 22, 0)); }
+        .via-dark-bg { --tw-gradient-via: #0a0a16; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to, rgba(10, 10, 22, 0)); }
+        .to-dark-bg { --tw-gradient-to: #0a0a16; }
+        .to-transparent { --tw-gradient-to: transparent; }
+        .opacity-50 { opacity: 0.5; }
+        .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+        .transition-transform { transition-property: transform; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+        .duration-500 { transition-duration: 500ms; }
+        .duration-700 { transition-duration: 700ms; }
+        .duration-300 { transition-duration: 300ms; }
+        .hover\:scale-110:hover { --tw-scale-x: 1.1; --tw-scale-y: 1.1; transform: scale(var(--tw-scale-x)) scale(var(--tw-scale-y)); }
+        .hover\:border-glow-pink:hover { box-shadow: 0 0 5px rgba(255, 0, 255, 0.7), 0 0 10px rgba(255, 0, 255, 0.5); }
+        .group:hover .group-hover\:scale-110 { --tw-scale-x: 1.1; --tw-scale-y: 1.1; transform: scale(var(--tw-scale-x)) scale(var(--tw-scale-y)); }
+        .overflow-hidden { overflow: hidden; }
+        .object-cover { object-fit: cover; }
+        .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
+        .items-start { align-items: flex-start; }
+        .justify-center { justify-content: center; }
+        .space-y-10 > :not([hidden]) ~ :not([hidden]) { margin-top: 2.5rem; }
+        .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+        .border-l-2 { border-left-width: 2px; }
+        .pl-10 { padding-left: 2.5rem; }
+        .-left-\[41px\] { left: -41px; }
+        
+        /* 响应式样式 */
+        @media (min-width: 768px) {
+            .md\:flex-row { flex-direction: row; }
+            .md\:w-64 { width: 16rem; }
+            .md\:text-6xl { font-size: 3.75rem; }
+            .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        
+        @media (min-width: 1024px) {
+            .lg\:text-7xl { font-size: 4.5rem; }
+            .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        
+        @media (min-width: 640px) {
+            .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        
+        /* 额外的工具类 */
+        .bg-neon-pink\/20 { background-color: rgba(255, 0, 255, 0.2); }
+        .bg-neon-pink\/10 { background-color: rgba(255, 0, 255, 0.1); }
+        .border-neon-pink\/30 { border-color: rgba(255, 0, 255, 0.3); }
+        .border-neon-pink\/40 { border-color: rgba(255, 0, 255, 0.4); }
+        .border-neon-pink\/50 { border-color: rgba(255, 0, 255, 0.5); }
+        .text-5xl { font-size: 3rem; }
+        .inset-\[10\%\] { inset: 10%; }
+        .inset-\[20\%\] { inset: 20%; }
+        .inset-\[30\%\] { inset: 30%; }
+        .top-\[10\%\] { top: 10%; }
+        .top-\[25\%\] { top: 25%; }
+        .top-\[50\%\] { top: 50%; }
+        .top-\[70\%\] { top: 70%; }
+        .left-\[10\%\] { left: 10%; }
+        .left-\[15\%\] { left: 15%; }
+        .left-\[20\%\] { left: 20%; }
+        .right-\[10\%\] { right: 10%; }
+        .right-\[15\%\] { right: 15%; }
+        .right-\[20\%\] { right: 20%; }
+        .bottom-\[20\%\] { bottom: 20%; }
+        .bottom-\[30\%\] { bottom: 30%; }
+        .bg-dark-card\/50 { background-color: rgba(18, 18, 41, 0.5); }
+        .from-dark-bg\/80 { --tw-gradient-from: rgba(10, 10, 22, 0.8); }
+        .via-dark-bg\/50 { --tw-gradient-via: rgba(10, 10, 22, 0.5); }
+        .to-dark-bg\/90 { --tw-gradient-to: rgba(10, 10, 22, 0.9); }
+        .gap-16 { gap: 4rem; }
+        .space-y-10 > :not([hidden]) ~ :not([hidden]) { margin-top: 2.5rem; }
+        .mr-1 { margin-right: 0.25rem; }
+        .ml-1 { margin-left: 0.25rem; }
+        
+        /* 导航栏样式 */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(58, 134, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #3a86ff, #00ffcc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo::before {
+            content: "";
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%233a86ff"><path d="M12 2L1 12h3v9h6v-6h4v6h6v-9h3L12 2zm0 2.8L18 10v9h-2v-6H8v6H6v-9l6-7.2z"/></svg>') no-repeat center;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            white-space: nowrap;
+        }
+        
+        .nav-link {
+            position: relative;
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 500;
+            color: #e0e0ff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #3a86ff;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background: #3a86ff;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .dropdown {
+            position: relative;
+        }
+        
+        .dropdown-content {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            min-width: 220px;
+            background: rgba(10, 10, 26, 0.98);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(58, 134, 255, 0.25);
+            border-radius: 8px;
+            padding: 0.6rem 0;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(6px);
+            transition: all 0.22s ease;
+            z-index: 200;
+            white-space: nowrap;
+        }
+        
+        .dropdown:hover .dropdown-content {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .dropdown-link {
+            display: block;
+            padding: 0.5rem 1.25rem;
+            color: #e0e0ff;
+            text-decoration: none;
+            transition: all 0.18s ease;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .dropdown-link:hover {
+            background: rgba(58, 134, 255, 0.12);
+            color: #3a86ff;
+            padding-left: 1.5rem;
+        }
+        
+        .menu-toggle {
+            display: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+        
+        .fullscreen-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(10, 10, 26, 0.95);
+            backdrop-filter: blur(15px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            transform: translateY(-100%);
+            transition: transform 0.5s cubic-bezier(0.77, 0.2, 0.05, 1.0);
+        }
+        
+        .fullscreen-nav.active {
+            transform: translateY(0);
+        }
+        
+        .fullscreen-nav .close-btn {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #e0e0ff;
+            transition: color 0.3s;
+        }
+        
+        .fullscreen-nav .close-btn:hover {
+            color: #ff2d75;
+        }
+        
+        .fullscreen-nav-links {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+        
+        .fullscreen-nav-link {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            color: #e0e0ff;
+            text-decoration: none;
+            position: relative;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s;
+        }
+        
+        .fullscreen-nav-link:hover {
+            color: #3a86ff;
+        }
+        
+        .fullscreen-nav-link::before {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: rgba(58, 134, 255, 0.1);
+            z-index: -1;
+            transition: width 0.3s;
+        }
+        
+        .fullscreen-nav-link:hover::before {
+            width: 100%;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        /* ========================= 统一滚动条美化样式 ========================= */
+        /* 全局滚动条 - 竖直方向 */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        
+        /* 滚动条轨道 */
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            border: 1px solid rgba(58, 134, 255, 0.1);
+        }
+        
+        /* 滚动条滑块 */
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #3a86ff 0%, #00ffcc 50%, #b967ff 100%);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(58, 134, 255, 0.2);
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #00ffcc 0%, #ff2d75 50%, #3a86ff 100%);
+            box-shadow: 0 4px 15px rgba(58, 134, 255, 0.4);
+            transform: scale(1.05);
+        }
+        
+        /* 滚动条箭头按钮 */
+        ::-webkit-scrollbar-button {
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(45deg, #3a86ff, #00ffcc);
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        /* 竖直滚动条上箭头 */
+        ::-webkit-scrollbar-button:vertical:start:decrement {
+            background: linear-gradient(45deg, #3a86ff, #00ffcc),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M7 14l5-5 5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 竖直滚动条下箭头 */
+        ::-webkit-scrollbar-button:vertical:end:increment {
+            background: linear-gradient(45deg, #3a86ff, #00ffcc),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M7 10l5 5 5-5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 水平滚动条左箭头 */
+        ::-webkit-scrollbar-button:horizontal:start:decrement {
+            background: linear-gradient(45deg, #3a86ff, #00ffcc),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M14 7l-5 5 5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 水平滚动条右箭头 */
+        ::-webkit-scrollbar-button:horizontal:end:increment {
+            background: linear-gradient(45deg, #3a86ff, #00ffcc),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M10 7l5 5-5 5z"/></svg>') center/60% no-repeat;
+        }
+        
+        /* 箭头按钮悬停效果 */
+        ::-webkit-scrollbar-button:hover {
+            background: linear-gradient(45deg, #ff2d75, #b967ff) !important;
+            box-shadow: 0 0 10px rgba(58, 134, 255, 0.6);
+            transform: scale(1.1);
+        }
+        
+        /* 箭头按钮点击效果 */
+        ::-webkit-scrollbar-button:active {
+            background: linear-gradient(45deg, #00ffcc, #3a86ff) !important;
+            transform: scale(0.95);
+        }
+        
+        /* 滚动条角落 */
+        ::-webkit-scrollbar-corner {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            border: 1px solid rgba(58, 134, 255, 0.1);
+        }
+        
+        /* Firefox滚动条样式 */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #3a86ff rgba(255, 255, 255, 0.08);
+        }
+        
+        /* 移动端滚动条优化 */
+        @media (max-width: 768px) {
+            ::-webkit-scrollbar {
+                width: 6px;
+                height: 6px;
+            }
+        }
+        /* ========================= 滚动条样式结束 ========================= */
+    </style>
+
+    <!-- 静态数据注入 - 完美复刻模式 -->
+    <script>
+    // 静态数据存储
+    window.STATIC_DATA = {
+    "team_members": [
+        {
+            "grade": "2025级",
+            "members": [
+                {
+                    "created_at": "2025-09-01T10:14:51.449132",
+                    "desc": "",
+                    "description": "",
+                    "email": "",
+                    "grade": "2025级",
+                    "id": 55,
+                    "image_url": "",
+                    "img": "",
+                    "name": "1",
+                    "order_index": 12,
+                    "position": "1",
+                    "qq": "",
+                    "role": "1",
+                    "updated_at": "2025-09-01T10:14:51.449132",
+                    "wechat": ""
+                }
+            ]
+        },
+        {
+            "grade": "2024级",
+            "members": [
+                {
+                    "created_at": "2025-08-29 11:12:34.437104",
+                    "desc": "",
+                    "description": "",
+                    "email": "",
+                    "grade": "2024级",
+                    "id": 39,
+                    "image_url": "",
+                    "img": "",
+                    "name": "张三",
+                    "order_index": 9,
+                    "position": "学生",
+                    "qq": "",
+                    "role": "学生",
+                    "updated_at": "2025-09-01T10:13:33.970165",
+                    "wechat": ""
+                }
+            ]
+        },
+        {
+            "grade": "2023级",
+            "members": [
+                {
+                    "created_at": "2025-08-29 11:12:34.447336",
+                    "desc": "",
+                    "description": "",
+                    "email": "",
+                    "grade": "2023级",
+                    "id": 41,
+                    "image_url": "",
+                    "img": "",
+                    "name": "赵六",
+                    "order_index": 8,
+                    "position": "学生",
+                    "qq": "",
+                    "role": "学生",
+                    "updated_at": "2025-09-01T10:13:33.963012",
+                    "wechat": ""
+                },
+                {
+                    "created_at": "2025-08-29 11:12:34.447336",
+                    "desc": "",
+                    "description": "",
+                    "email": "",
+                    "grade": "2023级",
+                    "id": 42,
+                    "image_url": "",
+                    "img": "",
+                    "name": "钱七",
+                    "order_index": 10,
+                    "position": "学生",
+                    "qq": "",
+                    "role": "学生",
+                    "updated_at": "2025-09-01T10:13:33.978262",
+                    "wechat": ""
+                }
+            ]
+        },
+        {
+            "grade": "2022级",
+            "members": [
+                {
+                    "created_at": "2025-08-29 11:12:34.447336",
+                    "desc": "",
+                    "description": "",
+                    "email": "",
+                    "grade": "2022级",
+                    "id": 44,
+                    "image_url": "",
+                    "img": "",
+                    "name": "周九",
+                    "order_index": 6,
+                    "position": "学生",
+                    "qq": "",
+                    "role": "学生",
+                    "updated_at": "2025-09-01T10:13:33.946802",
+                    "wechat": ""
+                },
+                {
+                    "created_at": "2025-08-29 11:12:34.447336",
+                    "desc": "",
+                    "description": "",
+                    "email": "",
+                    "grade": "2022级",
+                    "id": 43,
+                    "image_url": "",
+                    "img": "",
+                    "name": "孙八",
+                    "order_index": 7,
+                    "position": "学生",
+                    "qq": "",
+                    "role": "学生",
+                    "updated_at": "2025-09-01T10:13:33.954802",
+                    "wechat": ""
+                }
+            ]
+        },
+        {
+            "grade": "2021级",
+            "members": [
+                {
+                    "created_at": "2025-08-29 11:12:34.447336",
+                    "desc": "",
+                    "description": "",
+                    "email": "",
+                    "grade": "2021级",
+                    "id": 45,
+                    "image_url": "",
+                    "img": "",
+                    "name": "吴十",
+                    "order_index": 5,
+                    "position": "学生",
+                    "qq": "",
+                    "role": "学生",
+                    "updated_at": "2025-09-01T10:13:33.937124",
+                    "wechat": ""
+                }
+            ]
+        },
+        {
+            "grade": "2020级",
+            "members": [
+                {
+                    "created_at": "2025-08-29 11:12:34.447336",
+                    "desc": "",
+                    "description": "",
+                    "email": "",
+                    "grade": "2020级",
+                    "id": 46,
+                    "image_url": "",
+                    "img": "",
+                    "name": "郑十一",
+                    "order_index": 4,
+                    "position": "学生",
+                    "qq": "",
+                    "role": "学生",
+                    "updated_at": "2025-09-01T10:13:33.929779",
+                    "wechat": ""
+                }
+            ]
+        },
+        {
+            "grade": "2018级",
+            "members": [
+                {
+                    "created_at": "2025-08-29 11:12:34.447336",
+                    "desc": "",
+                    "description": "",
+                    "email": "",
+                    "grade": "2018级",
+                    "id": 48,
+                    "image_url": "",
+                    "img": "",
+                    "name": "李十三",
+                    "order_index": 3,
+                    "position": "学生",
+                    "qq": "",
+                    "role": "学生",
+                    "updated_at": "2025-09-01T10:13:33.923940",
+                    "wechat": ""
+                }
+            ]
+        },
+        {
+            "grade": "2017级",
+            "members": [
+                {
+                    "created_at": "2025-08-29 11:12:34.447336",
+                    "desc": "",
+                    "description": "",
+                    "email": "",
+                    "grade": "2017级",
+                    "id": 49,
+                    "image_url": "",
+                    "img": "",
+                    "name": "张十四",
+                    "order_index": 2,
+                    "position": "学生",
+                    "qq": "",
+                    "role": "学生",
+                    "updated_at": "2025-09-01T10:13:33.915931",
+                    "wechat": ""
+                }
+            ]
+        }
+    ],
+    "papers": [
+        {
+            "abstract": "",
+            "authors": [
+                "孙八",
+                "周九",
+                "吴十"
+            ],
+            "categories": [
+                18,
+                21,
+                23,
+                25,
+                28
+            ],
+            "category_ids": "[18, 21, 23, 25, 28]",
+            "citation_count": 0,
+            "code_url": "",
+            "created_at": "2025-08-29 11:50:23",
+            "demo_url": "",
+            "doi": "",
+            "id": 17,
+            "journal": "人工智能学报",
+            "order_index": 2,
+            "pdf_url": "",
+            "status": "published",
+            "title": "强化学习在游戏AI中的实践1",
+            "updated_at": "2025-09-01T10:23:21.331748",
+            "video_url": "",
+            "year": 2024
+        },
+        {
+            "abstract": "",
+            "authors": [
+                "张三",
+                "李四",
+                "王五"
+            ],
+            "categories": [
+                16,
+                19,
+                23
+            ],
+            "category_ids": "[16, 19, 23]",
+            "citation_count": 0,
+            "code_url": "",
+            "created_at": "2025-08-29 11:50:23",
+            "demo_url": "",
+            "doi": "",
+            "id": 15,
+            "journal": "计算机学报",
+            "order_index": 3,
+            "pdf_url": "",
+            "status": "published",
+            "title": "基于深度学习的图像识别算法研究",
+            "updated_at": "2025-08-31T13:02:20.832953",
+            "video_url": "",
+            "year": 2024
+        },
+        {
+            "abstract": "",
+            "authors": [
+                "赵六",
+                "钱七"
+            ],
+            "categories": [
+                17,
+                20,
+                24
+            ],
+            "category_ids": "[17, 20, 24]",
+            "citation_count": 0,
+            "code_url": "",
+            "created_at": "2025-08-29 11:50:23",
+            "demo_url": "",
+            "doi": "",
+            "id": 16,
+            "journal": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+            "order_index": 4,
+            "pdf_url": "https://www.xiaohongshu.com/search_result?keyword=%25E5%25A6%2582%25E4%25BD%2595%25E8%25AF%258A%25E6%2596%25AD%25E8%2587%25AA%25E5%25B7%25B1%25E7%259A%2584%25E7%259A%25AE%25E8%2582%25A4&source=unknown",
+            "status": "published",
+            "title": "Transformer在自然语言处理中的应用",
+            "updated_at": "2025-08-29 16:31:33",
+            "video_url": "",
+            "year": 2024
+        },
+        {
+            "abstract": "本文分析了区块链技术在供应链管理中的潜在应用，提出了一个基于智能合约的解决方案。",
+            "authors": [
+                "郑十一",
+                "王十二"
+            ],
+            "categories": [
+                19,
+                22,
+                26
+            ],
+            "category_ids": "[19, 22, 26]",
+            "citation_count": 0,
+            "code_url": null,
+            "created_at": "2025-08-29 11:50:23",
+            "demo_url": null,
+            "doi": null,
+            "id": 18,
+            "journal": "计算机研究与发展",
+            "order_index": 5,
+            "pdf_url": "/static/papers/blockchain_supply_chain.pdf",
+            "status": "published",
+            "title": "区块链技术在供应链管理中的应用",
+            "updated_at": "2025-08-29 16:31:33",
+            "video_url": null,
+            "year": 2024
+        },
+        {
+            "abstract": "本文研究了边缘计算在物联网环境中的资源优化策略，提出了动态负载均衡算法。",
+            "authors": [
+                "李十三",
+                "张十四",
+                "刘十五"
+            ],
+            "categories": [
+                20,
+                23,
+                27
+            ],
+            "category_ids": "[20, 23, 27]",
+            "citation_count": 0,
+            "code_url": null,
+            "created_at": "2025-08-29 11:50:23",
+            "demo_url": null,
+            "doi": null,
+            "id": 19,
+            "journal": "软件学报",
+            "order_index": 6,
+            "pdf_url": "/static/papers/edge_computing_iot.pdf",
+            "status": "published",
+            "title": "边缘计算在物联网中的优化策略",
+            "updated_at": "2025-08-29 16:31:33",
+            "video_url": null,
+            "year": 2024
+        },
+        {
+            "abstract": "这是一个测试论文的摘要",
+            "authors": [
+                "张三",
+                "李四"
+            ],
+            "categories": [],
+            "category_ids": "[]",
+            "citation_count": 0,
+            "code_url": "https://github.com/test/repo",
+            "created_at": "2025-08-29 15:45:51",
+            "demo_url": "",
+            "doi": "",
+            "id": 22,
+            "journal": "测试期刊",
+            "order_index": 7,
+            "pdf_url": "https://example.com/paper.pdf",
+            "status": "published",
+            "title": "测试论文 - 量子计算算法研究",
+            "updated_at": "2025-08-29 16:31:33",
+            "video_url": "",
+            "year": 2024
+        },
+        {
+            "abstract": "这是一个测试论文的摘要",
+            "authors": [
+                "张三",
+                "李四"
+            ],
+            "categories": [],
+            "category_ids": "[]",
+            "citation_count": 0,
+            "code_url": "https://github.com/test/repo",
+            "created_at": "2025-08-29 15:17:37",
+            "demo_url": "",
+            "doi": "",
+            "id": 20,
+            "journal": "测试期刊",
+            "order_index": 8,
+            "pdf_url": "https://example.com/paper.pdf",
+            "status": "published",
+            "title": "测试论文 - 量子计算算法研究",
+            "updated_at": "2025-08-29 16:31:33",
+            "video_url": "",
+            "year": 2024
+        },
+        {
+            "abstract": "",
+            "authors": [
+                "1"
+            ],
+            "categories": [],
+            "category_ids": "[]",
+            "citation_count": 0,
+            "code_url": "",
+            "created_at": "2025-08-29 16:39:58",
+            "demo_url": "",
+            "doi": "",
+            "id": 26,
+            "journal": "1",
+            "order_index": 9,
+            "pdf_url": "",
+            "status": "published",
+            "title": "1",
+            "updated_at": "2025-08-29 16:39:58",
+            "video_url": "",
+            "year": 2024
+        }
+    ],
+    "frontend_papers": [
+        {
+            "abstract": "",
+            "authors": [
+                "孙八",
+                "周九",
+                "吴十"
+            ],
+            "categories": [
+                18,
+                21,
+                23,
+                25,
+                28
+            ],
+            "category_ids": "[18, 21, 23, 25, 28]",
+            "category_names": [
+                "CCF-C",
+                "中科院三区",
+                "JCR一区",
+                "JCR三区",
+                "EI会议"
+            ],
+            "citation_count": 0,
+            "code_url": "",
+            "created_at": "2025-08-29 11:50:23",
+            "demo_url": "",
+            "doi": "",
+            "id": 17,
+            "journal": "人工智能学报",
+            "order_index": 2,
+            "pdf_url": "",
+            "status": "published",
+            "title": "强化学习在游戏AI中的实践1",
+            "updated_at": "2025-09-01T10:23:21.331748",
+            "video_url": "",
+            "year": 2024
+        },
+        {
+            "abstract": "",
+            "authors": [
+                "张三",
+                "李四",
+                "王五"
+            ],
+            "categories": [
+                16,
+                19,
+                23
+            ],
+            "category_ids": "[16, 19, 23]",
+            "category_names": [
+                "CCF-A",
+                "中科院一区",
+                "JCR一区"
+            ],
+            "citation_count": 0,
+            "code_url": "",
+            "created_at": "2025-08-29 11:50:23",
+            "demo_url": "",
+            "doi": "",
+            "id": 15,
+            "journal": "计算机学报",
+            "order_index": 3,
+            "pdf_url": "",
+            "status": "published",
+            "title": "基于深度学习的图像识别算法研究",
+            "updated_at": "2025-08-31T13:02:20.832953",
+            "video_url": "",
+            "year": 2024
+        },
+        {
+            "abstract": "",
+            "authors": [
+                "赵六",
+                "钱七"
+            ],
+            "categories": [
+                17,
+                20,
+                24
+            ],
+            "category_ids": "[17, 20, 24]",
+            "category_names": [
+                "CCF-B",
+                "中科院二区",
+                "JCR二区"
+            ],
+            "citation_count": 0,
+            "code_url": "",
+            "created_at": "2025-08-29 11:50:23",
+            "demo_url": "",
+            "doi": "",
+            "id": 16,
+            "journal": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+            "order_index": 4,
+            "pdf_url": "https://www.xiaohongshu.com/search_result?keyword=%25E5%25A6%2582%25E4%25BD%2595%25E8%25AF%258A%25E6%2596%25AD%25E8%2587%25AA%25E5%25B7%25B1%25E7%259A%2584%25E7%259A%25AE%25E8%2582%25A4&source=unknown",
+            "status": "published",
+            "title": "Transformer在自然语言处理中的应用",
+            "updated_at": "2025-08-29 16:31:33",
+            "video_url": "",
+            "year": 2024
+        }
+    ],
+    "algorithms": [],
+    "algorithm_awards": [],
+    "innovation_projects": [
+        {
+            "category": "国家级创新创业项目",
+            "created_at": "2025-08-31T15:39:29.799013",
+            "description": "基于深度学习的个性化推荐系统，支持多场景推荐，准确率达到95%以上",
+            "detail_url": "https://github.com/acm-lab/recommendation-system",
+            "id": 1,
+            "image_url": "https://picsum.photos/600/400?random=10",
+            "sort_order": 1,
+            "status": "active",
+            "tags": "推荐算法,用户画像,实时计算,A/B测试",
+            "title": "智能推荐系统平台12",
+            "updated_at": "2025-09-01T10:12:35.328405"
+        },
+        {
+            "category": "企业合作项目",
+            "created_at": "2025-08-31T15:39:29.799013",
+            "description": "基于深度学习的计算机视觉平台，支持图像识别、目标检测打上大等任务",
+            "detail_url": "https://github.com/acm-lab/cv-platform",
+            "id": 4,
+            "image_url": "https://picsum.photos/600/400?random=13",
+            "sort_order": 2,
+            "status": "active",
+            "tags": "计算机视觉,深度学习,图像识别,目标检测",
+            "title": "计算机视觉分析平台",
+            "updated_at": "2025-08-31T16:23:29.394044"
+        },
+        {
+            "category": "省级创新创业项目",
+            "created_at": "2025-08-31T15:39:29.799013",
+            "description": "支持大规模数据训练的分布式机器学习框架，已在多个企业项目中应用",
+            "detail_url": "https://github.com/acm-lab/distributed-ml",
+            "id": 2,
+            "image_url": "https://picsum.photos/600/400?random=11",
+            "sort_order": 3,
+            "status": "active",
+            "tags": "分布式计算,机器学习,GPU加速,容错机制",
+            "title": "分布式机器学习框架",
+            "updated_at": "2025-08-31T15:39:29.799013"
+        },
+        {
+            "category": "国家级创新创业项目",
+            "created_at": "2025-08-31T15:39:29.799013",
+            "description": "基于以太坊的智能合约开发平台，提供可视化的合约编写和部署功能",
+            "detail_url": "https://github.com/acm-lab/blockchain-platform",
+            "id": 5,
+            "image_url": "https://picsum.photos/600/400?random=14",
+            "sort_order": 4,
+            "status": "active",
+            "tags": "区块链,智能合约,以太坊,去中心化",
+            "title": "区块链智能合约平台",
+            "updated_at": "2025-08-31T15:39:29.799013"
+        },
+        {
+            "category": "省级创新创业项目",
+            "created_at": "2025-08-31T15:39:29.799013",
+            "description": "支持多种传感器数据采集的物联网系统，具备实时监控和数据分析功能",
+            "detail_url": "https://github.com/acm-lab/iot-system",
+            "id": 6,
+            "image_url": "https://picsum.photos/600/400?random=15",
+            "sort_order": 5,
+            "status": "active",
+            "tags": "物联网,传感器,数据采集,实时监控",
+            "title": "物联网数据采集系统",
+            "updated_at": "2025-08-31T15:39:29.799013"
+        },
+        {
+            "category": "校级创新创业项目",
+            "created_at": "2025-09-01T10:12:54.420839",
+            "description": "312",
+            "detail_url": "",
+            "id": 9,
+            "image_url": "/static/uploads/innovation_projects/project_e3c212cdafea4ca9.jpg",
+            "sort_order": 6,
+            "status": "active",
+            "tags": "312",
+            "title": "312",
+            "updated_at": "2025-09-01T10:12:54.420839"
+        }
+    ],
+    "advisors": [
+        {
+            "border_color": "primary",
+            "created_at": "2025-08-31T16:44:40.014159",
+            "description": "2",
+            "email": "",
+            "github": "",
+            "google_scholar": "",
+            "id": 9,
+            "image_url": "",
+            "name": "让",
+            "position": "2",
+            "sort_order": 3,
+            "status": "active",
+            "updated_at": "2025-08-31T16:44:40.014159"
+        },
+        {
+            "border_color": "primary",
+            "created_at": "2025-08-31T16:44:40.950725",
+            "description": "2",
+            "email": "",
+            "github": "",
+            "google_scholar": "",
+            "id": 10,
+            "image_url": "",
+            "name": "让",
+            "position": "2",
+            "sort_order": 4,
+            "status": "active",
+            "updated_at": "2025-08-31T16:44:40.950725"
+        },
+        {
+            "border_color": "primary",
+            "created_at": "2025-09-01T10:11:20.303983",
+            "description": "123",
+            "email": "",
+            "github": "",
+            "google_scholar": "",
+            "id": 11,
+            "image_url": "",
+            "name": "321",
+            "position": "213",
+            "sort_order": 5,
+            "status": "active",
+            "updated_at": "2025-09-01T10:11:20.303983"
+        }
+    ],
+    "activities": [
+        {
+            "author": "ACM算法研究实验室",
+            "category": "前沿技术",
+            "excerpt": "<h1 id=\"acm\"><a class=\"toclink\" href=\"acm\">ACM算法研究实验室管理系统</a></h1> <p>一个功能完整的基于 Flask 的实验室官网与后台管理系统，支持团队成员管理、论文展示、科创项目管理、实时统计等功能。",
+            "formatted_date": "2025-09-01 10:36:26.565869",
+            "id": 18,
+            "publish_date": "2025-09-01 10:36:26.565869",
+            "reading_time": 5,
+            "tags": null,
+            "title": "请问请问"
+        },
+        {
+            "author": "ACM算法研究实验室",
+            "category": "机器学习",
+            "excerpt": "2131",
+            "formatted_date": "2025-09-01 10:35:37.178094",
+            "id": 17,
+            "publish_date": "2025-09-01 10:35:37.178094",
+            "reading_time": 5,
+            "tags": "",
+            "title": "驱蚊器"
+        },
+        {
+            "author": "ACM算法研究实验室",
+            "category": "实验室制度",
+            "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr...",
+            "formatted_date": "2025-08-25 23:01:51.887363",
+            "id": 16,
+            "publish_date": "2025-08-25 23:01:51.887363",
+            "reading_time": 4,
+            "tags": null,
+            "title": "11 uml和mermaid语法详解"
+        }
+    ],
+    "innovation_stats": [
+        {
+            "created_at": "2025-08-31 05:46:17",
+            "description": "在核心期刊发表学术论文",
+            "icon": "fa-file-text-o",
+            "id": 3,
+            "name": "发表论文",
+            "sort_order": 0,
+            "status": "active",
+            "updated_at": "2025-09-01 10:27:59.759189",
+            "value": 15
+        },
+        {
+            "created_at": "2025-08-31 05:46:17",
+            "description": "在各类竞赛中获得奖项",
+            "icon": "fa-trophy",
+            "id": 4,
+            "name": "获得奖项",
+            "sort_order": 2,
+            "status": "active",
+            "updated_at": "2025-09-01 10:27:59.791044",
+            "value": 12
+        }
+    ],
+    "innovation_carousel": [
+        {
+            "created_at": "2025-08-31 05:46:17",
+            "description": "基于深度学习的智能视觉分析系统，可应用于安防监控、工业检测等领域",
+            "id": 1,
+            "image_display_url": "/static/uploads/carousel/carousel_20250831_221401_459a1696.jpg",
+            "image_file": null,
+            "image_url": "/static/uploads/carousel/carousel_20250831_221401_459a1696.jpg",
+            "link_url": "",
+            "overlay_opacity": 0.3,
+            "sort_order": 0,
+            "status": "active",
+            "text_position": "bottom-left",
+            "title": "智能视觉分析系统1",
+            "updated_at": "2025-09-01 10:29:53.512148"
+        },
+        {
+            "created_at": "2025-08-31 05:46:17",
+            "description": "大规模预训练语言模型，支持多语言理解和生成任务",
+            "id": 2,
+            "image_display_url": "/static/images/carousel/sample2.jpg",
+            "image_file": null,
+            "image_url": "/static/images/carousel/sample2.jpg",
+            "link_url": null,
+            "overlay_opacity": 0.3,
+            "sort_order": 1,
+            "status": "active",
+            "text_position": "bottom-left",
+            "title": "自然语言处理平台",
+            "updated_at": "2025-09-01 10:29:48.148687"
+        }
+    ],
+    "achievements": [
+        {
+            "created_at": "2025-08-31 05:46:17",
+            "date": "2024-03-20",
+            "description": "获得国家发明专利授权",
+            "extra_data": null,
+            "icon": "",
+            "id": 2,
+            "sort_order": 0,
+            "status": "active",
+            "title": "一种基于深度学习的图像识别方法1",
+            "type": "patent",
+            "updated_at": "2025-09-01 10:30:41.198004"
+        },
+        {
+            "created_at": "2025-08-31 05:46:17",
+            "date": "2024-06-15",
+            "description": "在全国大学生创新创业大赛中获得金奖",
+            "extra_data": null,
+            "icon": null,
+            "id": 1,
+            "sort_order": 2,
+            "status": "active",
+            "title": "全国大学生创新创业大赛金奖",
+            "type": "award",
+            "updated_at": "2025-09-01 10:30:41.223115"
+        }
+    ],
+    "training_projects": [
+        {
+            "budget": "",
+            "category": "人工智能",
+            "contact_email": "",
+            "contact_phone": "",
+            "contact_wechat": "",
+            "created_at": "2025-08-31 23:21:10.173944",
+            "description": "这是一个测试训练计划",
+            "end_date": "",
+            "id": 3,
+            "image_display_url": "",
+            "image_file": null,
+            "image_url": "",
+            "leader": "测试负责人",
+            "members_count": 0,
+            "progress": 50,
+            "sort_order": 0,
+            "start_date": "",
+            "status": "active",
+            "title": "测试训练计划1",
+            "updated_at": "2025-09-01 10:31:14.332714"
+        },
+        {
+            "budget": "",
+            "category": "人工智能",
+            "contact_email": "",
+            "contact_phone": "",
+            "contact_wechat": "",
+            "created_at": "2025-09-01 09:13:49.981540",
+            "description": "1",
+            "end_date": "",
+            "id": 7,
+            "image_display_url": "/static/uploads/training_projects/training_projects_20250901_091507_d59c30e9.jpg",
+            "image_file": null,
+            "image_url": "/static/uploads/training_projects/training_projects_20250901_091507_d59c30e9.jpg",
+            "leader": "",
+            "members_count": 0,
+            "progress": 0,
+            "sort_order": 1,
+            "start_date": "",
+            "status": "active",
+            "title": "1",
+            "updated_at": "2025-09-01 10:31:02.024159"
+        },
+        {
+            "budget": "",
+            "category": "大数据",
+            "contact_email": "",
+            "contact_phone": "",
+            "contact_wechat": "",
+            "created_at": "2025-08-31 05:46:17",
+            "description": "企业级大数据分析平台设计与实现",
+            "end_date": "",
+            "id": 2,
+            "image_display_url": "",
+            "image_file": null,
+            "image_url": "",
+            "leader": "王教授",
+            "members_count": 0,
+            "progress": 70,
+            "sort_order": 2,
+            "start_date": "",
+            "status": "active",
+            "title": "大数据分析平台1",
+            "updated_at": "2025-09-01 10:31:02.031520"
+        },
+        {
+            "budget": null,
+            "category": "人工智能",
+            "contact_email": null,
+            "contact_phone": null,
+            "contact_wechat": null,
+            "created_at": "2025-08-31 23:27:11.999186",
+            "description": "这是一个测试训练计划",
+            "end_date": null,
+            "id": 4,
+            "image_display_url": null,
+            "image_file": null,
+            "image_url": null,
+            "leader": "测试负责人",
+            "members_count": 0,
+            "progress": 50,
+            "sort_order": 3,
+            "start_date": null,
+            "status": "active",
+            "title": "测试训练计划",
+            "updated_at": "2025-09-01 10:31:02.043413"
+        }
+    ],
+    "intellectual_properties": [
+        {
+            "application_date": "2024-01-15",
+            "category": "人工智能",
+            "created_at": "2025-08-31 15:16:49",
+            "description": "基于机器学习的算法优化系统，提高计算效率30%",
+            "grant_date": "",
+            "id": 5,
+            "image_display_url": "/static/uploads/intellectual_properties/intellectual_properties_20250901_100605_6a83be71.jpg",
+            "image_file": null,
+            "image_url": "/static/uploads/intellectual_properties/intellectual_properties_20250901_100605_6a83be71.jpg",
+            "inventors": "张三, 李四",
+            "patent_number": "",
+            "sort_order": 1,
+            "status": "active",
+            "title": "智能算法优化系统11",
+            "type": "copyright",
+            "updated_at": "2025-09-01 10:32:01.218315"
+        },
+        {
+            "application_date": null,
+            "category": "人工智能",
+            "created_at": "2025-08-31 15:15:47",
+            "description": "基于机器学习的语音识别和转换系统",
+            "grant_date": null,
+            "id": 4,
+            "image_display_url": null,
+            "image_file": null,
+            "image_url": null,
+            "inventors": "王五、赵六",
+            "patent_number": null,
+            "sort_order": 2,
+            "status": "active",
+            "title": "智能语音识别系统软件",
+            "type": "copyright",
+            "updated_at": "2025-08-31 15:15:47"
+        },
+        {
+            "application_date": "",
+            "category": "3",
+            "created_at": "2025-09-01 09:13:26.260436",
+            "description": "3",
+            "grant_date": "",
+            "id": 10,
+            "image_display_url": "",
+            "image_file": null,
+            "image_url": "",
+            "inventors": "",
+            "patent_number": "",
+            "sort_order": 3,
+            "status": "active",
+            "title": "32",
+            "type": "patent",
+            "updated_at": "2025-09-01 09:13:26.260436"
+        }
+    ],
+    "enterprise_cooperations": [
+        {
+            "achievement": "成功开发原型产品",
+            "budget": "",
+            "category": "技术合作",
+            "created_at": "2025-08-31 15:16:50",
+            "description": "与知名企业合作开发新一代技术产品",
+            "end_date": "",
+            "enterprise_logo": "",
+            "enterprise_name": "腾讯科技",
+            "id": 3,
+            "image_display_url": "",
+            "image_file": null,
+            "image_url": "",
+            "leader": "王五",
+            "sort_order": 1,
+            "start_date": "2024-02-01",
+            "status": "active",
+            "title": "产学研合作项目1",
+            "updated_at": "2025-09-01 00:12:25.902794"
+        },
+        {
+            "achievement": null,
+            "budget": null,
+            "category": "软件开发",
+            "created_at": "2025-08-31 05:46:17",
+            "description": "为腾讯开发企业级大数据分析平台",
+            "end_date": null,
+            "enterprise_logo": null,
+            "enterprise_name": "腾讯科技",
+            "id": 2,
+            "image_display_url": null,
+            "image_file": null,
+            "image_url": null,
+            "leader": "刘教授",
+            "sort_order": 2,
+            "start_date": null,
+            "status": "active",
+            "title": "大数据分析平台开发",
+            "updated_at": "2025-08-31 05:46:17"
+        },
+        {
+            "achievement": "",
+            "budget": "",
+            "category": "543",
+            "created_at": "2025-09-01 09:19:24.182732",
+            "description": "354",
+            "end_date": "",
+            "enterprise_logo": "",
+            "enterprise_name": "432",
+            "id": 11,
+            "image_display_url": "",
+            "image_file": null,
+            "image_url": "",
+            "leader": "",
+            "sort_order": 4,
+            "start_date": "",
+            "status": "active",
+            "title": "3435",
+            "updated_at": "2025-09-01 09:19:24.182732"
+        },
+        {
+            "achievement": "",
+            "budget": "",
+            "category": "",
+            "created_at": "2025-09-01 10:32:49.978700",
+            "description": "3123",
+            "end_date": "",
+            "enterprise_logo": "",
+            "enterprise_name": "321",
+            "id": 12,
+            "image_display_url": "",
+            "image_file": null,
+            "image_url": "",
+            "leader": "",
+            "sort_order": 5,
+            "start_date": "",
+            "status": "active",
+            "title": "2312",
+            "updated_at": "2025-09-01 10:32:49.978700"
+        },
+        {
+            "achievement": "312",
+            "budget": "",
+            "category": "",
+            "created_at": "2025-09-01 10:33:03.259703",
+            "description": "312",
+            "end_date": "",
+            "enterprise_logo": "",
+            "enterprise_name": "312",
+            "id": 13,
+            "image_display_url": "",
+            "image_file": null,
+            "image_url": "",
+            "leader": "",
+            "sort_order": 6,
+            "start_date": "",
+            "status": "active",
+            "title": "312",
+            "updated_at": "2025-09-01 10:33:03.259703"
+        },
+        {
+            "achievement": "21312",
+            "budget": "",
+            "category": "312",
+            "created_at": "2025-09-01 10:33:12.799828",
+            "description": "3123",
+            "end_date": "",
+            "enterprise_logo": "",
+            "enterprise_name": "213",
+            "id": 14,
+            "image_display_url": "",
+            "image_file": null,
+            "image_url": "",
+            "leader": "",
+            "sort_order": 7,
+            "start_date": "",
+            "status": "active",
+            "title": "213123123",
+            "updated_at": "2025-09-01 10:33:12.799828"
+        },
+        {
+            "achievement": "3213",
+            "budget": "",
+            "category": "21312",
+            "created_at": "2025-09-01 10:33:20.598606",
+            "description": "12321312",
+            "end_date": "",
+            "enterprise_logo": "",
+            "enterprise_name": "3123",
+            "id": 15,
+            "image_display_url": "",
+            "image_file": null,
+            "image_url": "",
+            "leader": "",
+            "sort_order": 8,
+            "start_date": "",
+            "status": "active",
+            "title": "213123",
+            "updated_at": "2025-09-01 10:33:20.598606"
+        }
+    ],
+    "notification_details": {
+        "18": {
+            "id": 18,
+            "title": "请问请问",
+            "content": "<h1 id=\"acm\"><a class=\"toclink\" href=\"#acm\">ACM算法研究实验室管理系统</a></h1>\n<p>一个功能完整的基于 Flask 的实验室官网与后台管理系统，支持团队成员管理、论文展示、科创项目管理、实时统计等功能。</p>\n<h2 id=\"_1\"><a class=\"toclink\" href=\"#_1\">🚀 功能特性</a></h2>\n<h3 id=\"_2\"><a class=\"toclink\" href=\"#_2\">前台展示功能</a></h3>\n<ul>\n<li>✅ <strong>实验室官网首页</strong> - 展示实验室概况、最新动态、研究成果</li>\n<li>✅ <strong>团队成员展示</strong> - 展示实验室成员信息、研究方向、联系方式</li>\n<li>✅ <strong>论文成果展示</strong> - 展示实验室发表的学术论文和研究成果</li>\n<li>✅ <strong>科创成果展示</strong> - 展示实验室的科技创新项目和成果</li>\n<li>✅ <strong>动态资讯</strong> - 实验室最新动态、通知公告、活动信息</li>\n<li>✅ <strong>实验室介绍</strong> - 实验室概况、章程、研究方向详细介绍</li>\n<li>✅ <strong>项目团队招募</strong> - 展示招募信息和申请流程</li>\n<li>✅ <strong>算法组招募</strong> - 专门的算法组招募页面</li>\n</ul>\n<h3 id=\"_3\"><a class=\"toclink\" href=\"#_3\">后台管理功能</a></h3>\n<ul>\n<li>✅ <strong>用户管理</strong> - 管理员账户管理、权限控制</li>\n<li>✅ <strong>内容管理</strong> - 团队成员、论文、通知、活动等内容管理</li>\n<li>✅ <strong>文件上传</strong> - 支持图片、文档（PDF、Word、Markdown）上传</li>\n<li>✅ <strong>实时更新</strong> - WebSocket实时数据推送，无需刷新页面</li>\n<li>✅ <strong>访问统计</strong> - 详细的访问数据统计和分析</li>\n<li>✅ <strong>数据备份</strong> - 自动数据备份和恢复功能</li>\n<li>✅ <strong>系统监控</strong> - 程序运行状态、网络时间同步</li>\n</ul>\n<h3 id=\"_4\"><a class=\"toclink\" href=\"#_4\">技术特性</a></h3>\n<ul>\n<li>✅ <strong>响应式设计</strong> - 支持PC和移动端访问</li>\n<li>✅ <strong>实时通信</strong> - WebSocket实时数据推送</li>\n<li>✅ <strong>数据缓存</strong> - 智能缓存机制提升性能</li>\n<li>✅ <strong>文件管理</strong> - 支持多种文档格式上传和管理</li>\n<li>✅ <strong>统计分析</strong> - 详细的访问数据统计和分析</li>\n<li>✅ <strong>安全认证</strong> - 安全的用户认证和权限管理</li>\n</ul>\n<h2 id=\"_5\"><a class=\"toclink\" href=\"#_5\">🛠️ 安装和运行</a></h2>\n<h3 id=\"1\"><a class=\"toclink\" href=\"#1\">1. 环境准备</a></h3>\n<p>确保您的系统已安装：<br />\n- Python 3.8 或更高版本<br />\n- pip 包管理器</p>\n<h3 id=\"2\"><a class=\"toclink\" href=\"#2\">2. 下载项目</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-bash\">git clone &lt;项目地址&gt;\ncd acm_lab_ai_make\n</code></pre></div>\n<h3 id=\"3\"><a class=\"toclink\" href=\"#3\">3. 创建虚拟环境</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-bash\"># Windows\npython -m venv .venv\n.venv\\Scripts\\activate\n\n# Linux/Mac\npython -m venv .venv\nsource .venv/bin/activate\n</code></pre></div>\n<h3 id=\"4\"><a class=\"toclink\" href=\"#4\">4. 安装依赖</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-bash\">pip install -r requirements.txt\n</code></pre></div>\n<h3 id=\"5\"><a class=\"toclink\" href=\"#5\">5. 启动应用</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-bash\">python app.py\n</code></pre></div>\n<h3 id=\"6\"><a class=\"toclink\" href=\"#6\">6. 访问系统</a></h3>\n<ul>\n<li><strong>前台官网</strong>: http://127.0.0.1:5000</li>\n<li><strong>后台管理</strong>: http://127.0.0.1:5000/admin</li>\n<li><strong>默认账号</strong>: admin / admin123</li>\n</ul>\n<h2 id=\"_6\"><a class=\"toclink\" href=\"#_6\">📁 项目结构</a></h2>\n<div class=\"code-block-container\"><pre><code>acm_lab_ai_make/\n├── app.py                 # Flask 主应用\n├── db_utils.py           # 数据库工具模块\n├── socket_utils.py       # WebSocket工具模块\n├── db_backup.py          # 数据库备份工具\n# 访问统计系统已移除\n├── requirements.txt      # 项目依赖\n├── acm_lab.db           # SQLite数据库文件\n├── templates/           # 模板文件\n│   ├── frontend/        # 前台页面模板\n│   └── admin/          # 后台管理模板\n├── static/             # 静态资源文件\n├── api/               # API接口模块\n│   # 访问统计系统已移除\n│   ├── notifications.py # 通知管理API\n│   ├── team.py        # 团队管理API\n│   └── innovation.py  # 科创项目API\n├── models/            # 数据模型\n│   # 访问统计系统已移除\n│   ├── team_member.py # 团队成员模型\n│   ├── innovation.py  # 科创项目模型\n│   └── ...\n├── backups/           # 数据备份目录\n# 访问统计系统已移除\n└── instance/         # 实例配置目录\n</code></pre></div>\n<h2 id=\"_7\"><a class=\"toclink\" href=\"#_7\">🗄️ 数据库设计</a></h2>\n<p>系统使用 SQLite 数据库，包含以下主要表：</p>\n<ul>\n<li><strong>users</strong> - 用户管理表</li>\n<li><strong>team_members</strong> - 团队成员表</li>\n<li><strong>papers</strong> - 论文成果表</li>\n<li><strong>innovation_projects</strong> - 科创项目表</li>\n<li><strong>notifications</strong> - 通知公告表</li>\n<li><strong>team_leaders</strong> - 团队领导表</li>\n<li><strong>algorithms</strong> - 算法展示表</li>\n<li><strong>visit_records</strong> - 访问记录表</li>\n<li><strong>site_statistics</strong> - 站点统计表</li>\n<li><strong>program_run_records</strong> - 程序运行记录表</li>\n</ul>\n<h2 id=\"_8\"><a class=\"toclink\" href=\"#_8\">🔧 配置说明</a></h2>\n<h3 id=\"_9\"><a class=\"toclink\" href=\"#_9\">环境变量</a></h3>\n<ul>\n<li><code>FLASK_DEBUG</code> - 调试模式开关（默认：True）</li>\n<li><code>FLASK_ENV</code> - 运行环境（development/production）</li>\n</ul>\n<h3 id=\"_10\"><a class=\"toclink\" href=\"#_10\">文件上传配置</a></h3>\n<ul>\n<li>支持的文件类型：图片（jpg, png, gif）、文档（pdf, doc, docx, md）</li>\n<li>上传目录：<code>static/uploads/</code></li>\n<li>文件大小限制：16MB</li>\n</ul>\n<h2 id=\"_11\"><a class=\"toclink\" href=\"#_11\">📊 系统监控</a></h2>\n<p>系统提供以下监控功能：<br />\n- <strong>程序运行记录</strong> - 记录程序启动和停止时间<br />\n- <strong>访问统计</strong> - 详细的页面访问记录和用户行为分析<br />\n- <strong>系统资源监控</strong> - CPU、内存使用情况<br />\n- <strong>网络时间同步</strong> - 自动同步网络时间确保数据准确性</p>\n<h2 id=\"_12\"><a class=\"toclink\" href=\"#_12\">🔄 数据备份</a></h2>\n<p>系统提供自动备份功能：</p>\n<div class=\"code-block-container\"><pre><code class=\"language-bash\"># 手动备份数据库\npython db_backup.py\n\n# 手动备份统计数据\n# 访问统计系统已移除\n</code></pre></div>\n<h2 id=\"_13\"><a class=\"toclink\" href=\"#_13\">🚀 部署说明</a></h2>\n<h3 id=\"_14\"><a class=\"toclink\" href=\"#_14\">开发环境</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-bash\">python app.py\n</code></pre></div>\n<h3 id=\"_15\"><a class=\"toclink\" href=\"#_15\">生产环境</a></h3>\n<p>建议使用 Gunicorn 或 uWSGI 部署：</p>\n<div class=\"code-block-container\"><pre><code class=\"language-bash\">pip install gunicorn\ngunicorn -w 4 -b 0.0.0.0:5000 app:app\n</code></pre></div>\n<h2 id=\"_16\"><a class=\"toclink\" href=\"#_16\">📞 技术支持</a></h2>\n<p>如遇到问题，请检查：<br />\n1. Python版本是否符合要求（3.8+）<br />\n2. 虚拟环境是否正确激活<br />\n3. 依赖包是否完整安装<br />\n4. 端口是否被占用<br />\n5. 文件权限是否正确设置</p>\n<h2 id=\"_17\"><a class=\"toclink\" href=\"#_17\">�� 许可证</a></h2>\n<p>MIT License </p>",
+            "author": "ACM算法研究实验室",
+            "category": "前沿技术",
+            "publish_date": "2025-09-01 10:36:26.565869",
+            "reading_time": 5,
+            "view_count": 12,
+            "excerpt": "<h1 id=\"acm\"><a class=\"toclink\" href=\"acm\">ACM算法研究实验室管理系统</a></h1> <p>一个功能完整的基于 Flask 的实验室官网与后台管理系统，支持团队成员管理、论文展示、科创项目管理、实时统计等功能。"
+        },
+        "17": {
+            "id": 17,
+            "title": "驱蚊器",
+            "content": "2131",
+            "author": "ACM算法研究实验室",
+            "category": "机器学习",
+            "publish_date": "2025-09-01 10:35:37.178094",
+            "reading_time": 5,
+            "view_count": 13,
+            "excerpt": "2131"
+        },
+        "16": {
+            "id": 16,
+            "title": "11 uml和mermaid语法详解",
+            "content": "<hr />\n<h2 id=\"author\"><a class=\"toclink\" href=\"#author\">author: 左岚</a></h2>\n<h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"#umlmermaid\">UML和Mermaid语法详解</a></h1>\n<h2 id=\"umlplantuml\"><a class=\"toclink\" href=\"#umlplantuml\">UML语法（PlantUML）</a></h2>\n<h3 id=\"1\"><a class=\"toclink\" href=\"#1\">1. 类图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义类\nclass 类名 {\n    ' 属性\n    -私有属性\n    #protected属性\n    ~package属性\n    +公有属性\n\n    ' 方法\n    +公有方法()\n    -私有方法()\n}\n\n' 抽象类\nabstract 抽象类名 {\n    {abstract} 抽象方法()\n}\n\n' 接口\ninterface 接口名 {\n    方法1()\n    方法2()\n}\n\n' 关系表示\n类A &lt;|-- 类B    : 继承\n类A &lt;|.. 类B    : 实现\n类A *-- 类B    : 组合\n类A o-- 类B    : 聚合\n类A --&gt; 类B    : 关联\n类A ..&gt; 类B    : 依赖\n@enduml\n</code></pre></div>\n<h3 id=\"2\"><a class=\"toclink\" href=\"#2\">2. 序列图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义参与者\nparticipant 参与者A\nactor 参与者B\ndatabase 数据库\n\n' 消息传递\n参与者A -&gt; 参与者B: 同步消息\n参与者A -&gt;&gt; 参与者B: 异步消息\n参与者A --&gt; 参与者B: 返回消息\n参与者A -x 参与者B: 丢失消息\n\n' 激活和停用\nactivate 参与者A\ndeactivate 参与者A\n\n' 注释\nnote left of 参与者A: 左侧注释\nnote right of 参与者B: 右侧注释\nnote over 参与者A, 参与者B: 跨越注释\n@enduml\n</code></pre></div>\n<h3 id=\"3\"><a class=\"toclink\" href=\"#3\">3. 用例图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义角色\nactor 用户\nactor 管理员\n\n' 定义用例\nusecase (用例1)\nusecase (用例2) as UC2\n\n' 关系\n用户 --&gt; (用例1)\n用户 --&gt; (用例2)\n(用例1) .&gt; (用例2): &lt;&lt;include&gt;&gt;\n(用例1) &lt;. (用例3): &lt;&lt;extend&gt;&gt;\n\n' 系统边界\nrectangle 系统 {\n    usecase (用例4)\n    usecase (用例5)\n}\n@enduml\n</code></pre></div>\n<h2 id=\"mermaid\"><a class=\"toclink\" href=\"#mermaid\">Mermaid语法</a></h2>\n<h3 id=\"1_1\"><a class=\"toclink\" href=\"#1_1\">1. 流程图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">graph TD\n    %% 节点定义\n    A[方框]\n    B(圆角框)\n    C{菱形}\n    D((圆形))\n    E&gt;不对称形状]\n\n    %% 连接线\n    A --&gt; B    %% 箭头\n    B --- C    %% 直线\n    C -.-&gt; D   %% 虚线箭头\n    C ==&gt; E    %% 粗箭头\n\n    %% 带文本的连接\n    A --&gt;|是| B\n    A --&gt;|否| C\n\n    %% 子图\n    subgraph 子图标题\n        子图内容\n    end\n</code></pre></div>\n<h3 id=\"2_1\"><a class=\"toclink\" href=\"#2_1\">2. 序列图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">sequenceDiagram\n    %% 参与者定义\n    participant A as 参与者A\n    participant B as 参与者B\n\n    %% 消息传递\n    A-&gt;&gt;B: 实线箭头\n    A--&gt;&gt;B: 虚线箭头\n    A-xB: 带X箭头\n\n    %% 激活框\n    activate A\n    A-&gt;&gt;B: 消息\n    deactivate A\n\n    %% 注释\n    Note left of A: 左侧注释\n    Note right of B: 右侧注释\n    Note over A,B: 跨越注释\n</code></pre></div>\n<h3 id=\"3_1\"><a class=\"toclink\" href=\"#3_1\">3. 甘特图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">gantt\n    %% 图表属性\n    title 项目计划\n    dateFormat YYYY-MM-DD\n    axisFormat %m/%d\n\n    %% 定义部分\n    section 项目阶段1\n    任务1 :a1, 2024-01-01, 30d\n    任务2 :after a1, 20d\n\n    %% 里程碑\n    section 里程碑\n    里程碑 :milestone, 2024-02-01, 0d\n</code></pre></div>\n<h3 id=\"4-er\"><a class=\"toclink\" href=\"#4-er\">4. ER图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">erDiagram\n    %% 实体定义\n    CUSTOMER {\n        string id\n        string name\n        string email\n    }\n\n    %% 关系定义\n    CUSTOMER ||--o{ ORDER : places\n    ORDER ||--|{ ORDER_ITEM : contains\n\n    %% 关系类型\n    %% ||--|| : 一对一\n    %% }|--|{ : 多对多\n    %% ||--o{ : 一对多\n    %% }o--|| : 多对一\n</code></pre></div>\n<h3 id=\"5\"><a class=\"toclink\" href=\"#5\">5. 状态图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">stateDiagram-v2\n    %% 状态定义\n    [*] --&gt; 初始状态\n    初始状态 --&gt; 状态1\n    状态1 --&gt; 状态2\n    状态2 --&gt; [*]\n\n    %% 复合状态\n    state 复合状态 {\n        [*] --&gt; 子状态1\n        子状态1 --&gt; 子状态2\n    }\n\n    %% 注释\n    note right of 状态1: 状态说明\n</code></pre></div>\n<h2 id=\"_1\"><a class=\"toclink\" href=\"#_1\">常用技巧</a></h2>\n<h3 id=\"1_2\"><a class=\"toclink\" href=\"#1_2\">1. 样式设置</a></h3>\n<ul>\n<li>PlantUML</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\nskinparam classAttributeIconSize 0\nskinparam backgroundColor #EEEBDC\nskinparam handwritten true\n\n' 更多样式设置...\n@enduml\n</code></pre></div>\n<ul>\n<li>Mermaid</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#ff0000'}}}%%\ngraph TD\n    A[红色主题]\n</code></pre></div>\n<h3 id=\"2_2\"><a class=\"toclink\" href=\"#2_2\">2. 布局控制</a></h3>\n<ul>\n<li>PlantUML</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\nleft to right direction\n' 或\ntop to bottom direction\n@enduml\n</code></pre></div>\n<ul>\n<li>Mermaid</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">graph LR  % 左右布局\n% 或\ngraph TD  % 上下布局\n</code></pre></div>\n<h2 id=\"_2\"><a class=\"toclink\" href=\"#_2\">最佳实践</a></h2>\n<ol>\n<li><strong>命名规范</strong></li>\n<li>使用清晰、有意义的标识符</li>\n<li>保持命名风格一致</li>\n<li>\n<p>避免特殊字符</p>\n</li>\n<li>\n<p><strong>布局建议</strong></p>\n</li>\n<li>保持图表简洁</li>\n<li>合理使用空间</li>\n<li>\n<p>避免交叉线过多</p>\n</li>\n<li>\n<p><strong>注释使用</strong></p>\n</li>\n<li>适当添加注释说明</li>\n<li>使用注释解释复杂逻辑</li>\n<li>保持注释简洁明了 </li>\n</ol>",
+            "author": "ACM算法研究实验室",
+            "category": "实验室制度",
+            "publish_date": "2025-08-25 23:01:51.887363",
+            "reading_time": 4,
+            "view_count": 13,
+            "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
+        },
+        "12": {
+            "id": 12,
+            "title": "INSTALL",
+            "content": "<h1 id=\"acm-\"><a class=\"toclink\" href=\"#acm-\">ACM算法研究实验室管理系统 - 快速安装指南</a></h1>\n<h2 id=\"_1\"><a class=\"toclink\" href=\"#_1\">🚀 快速开始</a></h2>\n<h3 id=\"1\"><a class=\"toclink\" href=\"#1\">1. 环境准备</a></h3>\n<p>确保您的系统已安装：<br />\n- Python 3.8 或更高版本<br />\n- pip 包管理器</p>\n<h3 id=\"2\"><a class=\"toclink\" href=\"#2\">2. 下载项目</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-bash\">git clone &lt;项目地址&gt;\ncd acm_lab_ai_make\n</code></pre></div>\n<h3 id=\"3\"><a class=\"toclink\" href=\"#3\">3. 创建虚拟环境</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-bash\"># Windows\npython -m venv .venv\n.venv\\Scripts\\activate\n\n# Linux/Mac\npython -m venv .venv\nsource .venv/bin/activate\n</code></pre></div>\n<h3 id=\"4\"><a class=\"toclink\" href=\"#4\">4. 安装依赖</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-bash\">pip install -r requirements.txt\n</code></pre></div>\n<h3 id=\"5\"><a class=\"toclink\" href=\"#5\">5. 启动应用</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-bash\">python app.py\n</code></pre></div>\n<h3 id=\"6\"><a class=\"toclink\" href=\"#6\">6. 访问系统</a></h3>\n<ul>\n<li><strong>前台官网</strong>: http://127.0.0.1:5000</li>\n<li><strong>后台管理</strong>: http://127.0.0.1:5000/admin</li>\n<li><strong>默认账号</strong>: admin / admin123</li>\n</ul>\n<h2 id=\"_2\"><a class=\"toclink\" href=\"#_2\">📋 依赖包说明</a></h2>\n<h3 id=\"_3\"><a class=\"toclink\" href=\"#_3\">核心依赖</a></h3>\n<ul>\n<li><code>Flask==2.3.3</code> - Web框架</li>\n<li><code>Flask-SocketIO==5.3.6</code> - 实时通信</li>\n<li><code>flask-sqlalchemy==3.0.5</code> - 数据库ORM</li>\n<li><code>Werkzeug==2.3.7</code> - WSGI工具库</li>\n</ul>\n<h3 id=\"_4\"><a class=\"toclink\" href=\"#_4\">文档处理</a></h3>\n<ul>\n<li><code>markdown==3.5.1</code> - Markdown解析</li>\n<li><code>PyPDF2==3.0.1</code> - PDF处理</li>\n<li><code>python-docx==1.1.0</code> - Word文档处理</li>\n<li><code>pdfplumber==0.10.3</code> - 高级PDF处理</li>\n<li><code>docx2txt==0.8</code> - Word文本提取</li>\n</ul>\n<h3 id=\"_5\"><a class=\"toclink\" href=\"#_5\">系统工具</a></h3>\n<ul>\n<li><code>psutil==5.9.6</code> - 系统监控</li>\n<li><code>requests==2.31.0</code> - HTTP请求</li>\n<li><code>python-multipart==0.0.6</code> - 文件上传</li>\n</ul>\n<h2 id=\"_6\"><a class=\"toclink\" href=\"#_6\">🎯 系统功能</a></h2>\n<h3 id=\"_7\"><a class=\"toclink\" href=\"#_7\">前台展示功能</a></h3>\n<ul>\n<li><strong>实验室官网首页</strong> - 展示实验室概况、最新动态、研究成果</li>\n<li><strong>团队成员展示</strong> - 展示实验室成员信息、研究方向、联系方式</li>\n<li><strong>论文成果展示</strong> - 展示实验室发表的学术论文和研究成果</li>\n<li><strong>科创成果展示</strong> - 展示实验室的科技创新项目和成果</li>\n<li><strong>动态资讯</strong> - 实验室最新动态、通知公告、活动信息</li>\n<li><strong>实验室介绍</strong> - 实验室概况、章程、研究方向详细介绍</li>\n<li><strong>项目团队招募</strong> - 展示招募信息和申请流程</li>\n<li><strong>算法组招募</strong> - 专门的算法组招募页面</li>\n</ul>\n<h3 id=\"_8\"><a class=\"toclink\" href=\"#_8\">后台管理功能</a></h3>\n<ul>\n<li><strong>用户管理</strong> - 管理员账户管理、权限控制</li>\n<li><strong>内容管理</strong> - 团队成员、论文、通知、活动等内容管理</li>\n<li><strong>文件上传</strong> - 支持图片、文档（PDF、Word、Markdown）上传</li>\n<li><strong>实时更新</strong> - WebSocket实时数据推送，无需刷新页面</li>\n<li><strong>访问统计</strong> - 详细的访问数据统计和分析</li>\n<li><strong>数据备份</strong> - 自动数据备份和恢复功能</li>\n<li><strong>系统监控</strong> - 程序运行状态、网络时间同步</li>\n</ul>\n<h2 id=\"_9\"><a class=\"toclink\" href=\"#_9\">🔧 常见问题</a></h2>\n<h3 id=\"q\"><a class=\"toclink\" href=\"#q\">Q: 安装依赖时出错？</a></h3>\n<p>A: 确保使用Python 3.8+版本，并尝试：</p>\n<div class=\"code-block-container\"><pre><code class=\"language-bash\">pip install --upgrade pip\npip install -r requirements.txt --force-reinstall\n</code></pre></div>\n<h3 id=\"q_1\"><a class=\"toclink\" href=\"#q_1\">Q: 启动时端口被占用？</a></h3>\n<p>A: 修改app.py中的端口号：</p>\n<div class=\"code-block-container\"><pre><code class=\"language-python\">socketio.run(app, host='0.0.0.0', port=5001)  # 改为5001或其他端口\n</code></pre></div>\n<h3 id=\"q_2\"><a class=\"toclink\" href=\"#q_2\">Q: 数据库文件不存在？</a></h3>\n<p>A: 首次运行会自动创建数据库，如果出错请检查目录权限。</p>\n<h3 id=\"q_3\"><a class=\"toclink\" href=\"#q_3\">Q: 静态文件无法加载？</a></h3>\n<p>A: 确保static目录存在且包含必要的CSS/JS文件。</p>\n<h3 id=\"q-websocket\"><a class=\"toclink\" href=\"#q-websocket\">Q: WebSocket连接失败？</a></h3>\n<p>A: 检查防火墙设置，确保WebSocket端口（默认5000）未被阻止。</p>\n<h3 id=\"q_4\"><a class=\"toclink\" href=\"#q_4\">Q: 文件上传失败？</a></h3>\n<p>A: 检查uploads目录权限，确保应用有写入权限。</p>\n<h2 id=\"_10\"><a class=\"toclink\" href=\"#_10\">📊 系统监控</a></h2>\n<p>系统提供以下监控功能：<br />\n- <strong>程序运行记录</strong> - 记录程序启动和停止时间<br />\n- <strong>访问统计</strong> - 详细的页面访问记录和用户行为分析<br />\n- <strong>系统资源监控</strong> - CPU、内存使用情况<br />\n- <strong>网络时间同步</strong> - 自动同步网络时间确保数据准确性</p>\n<h2 id=\"_11\"><a class=\"toclink\" href=\"#_11\">🔄 数据备份</a></h2>\n<p>系统提供自动备份功能：</p>\n<div class=\"code-block-container\"><pre><code class=\"language-bash\"># 手动备份数据库\npython db_backup.py\n\n# 手动备份统计数据\npython backup_analytics.py\n</code></pre></div>\n<h2 id=\"_12\"><a class=\"toclink\" href=\"#_12\">📞 技术支持</a></h2>\n<p>如遇到问题，请检查：<br />\n1. Python版本是否符合要求（3.8+）<br />\n2. 虚拟环境是否正确激活<br />\n3. 依赖包是否完整安装<br />\n4. 端口是否被占用<br />\n5. 文件权限是否正确设置</p>\n<p>更多详细信息请参考 <code>README.md</code> 文档。 </p>",
+            "author": "ACM算法研究实验室",
+            "category": "实验室制度",
+            "publish_date": "2025-08-25 22:52:35.794982",
+            "reading_time": 4,
+            "view_count": 11,
+            "excerpt": "<h1 id=\"acm-\"><a class=\"toclink\" href=\"acm-\">ACM算法研究实验室管理系统 - 快速安装指南</a></h1> <h2 id=\"1\"><a class=\"toclink\" href=\"1\">🚀 快速开始</a></h2> <h3 id=\"1\"><a class=\"toclink\" href=\"1\">1. 环境准备</a></h3> <p>确保您的系统已安..."
+        },
+        "10": {
+            "id": 10,
+            "title": "test_sample",
+            "content": "<h1 id=\"markdown\"><a class=\"toclink\" href=\"#markdown\">测试 Markdown 文件</a></h1>\n<p>这是一个用于测试文件上传功能的示例 Markdown 文件。</p>\n<h2 id=\"_1\"><a class=\"toclink\" href=\"#_1\">功能特性</a></h2>\n<ul>\n<li>✅ 支持标题</li>\n<li>✅ 支持列表</li>\n<li>✅ 支持代码块</li>\n<li>✅ 支持链接</li>\n</ul>\n<h2 id=\"_2\"><a class=\"toclink\" href=\"#_2\">代码示例</a></h2>\n<div class=\"code-block-container\"><pre><code class=\"language-python\">def hello_world():\n    print(&quot;Hello, World!&quot;)\n    return &quot;测试成功&quot;\n</code></pre></div>\n<h2 id=\"_3\"><a class=\"toclink\" href=\"#_3\">链接示例</a></h2>\n<ul>\n<li><a href=\"https://github.com\">GitHub</a></li>\n<li><a href=\"https://stackoverflow.com\">Stack Overflow</a></li>\n</ul>\n<h2 id=\"_4\"><a class=\"toclink\" href=\"#_4\">表格示例</a></h2>\n<div class=\"table-responsive\"><table class=\"table table-striped\">\n<thead>\n<tr>\n<th>功能</th>\n<th>状态</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>文件上传</td>\n<td>✅</td>\n<td>支持 .md 和 .markdown 文件</td>\n</tr>\n<tr>\n<td>文件验证</td>\n<td>✅</td>\n<td>检查文件扩展名</td>\n</tr>\n<tr>\n<td>错误处理</td>\n<td>✅</td>\n<td>友好的错误提示</td>\n</tr>\n</tbody>\n</table></div>\n<h2 id=\"_5\"><a class=\"toclink\" href=\"#_5\">总结</a></h2>\n<p>这个文件用于测试我们的文件上传系统是否正常工作。如果能够成功上传并保存，说明系统运行正常。 </p>",
+            "author": "ACM算法研究实验室",
+            "category": "实验室制度",
+            "publish_date": "2025-08-25 22:48:35.108583",
+            "reading_time": 1,
+            "view_count": 15,
+            "excerpt": "<h1 id=\"markdown\"><a class=\"toclink\" href=\"markdown\">测试 Markdown 文件</a></h1> <p>这是一个用于测试文件上传功能的示例 Markdown 文件。"
+        },
+        "9": {
+            "id": 9,
+            "title": "我去恶趣味",
+            "content": "<hr />\n<h2 id=\"author\"><a class=\"toclink\" href=\"#author\">author: 左岚</a></h2>\n<h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"#umlmermaid\">UML和Mermaid语法详解</a></h1>\n<h2 id=\"umlplantuml\"><a class=\"toclink\" href=\"#umlplantuml\">UML语法（PlantUML）</a></h2>\n<h3 id=\"1\"><a class=\"toclink\" href=\"#1\">1. 类图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义类\nclass 类名 {\n    ' 属性\n    -私有属性\n    #protected属性\n    ~package属性\n    +公有属性\n\n    ' 方法\n    +公有方法()\n    -私有方法()\n}\n\n' 抽象类\nabstract 抽象类名 {\n    {abstract} 抽象方法()\n}\n\n' 接口\ninterface 接口名 {\n    方法1()\n    方法2()\n}\n\n' 关系表示\n类A &lt;|-- 类B    : 继承\n类A &lt;|.. 类B    : 实现\n类A *-- 类B    : 组合\n类A o-- 类B    : 聚合\n类A --&gt; 类B    : 关联\n类A ..&gt; 类B    : 依赖\n@enduml\n</code></pre></div>\n<h3 id=\"2\"><a class=\"toclink\" href=\"#2\">2. 序列图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义参与者\nparticipant 参与者A\nactor 参与者B\ndatabase 数据库\n\n' 消息传递\n参与者A -&gt; 参与者B: 同步消息\n参与者A -&gt;&gt; 参与者B: 异步消息\n参与者A --&gt; 参与者B: 返回消息\n参与者A -x 参与者B: 丢失消息\n\n' 激活和停用\nactivate 参与者A\ndeactivate 参与者A\n\n' 注释\nnote left of 参与者A: 左侧注释\nnote right of 参与者B: 右侧注释\nnote over 参与者A, 参与者B: 跨越注释\n@enduml\n</code></pre></div>\n<h3 id=\"3\"><a class=\"toclink\" href=\"#3\">3. 用例图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义角色\nactor 用户\nactor 管理员\n\n' 定义用例\nusecase (用例1)\nusecase (用例2) as UC2\n\n' 关系\n用户 --&gt; (用例1)\n用户 --&gt; (用例2)\n(用例1) .&gt; (用例2): &lt;&lt;include&gt;&gt;\n(用例1) &lt;. (用例3): &lt;&lt;extend&gt;&gt;\n\n' 系统边界\nrectangle 系统 {\n    usecase (用例4)\n    usecase (用例5)\n}\n@enduml\n</code></pre></div>\n<h2 id=\"mermaid\"><a class=\"toclink\" href=\"#mermaid\">Mermaid语法</a></h2>\n<h3 id=\"1_1\"><a class=\"toclink\" href=\"#1_1\">1. 流程图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">graph TD\n    %% 节点定义\n    A[方框]\n    B(圆角框)\n    C{菱形}\n    D((圆形))\n    E&gt;不对称形状]\n\n    %% 连接线\n    A --&gt; B    %% 箭头\n    B --- C    %% 直线\n    C -.-&gt; D   %% 虚线箭头\n    C ==&gt; E    %% 粗箭头\n\n    %% 带文本的连接\n    A --&gt;|是| B\n    A --&gt;|否| C\n\n    %% 子图\n    subgraph 子图标题\n        子图内容\n    end\n</code></pre></div>\n<h3 id=\"2_1\"><a class=\"toclink\" href=\"#2_1\">2. 序列图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">sequenceDiagram\n    %% 参与者定义\n    participant A as 参与者A\n    participant B as 参与者B\n\n    %% 消息传递\n    A-&gt;&gt;B: 实线箭头\n    A--&gt;&gt;B: 虚线箭头\n    A-xB: 带X箭头\n\n    %% 激活框\n    activate A\n    A-&gt;&gt;B: 消息\n    deactivate A\n\n    %% 注释\n    Note left of A: 左侧注释\n    Note right of B: 右侧注释\n    Note over A,B: 跨越注释\n</code></pre></div>\n<h3 id=\"3_1\"><a class=\"toclink\" href=\"#3_1\">3. 甘特图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">gantt\n    %% 图表属性\n    title 项目计划\n    dateFormat YYYY-MM-DD\n    axisFormat %m/%d\n\n    %% 定义部分\n    section 项目阶段1\n    任务1 :a1, 2024-01-01, 30d\n    任务2 :after a1, 20d\n\n    %% 里程碑\n    section 里程碑\n    里程碑 :milestone, 2024-02-01, 0d\n</code></pre></div>\n<h3 id=\"4-er\"><a class=\"toclink\" href=\"#4-er\">4. ER图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">erDiagram\n    %% 实体定义\n    CUSTOMER {\n        string id\n        string name\n        string email\n    }\n\n    %% 关系定义\n    CUSTOMER ||--o{ ORDER : places\n    ORDER ||--|{ ORDER_ITEM : contains\n\n    %% 关系类型\n    %% ||--|| : 一对一\n    %% }|--|{ : 多对多\n    %% ||--o{ : 一对多\n    %% }o--|| : 多对一\n</code></pre></div>\n<h3 id=\"5\"><a class=\"toclink\" href=\"#5\">5. 状态图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">stateDiagram-v2\n    %% 状态定义\n    [*] --&gt; 初始状态\n    初始状态 --&gt; 状态1\n    状态1 --&gt; 状态2\n    状态2 --&gt; [*]\n\n    %% 复合状态\n    state 复合状态 {\n        [*] --&gt; 子状态1\n        子状态1 --&gt; 子状态2\n    }\n\n    %% 注释\n    note right of 状态1: 状态说明\n</code></pre></div>\n<h2 id=\"_1\"><a class=\"toclink\" href=\"#_1\">常用技巧</a></h2>\n<h3 id=\"1_2\"><a class=\"toclink\" href=\"#1_2\">1. 样式设置</a></h3>\n<ul>\n<li>PlantUML</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\nskinparam classAttributeIconSize 0\nskinparam backgroundColor #EEEBDC\nskinparam handwritten true\n\n' 更多样式设置...\n@enduml\n</code></pre></div>\n<ul>\n<li>Mermaid</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#ff0000'}}}%%\ngraph TD\n    A[红色主题]\n</code></pre></div>\n<h3 id=\"2_2\"><a class=\"toclink\" href=\"#2_2\">2. 布局控制</a></h3>\n<ul>\n<li>PlantUML</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\nleft to right direction\n' 或\ntop to bottom direction\n@enduml\n</code></pre></div>\n<ul>\n<li>Mermaid</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">graph LR  % 左右布局\n% 或\ngraph TD  % 上下布局\n</code></pre></div>\n<h2 id=\"_2\"><a class=\"toclink\" href=\"#_2\">最佳实践</a></h2>\n<ol>\n<li><strong>命名规范</strong></li>\n<li>使用清晰、有意义的标识符</li>\n<li>保持命名风格一致</li>\n<li>\n<p>避免特殊字符</p>\n</li>\n<li>\n<p><strong>布局建议</strong></p>\n</li>\n<li>保持图表简洁</li>\n<li>合理使用空间</li>\n<li>\n<p>避免交叉线过多</p>\n</li>\n<li>\n<p><strong>注释使用</strong></p>\n</li>\n<li>适当添加注释说明</li>\n<li>使用注释解释复杂逻辑</li>\n<li>保持注释简洁明了 </li>\n</ol>",
+            "author": "ACM算法研究实验室",
+            "category": "前沿技术",
+            "publish_date": "2025-08-25 22:46:53.225186",
+            "reading_time": 4,
+            "view_count": 14,
+            "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
+        },
+        "8": {
+            "id": 8,
+            "title": "博客1",
+            "content": "<hr />\n<h2 id=\"author\"><a class=\"toclink\" href=\"#author\">author: 左岚</a></h2>\n<h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"#umlmermaid\">UML和Mermaid语法详解</a></h1>\n<h2 id=\"umlplantuml\"><a class=\"toclink\" href=\"#umlplantuml\">UML语法（PlantUML）</a></h2>\n<h3 id=\"1\"><a class=\"toclink\" href=\"#1\">1. 类图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义类\nclass 类名 {\n    ' 属性\n    -私有属性\n    #protected属性\n    ~package属性\n    +公有属性\n\n    ' 方法\n    +公有方法()\n    -私有方法()\n}\n\n' 抽象类\nabstract 抽象类名 {\n    {abstract} 抽象方法()\n}\n\n' 接口\ninterface 接口名 {\n    方法1()\n    方法2()\n}\n\n' 关系表示\n类A &lt;|-- 类B    : 继承\n类A &lt;|.. 类B    : 实现\n类A *-- 类B    : 组合\n类A o-- 类B    : 聚合\n类A --&gt; 类B    : 关联\n类A ..&gt; 类B    : 依赖\n@enduml\n</code></pre></div>\n<h3 id=\"2\"><a class=\"toclink\" href=\"#2\">2. 序列图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义参与者\nparticipant 参与者A\nactor 参与者B\ndatabase 数据库\n\n' 消息传递\n参与者A -&gt; 参与者B: 同步消息\n参与者A -&gt;&gt; 参与者B: 异步消息\n参与者A --&gt; 参与者B: 返回消息\n参与者A -x 参与者B: 丢失消息\n\n' 激活和停用\nactivate 参与者A\ndeactivate 参与者A\n\n' 注释\nnote left of 参与者A: 左侧注释\nnote right of 参与者B: 右侧注释\nnote over 参与者A, 参与者B: 跨越注释\n@enduml\n</code></pre></div>\n<h3 id=\"3\"><a class=\"toclink\" href=\"#3\">3. 用例图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义角色\nactor 用户\nactor 管理员\n\n' 定义用例\nusecase (用例1)\nusecase (用例2) as UC2\n\n' 关系\n用户 --&gt; (用例1)\n用户 --&gt; (用例2)\n(用例1) .&gt; (用例2): &lt;&lt;include&gt;&gt;\n(用例1) &lt;. (用例3): &lt;&lt;extend&gt;&gt;\n\n' 系统边界\nrectangle 系统 {\n    usecase (用例4)\n    usecase (用例5)\n}\n@enduml\n</code></pre></div>\n<h2 id=\"mermaid\"><a class=\"toclink\" href=\"#mermaid\">Mermaid语法</a></h2>\n<h3 id=\"1_1\"><a class=\"toclink\" href=\"#1_1\">1. 流程图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">graph TD\n    %% 节点定义\n    A[方框]\n    B(圆角框)\n    C{菱形}\n    D((圆形))\n    E&gt;不对称形状]\n\n    %% 连接线\n    A --&gt; B    %% 箭头\n    B --- C    %% 直线\n    C -.-&gt; D   %% 虚线箭头\n    C ==&gt; E    %% 粗箭头\n\n    %% 带文本的连接\n    A --&gt;|是| B\n    A --&gt;|否| C\n\n    %% 子图\n    subgraph 子图标题\n        子图内容\n    end\n</code></pre></div>\n<h3 id=\"2_1\"><a class=\"toclink\" href=\"#2_1\">2. 序列图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">sequenceDiagram\n    %% 参与者定义\n    participant A as 参与者A\n    participant B as 参与者B\n\n    %% 消息传递\n    A-&gt;&gt;B: 实线箭头\n    A--&gt;&gt;B: 虚线箭头\n    A-xB: 带X箭头\n\n    %% 激活框\n    activate A\n    A-&gt;&gt;B: 消息\n    deactivate A\n\n    %% 注释\n    Note left of A: 左侧注释\n    Note right of B: 右侧注释\n    Note over A,B: 跨越注释\n</code></pre></div>\n<h3 id=\"3_1\"><a class=\"toclink\" href=\"#3_1\">3. 甘特图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">gantt\n    %% 图表属性\n    title 项目计划\n    dateFormat YYYY-MM-DD\n    axisFormat %m/%d\n\n    %% 定义部分\n    section 项目阶段1\n    任务1 :a1, 2024-01-01, 30d\n    任务2 :after a1, 20d\n\n    %% 里程碑\n    section 里程碑\n    里程碑 :milestone, 2024-02-01, 0d\n</code></pre></div>\n<h3 id=\"4-er\"><a class=\"toclink\" href=\"#4-er\">4. ER图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">erDiagram\n    %% 实体定义\n    CUSTOMER {\n        string id\n        string name\n        string email\n    }\n\n    %% 关系定义\n    CUSTOMER ||--o{ ORDER : places\n    ORDER ||--|{ ORDER_ITEM : contains\n\n    %% 关系类型\n    %% ||--|| : 一对一\n    %% }|--|{ : 多对多\n    %% ||--o{ : 一对多\n    %% }o--|| : 多对一\n</code></pre></div>\n<h3 id=\"5\"><a class=\"toclink\" href=\"#5\">5. 状态图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">stateDiagram-v2\n    %% 状态定义\n    [*] --&gt; 初始状态\n    初始状态 --&gt; 状态1\n    状态1 --&gt; 状态2\n    状态2 --&gt; [*]\n\n    %% 复合状态\n    state 复合状态 {\n        [*] --&gt; 子状态1\n        子状态1 --&gt; 子状态2\n    }\n\n    %% 注释\n    note right of 状态1: 状态说明\n</code></pre></div>\n<h2 id=\"_1\"><a class=\"toclink\" href=\"#_1\">常用技巧</a></h2>\n<h3 id=\"1_2\"><a class=\"toclink\" href=\"#1_2\">1. 样式设置</a></h3>\n<ul>\n<li>PlantUML</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\nskinparam classAttributeIconSize 0\nskinparam backgroundColor #EEEBDC\nskinparam handwritten true\n\n' 更多样式设置...\n@enduml\n</code></pre></div>\n<ul>\n<li>Mermaid</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#ff0000'}}}%%\ngraph TD\n    A[红色主题]\n</code></pre></div>\n<h3 id=\"2_2\"><a class=\"toclink\" href=\"#2_2\">2. 布局控制</a></h3>\n<ul>\n<li>PlantUML</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\nleft to right direction\n' 或\ntop to bottom direction\n@enduml\n</code></pre></div>\n<ul>\n<li>Mermaid</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">graph LR  % 左右布局\n% 或\ngraph TD  % 上下布局\n</code></pre></div>\n<h2 id=\"_2\"><a class=\"toclink\" href=\"#_2\">最佳实践</a></h2>\n<ol>\n<li><strong>命名规范</strong></li>\n<li>使用清晰、有意义的标识符</li>\n<li>保持命名风格一致</li>\n<li>\n<p>避免特殊字符</p>\n</li>\n<li>\n<p><strong>布局建议</strong></p>\n</li>\n<li>保持图表简洁</li>\n<li>合理使用空间</li>\n<li>\n<p>避免交叉线过多</p>\n</li>\n<li>\n<p><strong>注释使用</strong></p>\n</li>\n<li>适当添加注释说明</li>\n<li>使用注释解释复杂逻辑</li>\n<li>保持注释简洁明了 </li>\n<li></li>\n<li><img alt=\"AFF2D8542AEA8CAEBA0D5466952379D2.jpg\" class=\"responsive-image\" loading=\"lazy\" src=\"/static/uploads/notifications/images/img_b608aed7c9364a7fba4fad8da14af92c.jpg\" / onclick=\"openImageModal(this)\" style=\"cursor: pointer;\"></li>\n</ol>",
+            "author": "ACM算法研究实验室",
+            "category": "实验室制度",
+            "publish_date": "2025-08-25 11:09:11.522242",
+            "reading_time": 4,
+            "view_count": 22,
+            "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
+        },
+        "3": {
+            "id": 3,
+            "title": "eqw",
+            "content": "<p>qeqeqweqwqweqdqdas<img alt=\"AFF2D8542AEA8CAEBA0D5466952379D2.jpg\" class=\"responsive-image\" loading=\"lazy\" src=\"/static/uploads/notifications/images/img_f92f3f0201094be58d21250b5a9fb06d.jpg\" / onclick=\"openImageModal(this)\" style=\"cursor: pointer;\"></p>",
+            "author": "ACM算法研究实验室3123",
+            "category": "机器学习",
+            "publish_date": "2025-08-24 12:33:06.818489",
+            "reading_time": 34,
+            "view_count": 21,
+            "excerpt": "eqw"
+        },
+        "6": {
+            "id": 6,
+            "title": "11 uml和mermaid语法详解",
+            "content": "<hr />\n<h2 id=\"author\"><a class=\"toclink\" href=\"#author\">author: 左岚</a></h2>\n<h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"#umlmermaid\">UML和Mermaid语法详解</a></h1>\n<h2 id=\"umlplantuml\"><a class=\"toclink\" href=\"#umlplantuml\">UML语法（PlantUML）</a></h2>\n<h3 id=\"1\"><a class=\"toclink\" href=\"#1\">1. 类图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义类\nclass 类名 {\n    ' 属性\n    -私有属性\n    #protected属性\n    ~package属性\n    +公有属性\n\n    ' 方法\n    +公有方法()\n    -私有方法()\n}\n\n' 抽象类\nabstract 抽象类名 {\n    {abstract} 抽象方法()\n}\n\n' 接口\ninterface 接口名 {\n    方法1()\n    方法2()\n}\n\n' 关系表示\n类A &lt;|-- 类B    : 继承\n类A &lt;|.. 类B    : 实现\n类A *-- 类B    : 组合\n类A o-- 类B    : 聚合\n类A --&gt; 类B    : 关联\n类A ..&gt; 类B    : 依赖\n@enduml\n</code></pre></div>\n<h3 id=\"2\"><a class=\"toclink\" href=\"#2\">2. 序列图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义参与者\nparticipant 参与者A\nactor 参与者B\ndatabase 数据库\n\n' 消息传递\n参与者A -&gt; 参与者B: 同步消息\n参与者A -&gt;&gt; 参与者B: 异步消息\n参与者A --&gt; 参与者B: 返回消息\n参与者A -x 参与者B: 丢失消息\n\n' 激活和停用\nactivate 参与者A\ndeactivate 参与者A\n\n' 注释\nnote left of 参与者A: 左侧注释\nnote right of 参与者B: 右侧注释\nnote over 参与者A, 参与者B: 跨越注释\n@enduml\n</code></pre></div>\n<h3 id=\"3\"><a class=\"toclink\" href=\"#3\">3. 用例图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义角色\nactor 用户\nactor 管理员\n\n' 定义用例\nusecase (用例1)\nusecase (用例2) as UC2\n\n' 关系\n用户 --&gt; (用例1)\n用户 --&gt; (用例2)\n(用例1) .&gt; (用例2): &lt;&lt;include&gt;&gt;\n(用例1) &lt;. (用例3): &lt;&lt;extend&gt;&gt;\n\n' 系统边界\nrectangle 系统 {\n    usecase (用例4)\n    usecase (用例5)\n}\n@enduml\n</code></pre></div>\n<h2 id=\"mermaid\"><a class=\"toclink\" href=\"#mermaid\">Mermaid语法</a></h2>\n<h3 id=\"1_1\"><a class=\"toclink\" href=\"#1_1\">1. 流程图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">graph TD\n    %% 节点定义\n    A[方框]\n    B(圆角框)\n    C{菱形}\n    D((圆形))\n    E&gt;不对称形状]\n\n    %% 连接线\n    A --&gt; B    %% 箭头\n    B --- C    %% 直线\n    C -.-&gt; D   %% 虚线箭头\n    C ==&gt; E    %% 粗箭头\n\n    %% 带文本的连接\n    A --&gt;|是| B\n    A --&gt;|否| C\n\n    %% 子图\n    subgraph 子图标题\n        子图内容\n    end\n</code></pre></div>\n<h3 id=\"2_1\"><a class=\"toclink\" href=\"#2_1\">2. 序列图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">sequenceDiagram\n    %% 参与者定义\n    participant A as 参与者A\n    participant B as 参与者B\n\n    %% 消息传递\n    A-&gt;&gt;B: 实线箭头\n    A--&gt;&gt;B: 虚线箭头\n    A-xB: 带X箭头\n\n    %% 激活框\n    activate A\n    A-&gt;&gt;B: 消息\n    deactivate A\n\n    %% 注释\n    Note left of A: 左侧注释\n    Note right of B: 右侧注释\n    Note over A,B: 跨越注释\n</code></pre></div>\n<h3 id=\"3_1\"><a class=\"toclink\" href=\"#3_1\">3. 甘特图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">gantt\n    %% 图表属性\n    title 项目计划\n    dateFormat YYYY-MM-DD\n    axisFormat %m/%d\n\n    %% 定义部分\n    section 项目阶段1\n    任务1 :a1, 2024-01-01, 30d\n    任务2 :after a1, 20d\n\n    %% 里程碑\n    section 里程碑\n    里程碑 :milestone, 2024-02-01, 0d\n</code></pre></div>\n<h3 id=\"4-er\"><a class=\"toclink\" href=\"#4-er\">4. ER图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">erDiagram\n    %% 实体定义\n    CUSTOMER {\n        string id\n        string name\n        string email\n    }\n\n    %% 关系定义\n    CUSTOMER ||--o{ ORDER : places\n    ORDER ||--|{ ORDER_ITEM : contains\n\n    %% 关系类型\n    %% ||--|| : 一对一\n    %% }|--|{ : 多对多\n    %% ||--o{ : 一对多\n    %% }o--|| : 多对一\n</code></pre></div>\n<h3 id=\"5\"><a class=\"toclink\" href=\"#5\">5. 状态图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">stateDiagram-v2\n    %% 状态定义\n    [*] --&gt; 初始状态\n    初始状态 --&gt; 状态1\n    状态1 --&gt; 状态2\n    状态2 --&gt; [*]\n\n    %% 复合状态\n    state 复合状态 {\n        [*] --&gt; 子状态1\n        子状态1 --&gt; 子状态2\n    }\n\n    %% 注释\n    note right of 状态1: 状态说明\n</code></pre></div>\n<h2 id=\"_1\"><a class=\"toclink\" href=\"#_1\">常用技巧</a></h2>\n<h3 id=\"1_2\"><a class=\"toclink\" href=\"#1_2\">1. 样式设置</a></h3>\n<ul>\n<li>PlantUML</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\nskinparam classAttributeIconSize 0\nskinparam backgroundColor #EEEBDC\nskinparam handwritten true\n\n' 更多样式设置...\n@enduml\n</code></pre></div>\n<ul>\n<li>Mermaid</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#ff0000'}}}%%\ngraph TD\n    A[红色主题]\n</code></pre></div>\n<h3 id=\"2_2\"><a class=\"toclink\" href=\"#2_2\">2. 布局控制</a></h3>\n<ul>\n<li>PlantUML</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\nleft to right direction\n' 或\ntop to bottom direction\n@enduml\n</code></pre></div>\n<ul>\n<li>Mermaid</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">graph LR  % 左右布局\n% 或\ngraph TD  % 上下布局\n</code></pre></div>\n<h2 id=\"_2\"><a class=\"toclink\" href=\"#_2\">最佳实践</a></h2>\n<ol>\n<li><strong>命名规范</strong></li>\n<li>使用清晰、有意义的标识符</li>\n<li>保持命名风格一致</li>\n<li>\n<p>避免特殊字符</p>\n</li>\n<li>\n<p><strong>布局建议</strong></p>\n</li>\n<li>保持图表简洁</li>\n<li>合理使用空间</li>\n<li>\n<p>避免交叉线过多</p>\n</li>\n<li>\n<p><strong>注释使用</strong></p>\n</li>\n<li>适当添加注释说明</li>\n<li>使用注释解释复杂逻辑</li>\n<li>保持注释简洁明了 </li>\n</ol>",
+            "author": "ACM算法研究实验室",
+            "category": "实验室制度",
+            "publish_date": "2025-08-25 10:55:04.017137",
+            "reading_time": 4,
+            "view_count": 15,
+            "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
+        },
+        "2": {
+            "id": 2,
+            "title": "11 uml和mermaid语法详解",
+            "content": "<hr />\n<h2 id=\"author\"><a class=\"toclink\" href=\"#author\">author: 左岚</a></h2>\n<h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"#umlmermaid\">UML和Mermaid语法详解</a></h1>\n<h2 id=\"umlplantuml\"><a class=\"toclink\" href=\"#umlplantuml\">UML语法（PlantUML）</a></h2>\n<h3 id=\"1\"><a class=\"toclink\" href=\"#1\">1. 类图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义类\nclass 类名 {\n    ' 属性\n    -私有属性\n    #protected属性\n    ~package属性\n    +公有属性\n\n    ' 方法\n    +公有方法()\n    -私有方法()\n}\n\n' 抽象类\nabstract 抽象类名 {\n    {abstract} 抽象方法()\n}\n\n' 接口\ninterface 接口名 {\n    方法1()\n    方法2()\n}\n\n' 关系表示\n类A &lt;|-- 类B    : 继承\n类A &lt;|.. 类B    : 实现\n类A *-- 类B    : 组合\n类A o-- 类B    : 聚合\n类A --&gt; 类B    : 关联\n类A ..&gt; 类B    : 依赖\n@enduml\n</code></pre></div>\n<h3 id=\"2\"><a class=\"toclink\" href=\"#2\">2. 序列图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义参与者\nparticipant 参与者A\nactor 参与者B\ndatabase 数据库\n\n' 消息传递\n参与者A -&gt; 参与者B: 同步消息\n参与者A -&gt;&gt; 参与者B: 异步消息\n参与者A --&gt; 参与者B: 返回消息\n参与者A -x 参与者B: 丢失消息\n\n' 激活和停用\nactivate 参与者A\ndeactivate 参与者A\n\n' 注释\nnote left of 参与者A: 左侧注释\nnote right of 参与者B: 右侧注释\nnote over 参与者A, 参与者B: 跨越注释\n@enduml\n</code></pre></div>\n<h3 id=\"3\"><a class=\"toclink\" href=\"#3\">3. 用例图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义角色\nactor 用户\nactor 管理员\n\n' 定义用例\nusecase (用例1)\nusecase (用例2) as UC2\n\n' 关系\n用户 --&gt; (用例1)\n用户 --&gt; (用例2)\n(用例1) .&gt; (用例2): &lt;&lt;include&gt;&gt;\n(用例1) &lt;. (用例3): &lt;&lt;extend&gt;&gt;\n\n' 系统边界\nrectangle 系统 {\n    usecase (用例4)\n    usecase (用例5)\n}\n@enduml\n</code></pre></div>\n<h2 id=\"mermaid\"><a class=\"toclink\" href=\"#mermaid\">Mermaid语法</a></h2>\n<h3 id=\"1_1\"><a class=\"toclink\" href=\"#1_1\">1. 流程图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">graph TD\n    %% 节点定义\n    A[方框]\n    B(圆角框)\n    C{菱形}\n    D((圆形))\n    E&gt;不对称形状]\n\n    %% 连接线\n    A --&gt; B    %% 箭头\n    B --- C    %% 直线\n    C -.-&gt; D   %% 虚线箭头\n    C ==&gt; E    %% 粗箭头\n\n    %% 带文本的连接\n    A --&gt;|是| B\n    A --&gt;|否| C\n\n    %% 子图\n    subgraph 子图标题\n        子图内容\n    end\n</code></pre></div>\n<h3 id=\"2_1\"><a class=\"toclink\" href=\"#2_1\">2. 序列图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">sequenceDiagram\n    %% 参与者定义\n    participant A as 参与者A\n    participant B as 参与者B\n\n    %% 消息传递\n    A-&gt;&gt;B: 实线箭头\n    A--&gt;&gt;B: 虚线箭头\n    A-xB: 带X箭头\n\n    %% 激活框\n    activate A\n    A-&gt;&gt;B: 消息\n    deactivate A\n\n    %% 注释\n    Note left of A: 左侧注释\n    Note right of B: 右侧注释\n    Note over A,B: 跨越注释\n</code></pre></div>\n<h3 id=\"3_1\"><a class=\"toclink\" href=\"#3_1\">3. 甘特图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">gantt\n    %% 图表属性\n    title 项目计划\n    dateFormat YYYY-MM-DD\n    axisFormat %m/%d\n\n    %% 定义部分\n    section 项目阶段1\n    任务1 :a1, 2024-01-01, 30d\n    任务2 :after a1, 20d\n\n    %% 里程碑\n    section 里程碑\n    里程碑 :milestone, 2024-02-01, 0d\n</code></pre></div>\n<h3 id=\"4-er\"><a class=\"toclink\" href=\"#4-er\">4. ER图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">erDiagram\n    %% 实体定义\n    CUSTOMER {\n        string id\n        string name\n        string email\n    }\n\n    %% 关系定义\n    CUSTOMER ||--o{ ORDER : places\n    ORDER ||--|{ ORDER_ITEM : contains\n\n    %% 关系类型\n    %% ||--|| : 一对一\n    %% }|--|{ : 多对多\n    %% ||--o{ : 一对多\n    %% }o--|| : 多对一\n</code></pre></div>\n<h3 id=\"5\"><a class=\"toclink\" href=\"#5\">5. 状态图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">stateDiagram-v2\n    %% 状态定义\n    [*] --&gt; 初始状态\n    初始状态 --&gt; 状态1\n    状态1 --&gt; 状态2\n    状态2 --&gt; [*]\n\n    %% 复合状态\n    state 复合状态 {\n        [*] --&gt; 子状态1\n        子状态1 --&gt; 子状态2\n    }\n\n    %% 注释\n    note right of 状态1: 状态说明\n</code></pre></div>\n<h2 id=\"_1\"><a class=\"toclink\" href=\"#_1\">常用技巧</a></h2>\n<h3 id=\"1_2\"><a class=\"toclink\" href=\"#1_2\">1. 样式设置</a></h3>\n<ul>\n<li>PlantUML</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\nskinparam classAttributeIconSize 0\nskinparam backgroundColor #EEEBDC\nskinparam handwritten true\n\n' 更多样式设置...\n@enduml\n</code></pre></div>\n<ul>\n<li>Mermaid</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#ff0000'}}}%%\ngraph TD\n    A[红色主题]\n</code></pre></div>\n<h3 id=\"2_2\"><a class=\"toclink\" href=\"#2_2\">2. 布局控制</a></h3>\n<ul>\n<li>PlantUML</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\nleft to right direction\n' 或\ntop to bottom direction\n@enduml\n</code></pre></div>\n<ul>\n<li>Mermaid</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">graph LR  % 左右布局\n% 或\ngraph TD  % 上下布局\n</code></pre></div>\n<h2 id=\"_2\"><a class=\"toclink\" href=\"#_2\">最佳实践</a></h2>\n<ol>\n<li><strong>命名规范</strong></li>\n<li>使用清晰、有意义的标识符</li>\n<li>保持命名风格一致</li>\n<li>\n<p>避免特殊字符</p>\n</li>\n<li>\n<p><strong>布局建议</strong></p>\n</li>\n<li>保持图表简洁</li>\n<li>合理使用空间</li>\n<li>\n<p>避免交叉线过多</p>\n</li>\n<li>\n<p><strong>注释使用</strong></p>\n</li>\n<li>适当添加注释说明</li>\n<li>使用注释解释复杂逻辑</li>\n<li>保持注释简洁明了</li>\n</ol>",
+            "author": "ACM算法研究实验室",
+            "category": "竞赛分享",
+            "publish_date": "2025-08-24 12:29:24.024661",
+            "reading_time": 4,
+            "view_count": 32,
+            "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
+        },
+        "1": {
+            "id": 1,
+            "title": "12321",
+            "content": "<hr />\n<h2 id=\"author\"><a class=\"toclink\" href=\"#author\">author: 左岚</a></h2>\n<h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"#umlmermaid\">UML和Mermaid语法详解</a></h1>\n<h2 id=\"umlplantuml\"><a class=\"toclink\" href=\"#umlplantuml\">UML语法（PlantUML）</a></h2>\n<h3 id=\"1\"><a class=\"toclink\" href=\"#1\">1. 类图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义类\nclass 类名 {\n    ' 属性\n    -私有属性\n    #protected属性\n    ~package属性\n    +公有属性\n\n    ' 方法\n    +公有方法()\n    -私有方法()\n}\n\n' 抽象类\nabstract 抽象类名 {\n    {abstract} 抽象方法()\n}\n\n' 接口\ninterface 接口名 {\n    方法1()\n    方法2()\n}\n\n' 关系表示\n类A &lt;|-- 类B    : 继承\n类A &lt;|.. 类B    : 实现\n类A *-- 类B    : 组合\n类A o-- 类B    : 聚合\n类A --&gt; 类B    : 关联\n类A ..&gt; 类B    : 依赖\n@enduml\n</code></pre></div>\n<h3 id=\"2\"><a class=\"toclink\" href=\"#2\">2. 序列图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义参与者\nparticipant 参与者A\nactor 参与者B\ndatabase 数据库\n\n' 消息传递\n参与者A -&gt; 参与者B: 同步消息\n参与者A -&gt;&gt; 参与者B: 异步消息\n参与者A --&gt; 参与者B: 返回消息\n参与者A -x 参与者B: 丢失消息\n\n' 激活和停用\nactivate 参与者A\ndeactivate 参与者A\n\n' 注释\nnote left of 参与者A: 左侧注释\nnote right of 参与者B: 右侧注释\nnote over 参与者A, 参与者B: 跨越注释\n@enduml\n</code></pre></div>\n<h3 id=\"3\"><a class=\"toclink\" href=\"#3\">3. 用例图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\n' 定义角色\nactor 用户\nactor 管理员\n\n' 定义用例\nusecase (用例1)\nusecase (用例2) as UC2\n\n' 关系\n用户 --&gt; (用例1)\n用户 --&gt; (用例2)\n(用例1) .&gt; (用例2): &lt;&lt;include&gt;&gt;\n(用例1) &lt;. (用例3): &lt;&lt;extend&gt;&gt;\n\n' 系统边界\nrectangle 系统 {\n    usecase (用例4)\n    usecase (用例5)\n}\n@enduml\n</code></pre></div>\n<h2 id=\"mermaid\"><a class=\"toclink\" href=\"#mermaid\">Mermaid语法</a></h2>\n<h3 id=\"1_1\"><a class=\"toclink\" href=\"#1_1\">1. 流程图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">graph TD\n    %% 节点定义\n    A[方框]\n    B(圆角框)\n    C{菱形}\n    D((圆形))\n    E&gt;不对称形状]\n\n    %% 连接线\n    A --&gt; B    %% 箭头\n    B --- C    %% 直线\n    C -.-&gt; D   %% 虚线箭头\n    C ==&gt; E    %% 粗箭头\n\n    %% 带文本的连接\n    A --&gt;|是| B\n    A --&gt;|否| C\n\n    %% 子图\n    subgraph 子图标题\n        子图内容\n    end\n</code></pre></div>\n<h3 id=\"2_1\"><a class=\"toclink\" href=\"#2_1\">2. 序列图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">sequenceDiagram\n    %% 参与者定义\n    participant A as 参与者A\n    participant B as 参与者B\n\n    %% 消息传递\n    A-&gt;&gt;B: 实线箭头\n    A--&gt;&gt;B: 虚线箭头\n    A-xB: 带X箭头\n\n    %% 激活框\n    activate A\n    A-&gt;&gt;B: 消息\n    deactivate A\n\n    %% 注释\n    Note left of A: 左侧注释\n    Note right of B: 右侧注释\n    Note over A,B: 跨越注释\n</code></pre></div>\n<h3 id=\"3_1\"><a class=\"toclink\" href=\"#3_1\">3. 甘特图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">gantt\n    %% 图表属性\n    title 项目计划\n    dateFormat YYYY-MM-DD\n    axisFormat %m/%d\n\n    %% 定义部分\n    section 项目阶段1\n    任务1 :a1, 2024-01-01, 30d\n    任务2 :after a1, 20d\n\n    %% 里程碑\n    section 里程碑\n    里程碑 :milestone, 2024-02-01, 0d\n</code></pre></div>\n<h3 id=\"4-er\"><a class=\"toclink\" href=\"#4-er\">4. ER图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">erDiagram\n    %% 实体定义\n    CUSTOMER {\n        string id\n        string name\n        string email\n    }\n\n    %% 关系定义\n    CUSTOMER ||--o{ ORDER : places\n    ORDER ||--|{ ORDER_ITEM : contains\n\n    %% 关系类型\n    %% ||--|| : 一对一\n    %% }|--|{ : 多对多\n    %% ||--o{ : 一对多\n    %% }o--|| : 多对一\n</code></pre></div>\n<h3 id=\"5\"><a class=\"toclink\" href=\"#5\">5. 状态图语法</a></h3>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">stateDiagram-v2\n    %% 状态定义\n    [*] --&gt; 初始状态\n    初始状态 --&gt; 状态1\n    状态1 --&gt; 状态2\n    状态2 --&gt; [*]\n\n    %% 复合状态\n    state 复合状态 {\n        [*] --&gt; 子状态1\n        子状态1 --&gt; 子状态2\n    }\n\n    %% 注释\n    note right of 状态1: 状态说明\n</code></pre></div>\n<h2 id=\"_1\"><a class=\"toclink\" href=\"#_1\">常用技巧</a></h2>\n<h3 id=\"1_2\"><a class=\"toclink\" href=\"#1_2\">1. 样式设置</a></h3>\n<ul>\n<li>PlantUML</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\nskinparam classAttributeIconSize 0\nskinparam backgroundColor #EEEBDC\nskinparam handwritten true\n\n' 更多样式设置...\n@enduml\n</code></pre></div>\n<ul>\n<li>Mermaid</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#ff0000'}}}%%\ngraph TD\n    A[红色主题]\n</code></pre></div>\n<h3 id=\"2_2\"><a class=\"toclink\" href=\"#2_2\">2. 布局控制</a></h3>\n<ul>\n<li>PlantUML</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-plantuml\">@startuml\nleft to right direction\n' 或\ntop to bottom direction\n@enduml\n</code></pre></div>\n<ul>\n<li>Mermaid</li>\n</ul>\n<div class=\"code-block-container\"><pre><code class=\"language-mermaid\">graph LR  % 左右布局\n% 或\ngraph TD  % 上下布局\n</code></pre></div>\n<h2 id=\"_2\"><a class=\"toclink\" href=\"#_2\">最佳实践</a></h2>\n<ol>\n<li><strong>命名规范</strong></li>\n<li>使用清晰、有意义的标识符</li>\n<li>保持命名风格一致</li>\n<li>\n<p>避免特殊字符</p>\n</li>\n<li>\n<p><strong>布局建议</strong></p>\n</li>\n<li>保持图表简洁</li>\n<li>合理使用空间</li>\n<li>\n<p>避免交叉线过多</p>\n</li>\n<li>\n<p><strong>注释使用</strong></p>\n</li>\n<li>适当添加注释说明</li>\n<li>使用注释解释复杂逻辑</li>\n<li>保持注释简洁明了 </li>\n</ol>",
+            "author": "ACM算法研究实验室",
+            "category": "竞赛分享",
+            "publish_date": "2025-08-23 14:50:56.990013",
+            "reading_time": 4,
+            "view_count": 26,
+            "excerpt": "<hr /> <h2 id=\"author\"><a class=\"toclink\" href=\"author\">author: 左岚</a></h2> <h1 id=\"umlmermaid\"><a class=\"toclink\" href=\"umlmermaid\">UML和Mermaid语法详解</a></h1> <h2 id=\"umlplantuml\"><a class=\"toclink\" hr..."
+        },
+        "5": {
+            "id": 5,
+            "title": "eqweads",
+            "content": "啊倒萨啊实打实的212的撒旦发4打上\n\neqweqwwe\n\nqq大24",
+            "author": "ACM算法研究实验室",
+            "category": "机器学习",
+            "publish_date": "2025-08-24 14:23:23.393261",
+            "reading_time": 5,
+            "view_count": 22,
+            "excerpt": "打上大"
+        }
+    }
+};
+    
+    // 原版兼容性标记
+    window.STATIC_MODE = true;
+    window.IS_STATIC_SITE = true;
+    
+    console.log('🎨 静态数据已加载，完美复刻模式启动:', Object.keys(window.STATIC_DATA));
+    </script>
+
+    <script>
+    // WebSocket静态模式覆盖 - 保持原版兼容性
+    if (typeof io !== 'undefined') {
+        // 创建模拟Socket.IO对象
+        const originalIo = io;
+        window.io = function() {
+            return {
+                on: function() { /* 静态模式：忽略Socket事件 */ },
+                emit: function() { /* 静态模式：忽略发送事件 */ },
+                connect: function() { /* 静态模式：忽略连接 */ },
+                disconnect: function() { /* 静态模式：忽略断开 */ }
+            };
+        };
+    }
+    
+    // 覆盖fetch API，使其支持静态数据
+    if (window.STATIC_MODE) {
+        const originalFetch = window.fetch;
+        window.fetch = function(url, options) {
+            // API路径映射到静态数据
+            const apiMap = {
+                '/api/team': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.team_members || [])}),
+                '/api/papers': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.papers || [])}),
+                '/api/frontend/papers': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.frontend_papers || [])}),
+                '/api/algorithms': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.algorithms || [])}),
+                '/api/algorithm-awards': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.algorithm_awards || [])}),
+                '/api/frontend/innovation-projects': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_projects || [])}),
+                '/api/advisors': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.advisors || [])}),
+                '/api/frontend/activities': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.activities || [])}),
+                '/api/innovation/stats': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_stats || {})}),
+                '/api/innovation/carousel': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_carousel || [])}),
+                '/api/innovation/achievements': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.achievements || [])}),
+                '/api/innovation/training-projects': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.training_projects || [])}),
+                '/api/innovation/intellectual-properties': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.intellectual_properties || [])}),
+                '/api/innovation/enterprise-cooperations': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.enterprise_cooperations || [])})
+            };
+            
+            // 检查是否是API请求
+            if (typeof url === 'string' && apiMap[url]) {
+                console.log('🔄 静态模式API调用:', url);
+                return apiMap[url]();
+            }
+            
+            // 其他请求使用原版fetch
+            return originalFetch(url, options);
+        };
+    }
+    </script>
+        
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <div id="particles-js"></div>
+    
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">ACM LAB</a>
+        <div class="nav-links">
+            <div class="dropdown">
+                <a href="introduction.html" class="nav-link">概况</a>
+            </div>
+            
+            <a href="team.html" class="nav-link">团队</a>
+            
+            <div class="dropdown">
+                <a href="algorithm.html" class="nav-link">成果</a>
+                <div class="dropdown-content">
+                        <a href="algorithm.html" class="dropdown-link">算法</a>
+                        <a href="paper.html" class="dropdown-link">论文</a>
+                        <a href="innovation.html" class="dropdown-link">科创</a>
+                </div>
+            </div>
+            
+            <a href="dynamic.html" class="nav-link">动态</a>
+            
+            <div class="dropdown">
+                <a href="algorithm-recruitment.html" class="nav-link">加入我们</a>
+                <div class="dropdown-content">
+                    <a href="algorithm-recruitment.html" class="dropdown-link">算法组招生</a>
+                        <a href="project-recruitment.html" class="dropdown-link">项目组招生</a>
+                </div>
+            </div>
+            
+
+        </div>
+        <div class="menu-toggle">☰</div>
+        </nav>
+    
+    <!-- 项目组招生内容 -->
+    <div class="project-recruitment-content">
+        <!-- 动态背景 -->
+        <div class="absolute inset-0 grid-pattern-pink circuit-bg-pink opacity-50 z-0"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-dark-bg/80 via-dark-bg to-dark-bg/90 z-0"></div>
+        
+        <!-- 动态技术标签装饰 -->
+        <div class="tech-badge top-[10%] right-[15%] animate-tech-float" style="animation-delay: 0s">Python</div>
+        <div class="tech-badge top-[25%] left-[10%] animate-tech-float" style="animation-delay: 1s">TensorFlow</div>
+        <div class="tech-badge top-[30%] right-[10%] animate-tech-float" style="animation-delay: 2s">Kubernetes</div>
+        <div class="tech-badge top-[50%] left-[15%] animate-tech-float" style="animation-delay: 3s">Docker</div>
+        <div class="tech-badge top-[60%] left-[20%] animate-tech-float" style="animation-delay: 4s">PyTorch</div>
+        <div class="tech-badge top-[70%] right-[20%] animate-tech-float" style="animation-delay: 5s">Git</div>
+        
+        <!-- 页面标题区域 -->
+        <header class="pt-32 pb-20 relative z-10">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-10">
+                    <div class="max-w-2xl">
+                        <h1 class="text-4xl md:text-6xl lg:text-7xl font-orbitron font-bold leading-tight mb-6">
+                            <span class="block text-white">项目组</span>
+                            <span class="block text-neon-pink text-shadow-neon-pink mt-2">招生计划</span>
+                        </h1>
+                        <p class="text-xl text-gray-300">
+                            加入我们的项目团队，将算法理论转化为实际应用，参与真实项目开发，积累工程实践经验，打造你的技术作品集。
+                        </p>
+                    </div>
+                    
+                    <div class="w-full md:w-64 h-64 relative">
+                        <div class="absolute inset-0 rounded-full border-4 border-neon-pink/30 animate-pulse-slow"></div>
+                        <div class="absolute inset-[10%] rounded-full border-4 border-neon-pink/40 animate-pulse-slow" style="animation-delay: 0.5s"></div>
+                        <div class="absolute inset-[20%] rounded-full border-4 border-neon-pink/50 animate-pulse-slow" style="animation-delay: 1s"></div>
+                        <div class="absolute inset-[30%] flex items-center justify-center">
+                            <i class="fa fa-cogs text-5xl text-neon-pink text-shadow-neon-pink"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- 主要内容 -->
+        <main class="relative z-10 pb-20">
+            <!-- 项目方向 -->
+            <section class="py-16">
+                <div class="container mx-auto px-4">
+                    <div class="text-center mb-16">
+                        <h2 class="text-3xl md:text-4xl font-orbitron font-bold mb-4 text-white">
+                            我们的<span class="text-neon-pink text-shadow-neon-pink">项目方向</span>
+                        </h2>
+                        <div class="w-24 h-1 bg-neon-pink mx-auto"></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        <!-- 项目1 -->
+                        <div class="hologram-pink rounded-lg overflow-hidden group hover:border-glow-pink transition-all duration-500">
+                            <div class="h-64 overflow-hidden relative">
+                                <img src="https://picsum.photos/seed/project1/800/500" alt="智能推荐系统" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark-bg via-dark-bg/50 to-transparent"></div>
+                                <div class="absolute bottom-6 left-6 right-6">
+                                    <span class="px-3 py-1 bg-neon-pink/20 text-neon-pink text-xs rounded-full">企业合作项目</span>
+                                    <h3 class="text-2xl font-orbitron font-bold mt-2 text-white">智能推荐系统</h3>
+                                </div>
+                            </div>
+                            <div class="p-8">
+                                <p class="text-gray-300 mb-6">
+                                    与大型电商平台合作开发的智能推荐系统，基于深度学习和强化学习算法，实现个性化商品推荐，提升用户体验和转化率。
+                                </p>
+                                
+                                <div class="mb-6">
+                                    <h4 class="text-lg font-orbitron font-bold mb-3 text-white">技术栈</h4>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">Python</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">PyTorch</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">Spark</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">Kafka</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">Docker</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400 text-sm">
+                                        <i class="fa fa-users mr-1"></i> 团队规模: 6人
+                                    </span>
+                                    <span class="text-gray-400 text-sm">
+                                        <i class="fa fa-clock-o mr-1"></i> 进行中
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 项目2 -->
+                        <div class="hologram-pink rounded-lg overflow-hidden group hover:border-glow-pink transition-all duration-500">
+                            <div class="h-64 overflow-hidden relative">
+                                <img src="https://picsum.photos/seed/project2/800/500" alt="实时数据处理平台" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark-bg via-dark-bg/50 to-transparent"></div>
+                                <div class="absolute bottom-6 left-6 right-6">
+                                    <span class="px-3 py-1 bg-neon-pink/20 text-neon-pink text-xs rounded-full">科研转化项目</span>
+                                    <h3 class="text-2xl font-orbitron font-bold mt-2 text-white">实时数据处理平台</h3>
+                                </div>
+                            </div>
+                            <div class="p-8">
+                                <p class="text-gray-300 mb-6">
+                                    基于实验室自研算法的实时数据处理平台，能够处理百万级/秒的数据流，应用于智能交通、工业监控等领域，提供实时分析和预警。
+                                </p>
+                                
+                                <div class="mb-6">
+                                    <h4 class="text-lg font-orbitron font-bold mb-3 text-white">技术栈</h4>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">C++</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">Rust</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">Kafka</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">Flink</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">Redis</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400 text-sm">
+                                        <i class="fa fa-users mr-1"></i> 团队规模: 8人
+                                    </span>
+                                    <span class="text-gray-400 text-sm">
+                                        <i class="fa fa-clock-o mr-1"></i> 招募中
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 项目3 -->
+                        <div class="hologram-pink rounded-lg overflow-hidden group hover:border-glow-pink transition-all duration-500">
+                            <div class="h-64 overflow-hidden relative">
+                                <img src="https://picsum.photos/seed/project3/800/500" alt="联邦学习框架" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark-bg via-dark-bg/50 to-transparent"></div>
+                                <div class="absolute bottom-6 left-6 right-6">
+                                    <span class="px-3 py-1 bg-neon-pink/20 text-neon-pink text-xs rounded-full">科研项目</span>
+                                    <h3 class="text-2xl font-orbitron font-bold mt-2 text-white">联邦学习框架</h3>
+                                </div>
+                            </div>
+                            <div class="p-8">
+                                <p class="text-gray-300 mb-6">
+                                    面向医疗、金融等敏感领域的联邦学习开源框架，在保护数据隐私的前提下实现多方协同建模，已应用于多家医疗机构的数据共享平台。
+                                </p>
+                                
+                                <div class="mb-6">
+                                    <h4 class="text-lg font-orbitron font-bold mb-3 text-white">技术栈</h4>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">Python</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">TensorFlow</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">gRPC</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">Docker</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">Kubernetes</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400 text-sm">
+                                        <i class="fa fa-users mr-1"></i> 团队规模: 5人
+                                    </span>
+                                    <span class="text-gray-400 text-sm">
+                                        <i class="fa fa-clock-o mr-1"></i> 招募中
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 项目4 -->
+                        <div class="hologram-pink rounded-lg overflow-hidden group hover:border-glow-pink transition-all duration-500">
+                            <div class="h-64 overflow-hidden relative">
+                                <img src="https://picsum.photos/seed/project4/800/500" alt="算法可视化平台" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark-bg via-dark-bg/50 to-transparent"></div>
+                                <div class="absolute bottom-6 left-6 right-6">
+                                    <span class="px-3 py-1 bg-neon-pink/20 text-neon-pink text-xs rounded-full">开源项目</span>
+                                    <h3 class="text-2xl font-orbitron font-bold mt-2 text-white">算法可视化平台</h3>
+                                </div>
+                            </div>
+                            <div class="p-8">
+                                <p class="text-gray-300 mb-6">
+                                    用于教学和演示的算法可视化开源平台，支持多种经典算法的动态可视化展示，帮助理解算法原理和执行过程，已获得10k+ GitHub星标。
+                                </p>
+                                
+                                <div class="mb-6">
+                                    <h4 class="text-lg font-orbitron font-bold mb-3 text-white">技术栈</h4>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">TypeScript</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">React</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">D3.js</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">WebAssembly</span>
+                                        <span class="px-3 py-1 bg-dark-bg border border-neon-pink/30 text-neon-pink text-xs rounded-full">CI/CD</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400 text-sm">
+                                        <i class="fa fa-users mr-1"></i> 团队规模: 4人
+                                    </span>
+                                    <span class="text-gray-400 text-sm">
+                                        <i class="fa fa-clock-o mr-1"></i> 长期招募
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 技术栈要求 -->
+            <section class="py-16 bg-dark-card/50">
+                <div class="container mx-auto px-4">
+                    <div class="text-center mb-16">
+                        <h2 class="text-3xl md:text-4xl font-orbitron font-bold mb-4 text-white">
+                            我们需要的<span class="text-neon-pink text-shadow-neon-pink">技术能力</span>
+                        </h2>
+                        <div class="w-24 h-1 bg-neon-pink mx-auto"></div>
+                        <p class="mt-6 text-gray-400 max-w-2xl mx-auto">
+                            项目组注重工程实践能力和团队协作精神，以下是我们期望你具备的技术栈和能力
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <!-- 编程能力 -->
+                        <div class="hologram-pink rounded-lg p-8 hover:border-glow-pink transition-all duration-500">
+                            <div class="w-14 h-14 rounded-lg bg-neon-pink/10 border border-neon-pink flex items-center justify-center mb-6">
+                                <i class="fa fa-code text-neon-pink text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-orbitron font-bold mb-6 text-neon-pink">编程能力</h3>
+                            
+                            <div class="space-y-6">
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-300 text-sm">Python</span>
+                                        <span class="text-neon-pink text-sm">熟练</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-value" style="--progress-width: 85%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-300 text-sm">C/C++</span>
+                                        <span class="text-neon-pink text-sm">良好</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-value" style="--progress-width: 70%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-300 text-sm">JavaScript/TypeScript</span>
+                                        <span class="text-neon-pink text-sm">基础</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-value" style="--progress-width: 50%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 框架与工具 -->
+                        <div class="hologram-pink rounded-lg p-8 hover:border-glow-pink transition-all duration-500">
+                            <div class="w-14 h-14 rounded-lg bg-neon-pink/10 border border-neon-pink flex items-center justify-center mb-6">
+                                <i class="fa fa-wrench text-neon-pink text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-orbitron font-bold mb-6 text-neon-pink">框架与工具</h3>
+                            
+                            <div class="space-y-6">
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-300 text-sm">机器学习框架</span>
+                                        <span class="text-neon-pink text-sm">熟悉</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-value" style="--progress-width: 75%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-300 text-sm">容器化技术</span>
+                                        <span class="text-neon-pink text-sm">了解</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-value" style="--progress-width: 60%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-300 text-sm">版本控制</span>
+                                        <span class="text-neon-pink text-sm">熟练</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-value" style="--progress-width: 80%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 工程能力 -->
+                        <div class="hologram-pink rounded-lg p-8 hover:border-glow-pink transition-all duration-500">
+                            <div class="w-14 h-14 rounded-lg bg-neon-pink/10 border border-neon-pink flex items-center justify-center mb-6">
+                                <i class="fa fa-cogs text-neon-pink text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-orbitron font-bold mb-6 text-neon-pink">工程能力</h3>
+                            
+                            <div class="space-y-6">
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-300 text-sm">系统设计</span>
+                                        <span class="text-neon-pink text-sm">良好</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-value" style="--progress-width: 70%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-300 text-sm">性能优化</span>
+                                        <span class="text-neon-pink text-sm">了解</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-value" style="--progress-width: 60%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-300 text-sm">团队协作</span>
+                                        <span class="text-neon-pink text-sm">熟练</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-value" style="--progress-width: 85%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-12 hologram-pink rounded-lg p-8">
+                        <h3 class="text-xl font-orbitron font-bold mb-6 text-neon-pink">加分项</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                            <div class="flex items-start gap-3">
+                                <i class="fa fa-star text-neon-pink mt-1"></i>
+                                <span class="text-gray-300">有开源项目贡献经历</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fa fa-star text-neon-pink mt-1"></i>
+                                <span class="text-gray-300">参与过大型软件开发项目</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fa fa-star text-neon-pink mt-1"></i>
+                                <span class="text-gray-300">有技术博客或个人作品集</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fa fa-star text-neon-pink mt-1"></i>
+                                <span class="text-gray-300">熟悉CI/CD流程和自动化测试</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fa fa-star text-neon-pink mt-1"></i>
+                                <span class="text-gray-300">了解云原生技术和微服务架构</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fa fa-star text-neon-pink mt-1"></i>
+                                <span class="text-gray-300">有移动端开发经验</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 项目流程与收获 -->
+            <section class="py-16">
+                <div class="container mx-auto px-4">
+                    <div class="text-center mb-16">
+                        <h2 class="text-3xl md:text-4xl font-orbitron font-bold mb-4 text-white">
+                            项目开发<span class="text-neon-pink text-shadow-neon-pink">流程与收获</span>
+                        </h2>
+                        <div class="w-24 h-1 bg-neon-pink mx-auto"></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                        <!-- 项目流程 -->
+                        <div>
+                            <h3 class="text-2xl font-orbitron font-bold mb-10 text-neon-pink">项目开发流程</h3>
+                            
+                            <div class="relative pl-10 border-l-2 border-neon-pink/30 space-y-10">
+                                <!-- 步骤1 -->
+                                <div class="relative">
+                                    <div class="absolute -left-[41px] w-8 h-8 rounded-full bg-dark-bg border-2 border-neon-pink flex items-center justify-center z-10">
+                                        <span class="text-neon-pink font-bold">1</span>
+                                    </div>
+                                    <h4 class="text-xl font-orbitron font-bold mb-2 text-white">需求分析与设计</h4>
+                                    <p class="text-gray-300">
+                                        参与项目需求讨论，理解业务场景和技术要求，参与系统架构设计和技术方案制定。
+                                    </p>
+                                </div>
+                                
+                                <!-- 步骤2 -->
+                                <div class="relative">
+                                    <div class="absolute -left-[41px] w-8 h-8 rounded-full bg-dark-bg border-2 border-neon-pink flex items-center justify-center z-10">
+                                        <span class="text-neon-pink font-bold">2</span>
+                                    </div>
+                                    <h4 class="text-xl font-orbitron font-bold mb-2 text-white">任务分配与计划</h4>
+                                    <p class="text-gray-300">
+                                        根据个人兴趣和能力分配开发任务，制定详细的开发计划和时间节点，使用敏捷开发方法。
+                                    </p>
+                                </div>
+                                
+                                <!-- 步骤3 -->
+                                <div class="relative">
+                                    <div class="absolute -left-[41px] w-8 h-8 rounded-full bg-dark-bg border-2 border-neon-pink flex items-center justify-center z-10">
+                                        <span class="text-neon-pink font-bold">3</span>
+                                    </div>
+                                    <h4 class="text-xl font-orbitron font-bold mb-2 text-white">编码实现与测试</h4>
+                                    <p class="text-gray-300">
+                                        按照设计方案进行代码实现，编写单元测试和集成测试，参与代码审查，保证代码质量。
+                                    </p>
+                                </div>
+                                
+                                <!-- 步骤4 -->
+                                <div class="relative">
+                                    <div class="absolute -left-[41px] w-8 h-8 rounded-full bg-dark-bg border-2 border-neon-pink flex items-center justify-center z-10">
+                                        <span class="text-neon-pink font-bold">4</span>
+                                    </div>
+                                    <h4 class="text-xl font-orbitron font-bold mb-2 text-white">部署上线与迭代</h4>
+                                    <p class="text-gray-300">
+                                        参与项目部署和上线过程，收集用户反馈，进行系统优化和功能迭代，持续改进产品。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 项目收获 -->
+                        <div>
+                            <h3 class="text-2xl font-orbitron font-bold mb-10 text-neon-pink">加入项目组你将获得</h3>
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                <div class="hologram-pink rounded-lg p-6 hover:border-glow-pink transition-all duration-300">
+                                    <div class="w-10 h-10 rounded-full bg-neon-pink/10 border border-neon-pink flex items-center justify-center mb-4">
+                                        <i class="fa fa-certificate text-neon-pink"></i>
+                                    </div>
+                                    <h4 class="text-lg font-orbitron font-bold mb-2 text-white">项目经验</h4>
+                                    <p class="text-gray-400 text-sm">
+                                        参与真实项目开发，积累可写入简历的实战经验，提升就业竞争力。
+                                    </p>
+                                </div>
+                                
+                                <div class="hologram-pink rounded-lg p-6 hover:border-glow-pink transition-all duration-300">
+                                    <div class="w-10 h-10 rounded-full bg-neon-pink/10 border border-neon-pink flex items-center justify-center mb-4">
+                                        <i class="fa fa-trophy text-neon-pink"></i>
+                                    </div>
+                                    <h4 class="text-lg font-orbitron font-bold mb-2 text-white">技术成长</h4>
+                                    <p class="text-gray-400 text-sm">
+                                        在实践中提升技术能力，学习业界最佳实践，掌握前沿技术和工具。
+                                    </p>
+                                </div>
+                                
+                                <div class="hologram-pink rounded-lg p-6 hover:border-glow-pink transition-all duration-300">
+                                    <div class="w-10 h-10 rounded-full bg-neon-pink/10 border border-neon-pink flex items-center justify-center mb-4">
+                                        <i class="fa fa-users text-neon-pink"></i>
+                                    </div>
+                                    <h4 class="text-lg font-orbitron font-bold mb-2 text-white">团队协作</h4>
+                                    <p class="text-gray-400 text-sm">
+                                        学习团队协作和项目管理，提升沟通能力和解决问题的能力。
+                                    </p>
+                                </div>
+                                
+                                <div class="hologram-pink rounded-lg p-6 hover:border-glow-pink transition-all duration-300">
+                                    <div class="w-10 h-10 rounded-full bg-neon-pink/10 border border-neon-pink flex items-center justify-center mb-4">
+                                        <i class="fa fa-lightbulb-o text-neon-pink"></i>
+                                    </div>
+                                    <h4 class="text-lg font-orbitron font-bold mb-2 text-white">创新思维</h4>
+                                    <p class="text-gray-400 text-sm">
+                                        培养创新思维和产品意识，学会从用户角度思考问题和解决方案。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+   <!-- 页脚 -->
+   <footer id="footer" class="footer">
+    <a href="index.html" class="footer-logo">ACM实验室</a>
+    
+    <div class="footer-links">
+        <a href="introduction.html" class="footer-link">概况</a>
+        <a href="team.html" class="footer-link">团队</a>
+        <a href="algorithm.html" class="footer-link">算法</a>
+        <a href="paper.html" class="footer-link">论文</a>
+        <a href="innovation.html" class="footer-link">科创</a>
+        <a href="dynamic.html" class="footer-link">动态</a>
+        <a href="algorithm-recruitment.html" class="footer-link">算法组招生</a>
+        <a href="project-recruitment.html" class="footer-link">项目组招生</a>
+    </div>
+    
+            <div class="footer-social">
+            <a href="#" class="social-icon" title="微信"><i class="fab fa-weixin"></i></a>
+            <a href="https://s1.imagehub.cc/images/2025/08/28/d80fe4abf0cd9a20fde76c7a3d5849a8.png" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
+            <a href="https://s1.imagehub.cc/images/2025/08/28/4859e46f5945f5d8210456ecc89f7494.jpeg" class="social-icon" title="小红书"><i class="fas fa-book-open"></i></a>
+            <a href="#" class="social-icon" title="GitHub"><i class="fab fa-github"></i></a>
+        <a href="https://mp.weixin.qq.com/s/your-wechat-official-account" class="social-icon" title="微信公众号"><i class="fas fa-newspaper"></i></a>
+        <a href="https://space.bilibili.com/1599858052?spm_id_from=333.788.upinfo.head.click" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
+        <a href="#" class="social-icon" title="邮箱"><i class="fas fa-envelope"></i></a>
+    </div>
+    
+    <p class="copyright">© 2023 ACM算法与科研创新实验室. 保留所有权利.</p>
+</footer>
+    
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // 粒子背景初始化（仅保留展示相关）
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: '#3a86ff' },
+                shape: { type: 'circle', stroke: { width: 0, color: '#000000' }, polygon: { nb_sides: 5 } },
+                opacity: { value: 0.5 },
+                size: { value: 3, random: true },
+                line_linked: { enable: true, distance: 150, color: '#3a86ff', opacity: 0.4, width: 1 },
+                move: { enable: true, speed: 2, direction: 'none', random: false, straight: false, out_mode: 'out', bounce: false }
+            },
+            interactivity: {
+                detect_on: 'canvas',
+                events: { onhover: { enable: true, mode: 'grab' }, onclick: { enable: true, mode: 'push' }, resize: true },
+                modes: {
+                    grab: { distance: 140, line_linked: { opacity: 1 } },
+                    bubble: { distance: 400, size: 40, duration: 2, opacity: 8, speed: 3 },
+                    repulse: { distance: 200, duration: 0.4 },
+                    push: { particles_nb: 4 },
+                    remove: { particles_nb: 2 }
+                }
+            },
+            retina_detect: true
+        });
+        
+        // 初始化GSAP的ScrollTrigger插件
+        if (typeof gsap !== 'undefined') {
+            gsap.registerPlugin(ScrollTrigger);
+        }
+        
+        // 滚动动画
+        const animateOnScroll = () => {
+            if (typeof gsap !== 'undefined') {
+                const sections = document.querySelectorAll('section');
+                
+                sections.forEach(section => {
+                    gsap.from(section, {
+                        opacity: 0,
+                        y: 50,
+                        duration: 1,
+                        scrollTrigger: {
+                            trigger: section,
+                            start: 'top 85%',
+                            end: 'top 30%',
+                            toggleActions: 'play none none reverse'
+                        }
+                    });
+                });
+            }
+        };
+        
+        // 进度条动画
+        const animateProgressBars = () => {
+            const progressBars = document.querySelectorAll('.progress-value');
+            progressBars.forEach(bar => {
+                const progressWidth = bar.style.getPropertyValue('--progress-width') || '0%';
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.width = progressWidth;
+                }, 500);
+            });
+        };
+        
+        // 页面加载完成后执行动画
+        window.addEventListener('load', () => {
+            animateOnScroll();
+            setTimeout(animateProgressBars, 1000);
+        });
+        
+        // 添加交互效果
+        document.addEventListener('DOMContentLoaded', () => {
+            // 项目卡片悬停效果
+            const projectCards = document.querySelectorAll('.hologram-pink');
+            projectCards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.style.transform = 'translateY(-5px)';
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // 技术标签浮动效果
+            const techBadges = document.querySelectorAll('.tech-badge');
+            techBadges.forEach((badge, index) => {
+                badge.style.animationDelay = `${index * 0.5}s`;
+            });
+        });
+    </script>
+
+    <script>
+    // 静态数据增强器 - 完美复刻模式
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!window.STATIC_MODE) return; // 只在静态模式下运行
+        
+        console.log('🎨 启动静态数据增强器...');
+        
+        // 等待原版脚本执行完成后再增强
+        setTimeout(function() {
+            // 检查并增强原版的数据加载函数
+            if (typeof window.loadTeamMembers === 'function') {
+                const original = window.loadTeamMembers;
+                window.loadTeamMembers = function() {
+                    console.log('📊 静态模式：使用本地团队数据');
+                    // 调用原版函数，数据会通过被覆盖的fetch获取
+                    return original.apply(this, arguments);
+                };
+            }
+            
+            if (typeof window.loadPapers === 'function') {
+                const original = window.loadPapers;
+                window.loadPapers = function() {
+                    console.log('📊 静态模式：使用本地论文数据');
+                    return original.apply(this, arguments);
+                };
+            }
+            
+            if (typeof window.loadInnovationProjects === 'function') {
+                const original = window.loadInnovationProjects;
+                window.loadInnovationProjects = function() {
+                    console.log('📊 静态模式：使用本地科创数据');
+                    return original.apply(this, arguments);
+                };
+            }
+            
+            if (typeof window.loadActivities === 'function') {
+                const original = window.loadActivities;
+                window.loadActivities = function() {
+                    console.log('📊 静态模式：使用本地活动数据');
+                    return original.apply(this, arguments);
+                };
+            }
+            
+            if (typeof window.loadAlgorithms === 'function') {
+                const original = window.loadAlgorithms;
+                window.loadAlgorithms = function() {
+                    console.log('📊 静态模式：使用本地算法数据');
+                    return original.apply(this, arguments);
+                };
+            }
+            
+            // 手动触发原版的数据加载函数（如果存在）
+            setTimeout(function() {
+                if (typeof window.loadTeamMembers === 'function') window.loadTeamMembers();
+                if (typeof window.loadTeamLeaders === 'function') window.loadTeamLeaders();
+                if (typeof window.loadPapers === 'function') window.loadPapers();
+                if (typeof window.loadInnovationProjects === 'function') window.loadInnovationProjects();
+                if (typeof window.loadActivities === 'function') window.loadActivities();
+                if (typeof window.loadAlgorithms === 'function') window.loadAlgorithms();
+                if (typeof window.loadInnovationData === 'function') window.loadInnovationData();
+                
+                console.log('✅ 静态数据增强完成，原版功能保持');
+            }, 500);
+            
+        }, 100);
+    });
+    </script>
+        
+</body>
+</html>
