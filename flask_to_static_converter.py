@@ -88,7 +88,7 @@ class FlaskToStaticConverter:
             'frontend_papers': '/api/frontend/papers',
             'algorithms': '/api/algorithms',
             'algorithm_awards': '/api/frontend/algorithm-awards',
-            'project_overview': '/api/project-overview',
+            'project_overview': '/api/frontend/project-overview',
             'innovation_projects': '/api/frontend/innovation-projects',
             'advisors': '/api/advisors',
             'activities': '/api/frontend/activities',
@@ -475,6 +475,7 @@ class FlaskToStaticConverter:
                 'frontend_papers': self.data_dir / 'frontend_papers.json',
                 'algorithms': self.data_dir / 'algorithms.json',
                 'algorithm_awards': self.data_dir / 'algorithm_awards.json',
+                'project_overview': self.data_dir / 'project_overview.json',
                 'innovation_projects': self.data_dir / 'innovation_projects.json',
                 'advisors': self.data_dir / 'advisors.json',
                 'activities': self.data_dir / 'activities.json',
@@ -688,6 +689,8 @@ class FlaskToStaticConverter:
                 },
                 '/api/grades': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.grades || [])}),
                 '/api/research-areas': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.research_areas || [])}),
+                // 添加项目概览API端点
+                '/api/frontend/project-overview': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.project_overview || [])}),
                 // 添加科创页面缺失的API端点
                 '/api/innovation/frontend/stats': () => Promise.resolve({ok: true, json: () => Promise.resolve(window.STATIC_DATA.innovation_stats || {})}),
                 '/api/innovation/frontend/achievements': () => {
