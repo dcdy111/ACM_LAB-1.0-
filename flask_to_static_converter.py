@@ -105,15 +105,26 @@ class FlaskToStaticConverter:
             'notifications': '/api/notifications',
         }
         
-        # 需要复制的静态资源目录
+        # 需要复制的静态资源目录和文件
         self.static_dirs = [
             'static/css',
-            'static/js',
+            'static/js', 
             'static/images',
             'static/uploads',
             'static/highlight.css',
             'static/highlight.js',
             'static/socket-client.js'
+        ]
+        
+        # 额外需要检查和复制的字体文件和其他资源
+        self.additional_assets = [
+            'static/fonts',
+            'static/webfonts',
+            'static/*.woff',
+            'static/*.woff2',
+            'static/*.ttf',
+            'static/*.eot',
+            'static/*.svg'
         ]
         
         logger.info(f"🚀 初始化静态网站转换器，输出目录: {self.output_dir}")
@@ -789,62 +800,85 @@ class FlaskToStaticConverter:
         return html_content
     
     def _fix_asset_paths_carefully(self, html_content: str, route: str = None) -> str:
-        """谨慎修复资源路径，处理各种路径格式"""
+        """谨慎修复资源路径，处理各种路径格式，确保GitHub Pages部署正常"""
         # 判断是否为通知详情页面
         is_notification_detail = route and route.startswith('/notification/')
         prefix = "../" if is_notification_detail else "./"
         
-        # 修复各种格式的静态资源路径
+        # 1. 修复HTML标签中的静态资源路径
         path_patterns = [
-            # 标准的/static/路径
-            (r'src="/static/', f'src="{prefix}'),
-            (r'href="/static/', f'href="{prefix}'),
+            # 标准的/static/路径 - 更精确的匹配
+            (r'src="/static/([^"]*)"', f'src="{prefix}\\1"'),
+            (r'href="/static/([^"]*)"', f'href="{prefix}\\1"'),
             
             # 绝对路径格式（如 /D:/static/ 或 C:\static\）
-            (r'src="[A-Za-z]:[/\\][^"]*[/\\]static[/\\]', f'src="{prefix}'),
-            (r'href="[A-Za-z]:[/\\][^"]*[/\\]static[/\\]', f'href="{prefix}'),
+            (r'src="[A-Za-z]:[/\\][^"]*[/\\]static[/\\]([^"]*)"', f'src="{prefix}\\1"'),
+            (r'href="[A-Za-z]:[/\\][^"]*[/\\]static[/\\]([^"]*)"', f'href="{prefix}\\1"'),
             
             # 处理包含完整路径的static引用
-            (r'src="[^"]*[/\\]static[/\\]', f'src="{prefix}'),
-            (r'href="[^"]*[/\\]static[/\\]', f'href="{prefix}'),
-            
-            # 修复uploads路径
-            (r'src="([^"]*)[/\\]static[/\\]uploads[/\\]', f'src="{prefix}uploads/'),
-            (r'href="([^"]*)[/\\]static[/\\]uploads[/\\]', f'href="{prefix}uploads/'),
+            (r'src="[^"]*[/\\]static[/\\]([^"]*)"', f'src="{prefix}\\1"'),
+            (r'href="[^"]*[/\\]static[/\\]([^"]*)"', f'href="{prefix}\\1"'),
         ]
         
         for pattern, replacement in path_patterns:
             html_content = re.sub(pattern, replacement, html_content, flags=re.IGNORECASE)
         
-        # 特别处理highlight.css和highlight.js
+        # 2. 特别处理highlight.css和highlight.js（确保路径正确）
         html_content = re.sub(r'href="[^"]*highlight\.css"', f'href="{prefix}highlight.css"', html_content)
         html_content = re.sub(r'src="[^"]*highlight\.js"', f'src="{prefix}highlight.js"', html_content)
         
-        # 修复预加载资源路径
+        # 3. 修复预加载资源路径
         html_content = re.sub(r'<link[^>]+rel="preload"[^>]+href="[^"]*(/static/[^"]*)"', 
                             lambda m: m.group(0).replace(m.group(1), prefix + m.group(1).replace('/static/', '')), 
                             html_content)
         
-        # 修复可能的双斜杠问题
-        html_content = re.sub(r'(src|href)="([^"]*)//', r'\1="\2/', html_content)
-        
-        # 修复JavaScript中动态生成的路径
+        # 4. 修复JavaScript中的静态路径引用
         if is_notification_detail:
             # 对于通知详情页面，修复JavaScript中的路径引用
-            html_content = re.sub(r"'/static/", "'../", html_content)
-            html_content = re.sub(r'"/static/', '"..', html_content)
-            # 修复通知详情页面中的uploads路径
-            html_content = re.sub(r"'\\./uploads/", "'../uploads/", html_content)
-            html_content = re.sub(r'"\\./uploads/', '"../uploads/', html_content)
+            html_content = re.sub(r"'/static/([^']*)'", f"'../{prefix}\\1'", html_content)
+            html_content = re.sub(r'"/static/([^"]*)"', f'"../{prefix}\\1"', html_content)
+            html_content = re.sub(r"`/static/([^`]*)`", f"`../{prefix}\\1`", html_content)
         else:
-            html_content = re.sub(r"'/static/", "'./", html_content)
-            html_content = re.sub(r'"/static/', '"./', html_content)
-            # 修复主页面中的uploads路径
-            html_content = re.sub(r"'\\./uploads/", "'./uploads/", html_content)
-            html_content = re.sub(r'"\\./uploads/', '"./uploads/', html_content)
+            html_content = re.sub(r"'/static/([^']*)'", f"'{prefix}\\1'", html_content)
+            html_content = re.sub(r'"/static/([^"]*)"', f'"{prefix}\\1"', html_content)
+            html_content = re.sub(r"`/static/([^`]*)`", f"`{prefix}\\1`", html_content)
         
-        # 特别处理博客卡片中的图片路径（card_style中的imageUrl）
+        # 5. 修复CSS内联样式中的背景图片路径
+        css_bg_pattern = r'background-image:\s*url\([\'"]?/static/([^\'")]*)[\'"]?\)'
+        html_content = re.sub(css_bg_pattern, f'background-image: url("{prefix}\\1")', html_content)
+        
+        css_bg_pattern2 = r'background:\s*url\([\'"]?/static/([^\'")]*)[\'"]?\)'
+        html_content = re.sub(css_bg_pattern2, f'background: url("{prefix}\\1")', html_content)
+        
+        # 6. 修复可能的双斜杠问题
+        html_content = re.sub(r'(src|href)="([^"]*)//', r'\1="\2/', html_content)
+        
+        # 7. 特别处理博客卡片中的图片路径（card_style中的imageUrl）
         html_content = self._fix_card_style_image_paths(html_content, is_notification_detail)
+        
+        # 8. 修复FontAwesome和其他字体图标的CDN链接（确保外部资源正常加载）
+        html_content = self._ensure_external_resources(html_content)
+        
+        return html_content
+    
+    def _ensure_external_resources(self, html_content: str) -> str:
+        """确保外部资源（如FontAwesome）正常加载"""
+        # 如果页面中包含FontAwesome图标但没有相应的CSS链接，添加CDN链接
+        if 'fa fa-' in html_content or 'fas fa-' in html_content or 'far fa-' in html_content:
+            # 检查是否已经有FontAwesome的链接
+            if 'font-awesome' not in html_content and 'fontawesome' not in html_content:
+                # 添加FontAwesome CDN链接
+                fa_link = '''    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">'''
+                
+                # 在</head>标签前插入
+                html_content = html_content.replace('</head>', fa_link + '\n</head>')
+                logger.info("  ✅ 添加FontAwesome CDN链接以确保图标正常显示")
+        
+        # 确保Bootstrap图标也能正常加载
+        if 'bi-' in html_content and 'bootstrap-icons' not in html_content:
+            bi_link = '''    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">'''
+            html_content = html_content.replace('</head>', bi_link + '\n</head>')
+            logger.info("  ✅ 添加Bootstrap Icons CDN链接")
         
         return html_content
     
@@ -877,8 +911,10 @@ class FlaskToStaticConverter:
                 
             return full_match.replace(image_path, new_path)
         
-        # 修复JSON字符串中的imageUrl路径 - 处理各种格式
-        # 1. 最重要：处理/static/uploads/路径的JSON转义格式
+        # 修复各种格式的图片路径引用
+        
+        # 1. 修复JSON字符串中的imageUrl路径 - 处理各种格式
+        # 最重要：处理/static/uploads/路径的JSON转义格式
         html_content = re.sub(r'\\"imageUrl\\":\\"/static/uploads/([^"]*)\\"', 
                             lambda m: f'\\"imageUrl\\":\\"{prefix}uploads/{m.group(1)}\\"', 
                             html_content)
@@ -888,26 +924,36 @@ class FlaskToStaticConverter:
                             lambda m: f'"imageUrl":"{prefix}uploads/{m.group(1)}"', 
                             html_content)
         
-        # 3. JSON转义格式: \"imageUrl\":\"./uploads/notifications/cards/xxx.jpg\"
-        html_content = re.sub(r'\\"imageUrl\\":\\"(\./uploads/[^"]*)\\"', replace_image_url, html_content)
+        # 3. 修复HTML中的图片src属性
+        html_content = re.sub(r'src="/static/uploads/([^"]*)"', 
+                            f'src="{prefix}uploads/\\1"', 
+                            html_content)
         
-        # 4. JSON转义格式一般路径: \"imageUrl\":\"uploads/notifications/cards/xxx.jpg\"  
+        # 4. 修复CSS样式中的背景图片
+        html_content = re.sub(r'background-image:\s*url\([\'"]?/static/uploads/([^\'")]*)[\'"]?\)', 
+                            f'background-image: url("{prefix}uploads/\\1")', 
+                            html_content)
+        
+        # 6. 修复JSON转义格式路径
+        html_content = re.sub(r'\\"imageUrl\\":\\"(\./uploads/[^"]*)\\"', replace_image_url, html_content)
         html_content = re.sub(r'\\"imageUrl\\":\\"(uploads/[^"]*)\\"', replace_image_url, html_content)
         
-        # 5. 标准格式: "imageUrl":"./uploads/notifications/cards/xxx.jpg"
+        # 7. 修复标准JSON格式路径  
         html_content = re.sub(r'"imageUrl":"(\./uploads/[^"]*)"', replace_image_url, html_content)
-        
-        # 6. 一般uploads路径: "imageUrl":"uploads/notifications/cards/xxx.jpg"
         html_content = re.sub(r'"imageUrl":"(uploads/[^"]*)"', replace_image_url, html_content)
         
-        # 7. 任何包含uploads的imageUrl路径
+        # 8. 修复任何包含uploads的imageUrl路径
         html_content = re.sub(r'"imageUrl":"([^"]*uploads/[^"]*)"', replace_image_url, html_content)
         
-        # 修复JavaScript中可能的其他uploads路径引用
+        # 9. 修复JavaScript模板字符串中的图片路径
+        html_content = re.sub(r'\$\{[^}]*\}/static/uploads/([^\'"`]*)', 
+                            f'{prefix}uploads/\\1', 
+                            html_content)
+        
+        # 10. 修复CSS url()函数中的uploads路径引用
         html_content = re.sub(r"url\('([^']*uploads/[^']*)'\)", 
                             lambda m: f"url('{prefix}{m.group(1).lstrip('./')}')", html_content)
         
-        # 修复CSS background中的uploads路径
         html_content = re.sub(r"background:\s*url\('([^']*uploads/[^']*)'\)", 
                             lambda m: f"background: url('{prefix}{m.group(1).lstrip('./')}')", html_content)
         
@@ -1675,11 +1721,12 @@ class FlaskToStaticConverter:
     # 此方法已被_add_static_data_support替代
     
     def copy_static_assets(self):
-        """复制静态资源文件"""
+        """复制静态资源文件，包括字体文件等关键资源"""
         logger.info("📦 开始复制静态资源...")
         
         project_root = Path('.')
         
+        # 1. 复制主要的静态资源目录和文件
         for static_path in self.static_dirs:
             source_path = project_root / static_path
             
@@ -1699,7 +1746,82 @@ class FlaskToStaticConverter:
             else:
                 logger.warning(f"  ⚠️ 静态资源不存在: {static_path}")
         
+        # 2. 复制额外的字体和资源文件
+        self._copy_additional_assets(project_root)
+        
+        # 3. 修复CSS文件中的字体路径
+        self._fix_css_font_paths()
+        
         logger.info("✅ 静态资源复制完成")
+    
+    def _copy_additional_assets(self, project_root: Path):
+        """复制额外的资源文件，特别是字体文件"""
+        logger.info("  🔤 检查并复制字体文件...")
+        
+        import glob
+        
+        for asset_pattern in self.additional_assets:
+            if '*' in asset_pattern:
+                # 处理通配符模式
+                matching_files = glob.glob(str(project_root / asset_pattern))
+                for file_path in matching_files:
+                    file_path = Path(file_path)
+                    if file_path.exists() and file_path.is_file():
+                        # 计算相对于static目录的路径
+                        try:
+                            relative_path = file_path.relative_to(project_root / 'static')
+                            target_path = self.output_dir / relative_path
+                            target_path.parent.mkdir(parents=True, exist_ok=True)
+                            shutil.copy2(file_path, target_path)
+                            logger.info(f"    ✅ 复制字体文件: {file_path} -> {target_path}")
+                        except ValueError:
+                            # 文件不在static目录下，跳过
+                            continue
+            else:
+                # 处理目录
+                source_path = project_root / asset_pattern
+                if source_path.exists() and source_path.is_dir():
+                    target_path = self.output_dir / source_path.name
+                    if target_path.exists():
+                        shutil.rmtree(target_path)
+                    shutil.copytree(source_path, target_path)
+                    logger.info(f"    ✅ 复制资源目录: {asset_pattern} -> {target_path}")
+    
+    def _fix_css_font_paths(self):
+        """修复CSS文件中的字体路径引用"""
+        logger.info("  🎨 修复CSS文件中的字体路径...")
+        
+        css_dir = self.output_dir / 'css'
+        if css_dir.exists():
+            for css_file in css_dir.rglob('*.css'):
+                try:
+                    with open(css_file, 'r', encoding='utf-8') as f:
+                        css_content = f.read()
+                    
+                    # 修复CSS中的字体路径
+                    original_content = css_content
+                    
+                    # 修复相对路径的字体引用
+                    css_content = re.sub(r'url\([\'"]?\.\.\/static\/([^\'")]*\.(woff2?|ttf|eot|svg))[\'"]?\)', 
+                                       r'url("../\1")', css_content)
+                    
+                    css_content = re.sub(r'url\([\'"]?\/static\/([^\'")]*\.(woff2?|ttf|eot|svg))[\'"]?\)', 
+                                       r'url("../\1")', css_content)
+                    
+                    # 修复fonts目录的引用
+                    css_content = re.sub(r'url\([\'"]?fonts\/([^\'")]*)[\'"]?\)', 
+                                       r'url("../fonts/\1")', css_content)
+                    
+                    css_content = re.sub(r'url\([\'"]?\.\/fonts\/([^\'")]*)[\'"]?\)', 
+                                       r'url("../fonts/\1")', css_content)
+                    
+                    if css_content != original_content:
+                        with open(css_file, 'w', encoding='utf-8') as f:
+                            f.write(css_content)
+                        logger.info(f"    ✅ 修复CSS字体路径: {css_file}")
+                        
+                except Exception as e:
+                    logger.warning(f"    ⚠️ 修复CSS文件失败 {css_file}: {e}")
     
     def generate_index_page(self):
         """生成静态网站首页索引"""
@@ -1933,6 +2055,108 @@ python -m http.server 8000
         
         logger.info("✅ README文件生成完成")
     
+    def generate_github_pages_config(self):
+        """生成GitHub Pages相关配置文件"""
+        logger.info("⚙️ 生成GitHub Pages配置文件...")
+        
+        # 1. 生成 .nojekyll 文件以确保所有文件都被发布
+        nojekyll_file = self.output_dir / ".nojekyll"
+        nojekyll_file.touch()
+        logger.info("  ✅ 创建.nojekyll文件")
+        
+        # 2. 生成CNAME文件模板（如果用户有自定义域名）
+        cname_template = self.output_dir / "CNAME.template"
+        with open(cname_template, 'w', encoding='utf-8') as f:
+            f.write("# 如果您有自定义域名，请将此文件重命名为 CNAME 并填入您的域名\n")
+            f.write("# 例如: your-domain.com\n")
+            f.write("# 然后删除这些注释行\n")
+        
+        # 3. 生成部署指南
+        deploy_guide = f'''# GitHub Pages 部署指南
+
+## 🚀 快速部署
+
+### 方法一：GitHub Web界面上传
+
+1. 在GitHub上创建新仓库（如：`acm-lab-website`）
+2. 将 `static_site` 目录下的所有文件上传到仓库根目录
+3. 进入仓库设置（Settings）
+4. 滚动到 "Pages" 部分
+5. 在 "Source" 下选择 "Deploy from a branch"
+6. 选择 "main" 分支和 "/ (root)" 文件夹
+7. 点击 "Save"
+8. 等待几分钟，您的网站将在 `https://username.github.io/repository-name` 上线
+
+### 方法二：Git命令行部署
+
+```bash
+# 进入静态网站目录
+cd static_site
+
+# 初始化Git仓库
+git init
+
+# 添加所有文件
+git add .
+
+# 提交更改
+git commit -m "Initial commit: ACM Lab static website"
+
+# 添加远程仓库（替换为您的仓库URL）
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+
+# 推送到主分支
+git push -u origin main
+```
+
+## ⚠️ 重要注意事项
+
+1. **确保所有文件都在仓库根目录**：不要将静态文件放在子文件夹中
+2. **检查文件大小**：GitHub有100MB单文件限制，确保图片等资源文件不超过此限制
+3. **路径问题**：本转换器已自动修复所有路径，确保相对路径正确
+4. **缓存问题**：GitHub Pages可能有缓存延迟，更新后需要等待几分钟
+
+## 🔧 自定义域名（可选）
+
+如果您有自定义域名：
+
+1. 将 `CNAME.template` 重命名为 `CNAME`
+2. 编辑CNAME文件，只包含您的域名（如：`www.example.com`）
+3. 在您的域名注册商处设置DNS记录指向GitHub Pages
+
+## 📊 验证部署
+
+部署成功后，访问您的网站并检查：
+
+- ✅ 页面样式正常显示
+- ✅ 图片正确加载
+- ✅ 页面导航正常工作
+- ✅ 图标正常显示
+- ✅ 响应式布局工作正常
+
+## 🆘 常见问题
+
+### 样式丢失
+- 确保CSS文件路径正确
+- 检查浏览器开发者工具的Network选项卡
+
+### 图片无法显示  
+- 确保图片文件已正确上传
+- 检查图片路径大小写是否正确
+
+### 图标不显示
+- 检查网络连接，图标使用CDN加载
+- 确保FontAwesome CDN链接有效
+
+生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+'''
+        
+        deploy_guide_file = self.output_dir / "DEPLOY_GUIDE.md"
+        with open(deploy_guide_file, 'w', encoding='utf-8') as f:
+            f.write(deploy_guide)
+        
+        logger.info("✅ GitHub Pages配置文件生成完成")
+    
     def convert(self):
         """执行完整的转换流程"""
         logger.info("🚀 开始Flask到静态网站转换...")
@@ -1956,6 +2180,9 @@ python -m http.server 8000
             
             # 6. 生成README文件
             self.generate_readme()
+            
+            # 7. 生成GitHub Pages配置文件
+            self.generate_github_pages_config()
             
             end_time = datetime.now()
             duration = (end_time - start_time).total_seconds()
