@@ -826,9 +826,15 @@ class FlaskToStaticConverter:
         for pattern, replacement in path_patterns:
             html_content = re.sub(pattern, replacement, html_content, flags=re.IGNORECASE)
         
-        # 2. 特别处理highlight.css和highlight.js（确保路径正确）
+        # 2. 特别处理本地CSS和JS文件（确保路径正确）
+        # 修复highlight.css和highlight.js
         html_content = re.sub(r'href="[^"]*highlight\.css"', f'href="{prefix}highlight.css"', html_content)
         html_content = re.sub(r'src="[^"]*highlight\.js"', f'src="{prefix}highlight.js"', html_content)
+        
+        # 修复其他本地CSS和JS文件
+        html_content = re.sub(r'href="[^"]*/(css/[^"]*)"', f'href="{prefix}\\1"', html_content)
+        html_content = re.sub(r'src="[^"]*/(js/[^"]*)"', f'src="{prefix}\\1"', html_content)
+        html_content = re.sub(r'src="[^"]*socket-client\.js"', f'src="{prefix}socket-client.js"', html_content)
         
         # 3. 修复预加载资源路径
         html_content = re.sub(r'<link[^>]+rel="preload"[^>]+href="[^"]*(/static/[^"]*)"', 
@@ -853,8 +859,30 @@ class FlaskToStaticConverter:
         css_bg_pattern2 = r'background:\s*url\([\'"]?/static/([^\'")]*)[\'"]?\)'
         html_content = re.sub(css_bg_pattern2, f'background: url("{prefix}\\1")', html_content)
         
-        # 6. 修复可能的双斜杠问题
+        # 6. 修复路径问题，特别保护外部CDN链接
+        # 首先标记和保护外部HTTPS链接
+        external_placeholders = {}
+        placeholder_counter = 0
+        
+        # 查找所有外部HTTPS链接并保护
+        external_pattern = r'(href|src)="(https?://[^"]*)"'
+        def protect_external(match):
+            nonlocal placeholder_counter
+            attr = match.group(1)
+            url = match.group(2)
+            placeholder = f"EXTERNAL_LINK_{placeholder_counter}"
+            external_placeholders[placeholder] = url
+            placeholder_counter += 1
+            return f'{attr}="{placeholder}"'
+        
+        html_content = re.sub(external_pattern, protect_external, html_content)
+        
+        # 现在可以安全地修复双斜杠问题（不会影响外部链接）
         html_content = re.sub(r'(src|href)="([^"]*)//', r'\1="\2/', html_content)
+        
+        # 恢复外部链接
+        for placeholder, url in external_placeholders.items():
+            html_content = html_content.replace(f'"{placeholder}"', f'"{url}"')
         
         # 7. 特别处理博客卡片中的图片路径（card_style中的imageUrl）
         html_content = self._fix_card_style_image_paths(html_content, is_notification_detail)
@@ -862,10 +890,34 @@ class FlaskToStaticConverter:
         # 8. 修复FontAwesome和其他字体图标的CDN链接（确保外部资源正常加载）
         html_content = self._ensure_external_resources(html_content)
         
+        # 9. 最终验证关键外部资源链接
+        html_content = self._validate_external_links(html_content)
+        
         return html_content
     
     def _ensure_external_resources(self, html_content: str) -> str:
-        """确保外部资源（如FontAwesome）正常加载"""
+        """确保外部资源（如FontAwesome、Tailwind CSS等）正常加载"""
+        # 修复所有外部CDN链接，确保协议正确
+        external_fixes = [
+            # 修复缺失的协议部分 
+            (r'https?:([^/])', r'https://\1'),
+            (r'href="https:/([^/])', r'href="https://\1'),
+            (r'src="https:/([^/])', r'src="https://\1'),
+            
+            # 特别修复常见的CDN链接
+            (r'https:/cdn\.tailwindcss\.com', r'https://cdn.tailwindcss.com'),
+            (r'https:/fonts\.googleapis\.com', r'https://fonts.googleapis.com'),
+            (r'https:/cdnjs\.cloudflare\.com', r'https://cdnjs.cloudflare.com'),
+            (r'https:/cdn\.jsdelivr\.net', r'https://cdn.jsdelivr.net'),
+            (r'https:/unpkg\.com', r'https://unpkg.com'),
+        ]
+        
+        for pattern, replacement in external_fixes:
+            original = html_content
+            html_content = re.sub(pattern, replacement, html_content)
+            if html_content != original:
+                logger.info(f"  🔧 修复外部链接: {pattern[:30]}...")
+        
         # 如果页面中包含FontAwesome图标但没有相应的CSS链接，添加CDN链接
         if 'fa fa-' in html_content or 'fas fa-' in html_content or 'far fa-' in html_content:
             # 检查是否已经有FontAwesome的链接
@@ -882,6 +934,38 @@ class FlaskToStaticConverter:
             bi_link = '''    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">'''
             html_content = html_content.replace('</head>', bi_link + '\n</head>')
             logger.info("  ✅ 添加Bootstrap Icons CDN链接")
+        
+        return html_content
+    
+    def _validate_external_links(self, html_content: str) -> str:
+        """验证并修复关键的外部资源链接"""
+        # 关键的外部资源检查列表
+        critical_resources = [
+            ('Tailwind CSS', r'cdn\.tailwindcss\.com'),
+            ('FontAwesome', r'cdnjs\.cloudflare\.com.*font-awesome'),
+            ('Google Fonts', r'fonts\.googleapis\.com'),
+            ('Socket.IO', r'cdnjs\.cloudflare\.com.*socket\.io'),
+        ]
+        
+        for resource_name, pattern in critical_resources:
+            # 查找该资源的所有引用
+            matches = re.findall(rf'(href|src)="([^"]*{pattern}[^"]*)"', html_content, re.IGNORECASE)
+            
+            for attr, url in matches:
+                # 检查URL是否正确格式化
+                if not url.startswith('https://'):
+                    # 修复不完整的URL
+                    if url.startswith('https:/'):
+                        fixed_url = url.replace('https:/', 'https://')
+                        html_content = html_content.replace(f'{attr}="{url}"', f'{attr}="{fixed_url}"')
+                        logger.info(f"  🔧 修复{resource_name}链接: {url} -> {fixed_url}")
+                    elif not url.startswith('http'):
+                        # 添加协议
+                        fixed_url = f"https://{url}"
+                        html_content = html_content.replace(f'{attr}="{url}"', f'{attr}="{fixed_url}"')
+                        logger.info(f"  🔧 添加协议到{resource_name}链接: {url} -> {fixed_url}")
+                else:
+                    logger.debug(f"  ✅ {resource_name}链接正常: {url}")
         
         return html_content
     
@@ -1755,6 +1839,9 @@ class FlaskToStaticConverter:
         # 3. 修复CSS文件中的字体路径
         self._fix_css_font_paths()
         
+        # 4. 修复复制后的CSS文件中的路径引用
+        self._fix_css_internal_paths()
+        
         logger.info("✅ 静态资源复制完成")
     
     def _copy_additional_assets(self, project_root: Path):
@@ -1825,6 +1912,44 @@ class FlaskToStaticConverter:
                         
                 except Exception as e:
                     logger.warning(f"    ⚠️ 修复CSS文件失败 {css_file}: {e}")
+    
+    def _fix_css_internal_paths(self):
+        """修复CSS文件内部的路径引用"""
+        logger.info("  🎨 修复CSS文件内部路径引用...")
+        
+        css_dir = self.output_dir / 'css'
+        if css_dir.exists():
+            for css_file in css_dir.rglob('*.css'):
+                try:
+                    with open(css_file, 'r', encoding='utf-8') as f:
+                        css_content = f.read()
+                    
+                    original_content = css_content
+                    
+                    # 修复CSS中的静态资源路径引用
+                    # 从 /static/xxx 转换为 ../xxx
+                    css_content = re.sub(r'url\([\'"]?/static/([^\'")]*)[\'"]?\)', 
+                                       r'url("../\1")', css_content)
+                    
+                    # 修复相对路径引用
+                    css_content = re.sub(r'url\([\'"]?\.\.\/static\/([^\'")]*)[\'"]?\)', 
+                                       r'url("../\1")', css_content)
+                    
+                    # 修复图片引用
+                    css_content = re.sub(r'url\([\'"]?/images/([^\'")]*)[\'"]?\)', 
+                                       r'url("../images/\1")', css_content)
+                    
+                    # 修复uploads引用
+                    css_content = re.sub(r'url\([\'"]?/uploads/([^\'")]*)[\'"]?\)', 
+                                       r'url("../uploads/\1")', css_content)
+                    
+                    if css_content != original_content:
+                        with open(css_file, 'w', encoding='utf-8') as f:
+                            f.write(css_content)
+                        logger.info(f"    ✅ 修复CSS内部路径: {css_file}")
+                        
+                except Exception as e:
+                    logger.warning(f"    ⚠️ 修复CSS内部路径失败 {css_file}: {e}")
     
     def generate_index_page(self):
         """生成静态网站首页索引"""
@@ -2160,6 +2285,123 @@ git push -u origin main
         
         logger.info("✅ GitHub Pages配置文件生成完成")
     
+    def validate_github_pages_compatibility(self):
+        """验证GitHub Pages兼容性"""
+        logger.info("🔍 验证GitHub Pages兼容性...")
+        
+        # 检查关键文件是否存在
+        critical_files = [
+            "index.html",
+            "css/critical.css",
+            "js/common.js",
+            "highlight.css",
+            "highlight.js",
+        ]
+        
+        missing_files = []
+        for file_path in critical_files:
+            full_path = self.output_dir / file_path
+            if not full_path.exists():
+                missing_files.append(file_path)
+        
+        if missing_files:
+            logger.warning(f"  ⚠️ 缺失关键文件: {missing_files}")
+        else:
+            logger.info("  ✅ 所有关键文件存在")
+        
+        # 验证HTML文件中的外部链接
+        html_files = list(self.output_dir.glob("*.html"))
+        github_pages_issues = []
+        
+        for html_file in html_files:
+            try:
+                with open(html_file, 'r', encoding='utf-8') as f:
+                    content = f.read()
+                
+                # 检查常见的GitHub Pages问题
+                issues = []
+                
+                # 检查是否有损坏的CDN链接
+                broken_https_patterns = [
+                    r'https:/[^/]',  # 缺少第二个斜杠
+                    r'href="https:/[^/]',
+                    r'src="https:/[^/]',
+                ]
+                
+                for pattern in broken_https_patterns:
+                    if re.search(pattern, content):
+                        issues.append("发现损坏的HTTPS链接")
+                        break
+                
+                # 检查是否有绝对路径
+                if '/static/' in content:
+                    issues.append("仍包含绝对路径 /static/")
+                
+                # 检查是否有本地文件路径
+                local_path_patterns = [
+                    r'[A-Za-z]:[/\\]',  # Windows路径
+                    r'file://',         # file协议
+                ]
+                
+                for pattern in local_path_patterns:
+                    if re.search(pattern, content):
+                        issues.append("包含本地文件路径")
+                        break
+                
+                if issues:
+                    github_pages_issues.append({
+                        'file': html_file.name,
+                        'issues': issues
+                    })
+            
+            except Exception as e:
+                logger.warning(f"  ⚠️ 验证文件失败 {html_file}: {e}")
+        
+        # 报告验证结果
+        if github_pages_issues:
+            logger.warning("  ⚠️ 发现GitHub Pages兼容性问题:")
+            for issue in github_pages_issues:
+                logger.warning(f"    - {issue['file']}: {', '.join(issue['issues'])}")
+        else:
+            logger.info("  ✅ GitHub Pages兼容性验证通过")
+        
+        # 验证关键外部资源
+        self._validate_critical_external_resources()
+    
+    def _validate_critical_external_resources(self):
+        """验证关键外部资源链接"""
+        logger.info("  🔗 验证关键外部资源链接...")
+        
+        index_file = self.output_dir / "index.html"
+        if not index_file.exists():
+            logger.warning("  ⚠️ index.html文件不存在")
+            return
+        
+        try:
+            with open(index_file, 'r', encoding='utf-8') as f:
+                content = f.read()
+            
+            # 关键资源检查
+            critical_resources = {
+                'Tailwind CSS': r'https://cdn\.tailwindcss\.com',
+                'FontAwesome': r'https://cdnjs\.cloudflare\.com.*font-awesome',
+                'Google Fonts': r'https://fonts\.googleapis\.com',
+            }
+            
+            all_good = True
+            for resource_name, pattern in critical_resources.items():
+                if re.search(pattern, content):
+                    logger.info(f"    ✅ {resource_name} 链接正常")
+                else:
+                    logger.warning(f"    ⚠️ {resource_name} 链接缺失或格式错误")
+                    all_good = False
+            
+            if all_good:
+                logger.info("  ✅ 所有关键外部资源验证通过")
+        
+        except Exception as e:
+            logger.warning(f"  ⚠️ 验证外部资源失败: {e}")
+    
     def convert(self):
         """执行完整的转换流程"""
         logger.info("🚀 开始Flask到静态网站转换...")
@@ -2186,6 +2428,9 @@ git push -u origin main
             
             # 7. 生成GitHub Pages配置文件
             self.generate_github_pages_config()
+            
+            # 8. 验证GitHub Pages兼容性
+            self.validate_github_pages_compatibility()
             
             end_time = datetime.now()
             duration = (end_time - start_time).total_seconds()

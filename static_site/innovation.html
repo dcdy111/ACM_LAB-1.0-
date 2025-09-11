@@ -740,6 +740,119 @@
             .timeline-dot::before { content: ''; position: absolute; width: 20px; height: 20px; border-radius: 50%; background-color: #6C63FF; left: -10px; top: 50%; transform: translateY(-50%); z-index: 1; }
             .timeline-line::before { content: ''; position: absolute; width: 2px; height: 100%; background-color: rgba(108, 99, 255, 0.3); left: 0; top: 0; }
 
+            /* ========================= 大学生创新创业训练计划轮播箭头样式 ========================= */
+            /* 流光动画 */
+            @keyframes trainingCarouselGlow {
+                0% {
+                    transform: translateX(-100%) translateY(-50%) rotate(45deg);
+                    opacity: 0;
+                }
+                50% {
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateX(200%) translateY(-50%) rotate(45deg);
+                    opacity: 0;
+                }
+            }
+
+            /* 轮播箭头样式 */
+            .training-carousel-btn {
+                position: relative;
+                transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+                transform-origin: center;
+            }
+
+            .training-carousel-btn::before {
+                content: '';
+                position: absolute;
+                inset: -2px;
+                padding: 2px;
+                background: linear-gradient(45deg, transparent, rgba(58, 134, 255, 0.5), transparent);
+                border-radius: inherit;
+                mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                mask-composite: xor;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .training-carousel-btn:hover {
+                background: rgba(58, 134, 255, 0.2) !important;
+                border-color: #3a86ff !important;
+                transform: scale(1.15) !important;
+                box-shadow: 0 8px 25px rgba(58, 134, 255, 0.4) !important;
+            }
+
+            .training-carousel-btn:hover::before {
+                opacity: 1;
+            }
+
+            .training-carousel-btn:hover i {
+                transform: scale(1.2);
+                text-shadow: 0 0 10px rgba(58, 134, 255, 0.8);
+            }
+
+            .training-carousel-btn:active {
+                transform: scale(1.05) !important;
+                transition: transform 0.1s ease;
+            }
+
+            /* 脉冲效果 */
+            .training-carousel-btn::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                border-radius: inherit;
+                background: rgba(58, 134, 255, 0.2);
+                transform: scale(0);
+                opacity: 0;
+                transition: all 0.3s ease;
+            }
+
+            .training-carousel-btn:hover::after {
+                transform: scale(1.5);
+                opacity: 0.3;
+                animation: trainingCarouselPulse 1.5s infinite;
+            }
+
+            @keyframes trainingCarouselPulse {
+                0% {
+                    transform: scale(1);
+                    opacity: 0.3;
+                }
+                50% {
+                    transform: scale(1.3);
+                    opacity: 0.1;
+                }
+                100% {
+                    transform: scale(1.6);
+                    opacity: 0;
+                }
+            }
+
+            /* 轮播箭头容器样式 */
+            #trainingCarouselNavControls {
+                transition: opacity 0.3s ease;
+            }
+
+            #projectCarousel:hover #trainingCarouselNavControls {
+                opacity: 1;
+            }
+
+            /* 响应式适配 */
+            @media (max-width: 768px) {
+                .training-carousel-btn {
+                    width: 40px !important;
+                    height: 40px !important;
+                    font-size: 16px !important;
+                }
+                
+                #trainingCarouselNavControls {
+                    padding: 0 1rem !important;
+                }
+            }
+            /* ========================= 轮播箭头样式结束 ========================= */
+
             /* ========================= 统一滚动条美化样式 ========================= */
             /* 全局滚动条 - 竖直方向 */
             ::-webkit-scrollbar {
@@ -2936,7 +3049,7 @@
             "category": "竞赛分享",
             "publish_date": "2025-09-05 21:39:55.883109",
             "reading_time": 1,
-            "view_count": 15,
+            "view_count": 17,
             "excerpt": "<h1 id=\"1\"><a class=\"toclink\" href=\"1\">重庆市第十三届大学生程序设计大赛</a></h1> <p>2025年5月10日，重庆市第十三届大学生程序设计大赛在重庆大学虎溪校区成功举办。我实验室学子在比赛中奋力拼搏，最终斩获2银1铜的优异成绩。</p> <p>在此次大赛中，我室共三支队伍参赛并取得佳绩。",
             "status": "published",
             "order_index": 0,
@@ -2957,7 +3070,7 @@
             "category": "竞赛分享",
             "publish_date": "2025-09-05 21:20:11.948774",
             "reading_time": 3,
-            "view_count": 8,
+            "view_count": 10,
             "excerpt": "2025年4月12日，我实验室成员积极参与了在西南大学北碚校区举行的蓝桥杯程序设计大赛。经过激烈角逐，我室学子表现优异，最终斩获7项省级奖项和1项国家级奖项的佳绩。 这些奖项不仅是对同学们个人能力的肯定，更是实验室长期以来坚持以赛促学、以赛促研的成果体现。在此，我们向所有参赛并获奖的同学表示热烈祝贺，同时也感谢指导老师们的辛勤付出。",
             "status": "published",
             "order_index": 0,
@@ -2978,7 +3091,7 @@
             "category": "竞赛分享",
             "publish_date": "2025-09-01 10:36:26.565869",
             "reading_time": 1,
-            "view_count": 59,
+            "view_count": 61,
             "excerpt": "<h1 id=\"1\"><a class=\"toclink\" href=\"1\">天梯赛团体二等奖</a></h1> <p>2025年4月19日，我实验室由22级、23级及24级共10名同学组成的参赛团队，前往重庆大学虎溪校区参加了团体天梯赛。</p> <p>经过激烈角逐，我室参赛团队凭借扎实的专业知识和团队协作精神，取得了省级二等奖的优异成绩。",
             "status": "published",
             "order_index": 1,
@@ -3240,7 +3353,7 @@
             "tags": "",
             "title": "2025年5月10日 我室成员在重庆市第十三届大学生程序设计大赛中斩获两银一铜的优异成绩",
             "updated_at": "2025-09-05 21:42:13.800382",
-            "view_count": 15,
+            "view_count": 17,
             "word_count": 1335
         },
         {
@@ -3261,7 +3374,7 @@
             "tags": "",
             "title": "2025年4月12日 实验室23级和24级的成员参加蓝桥杯取得7项省奖一项国奖的优异成绩",
             "updated_at": "2025-09-05 13:20:11",
-            "view_count": 8,
+            "view_count": 10,
             "word_count": 219
         },
         {
@@ -3282,7 +3395,7 @@
             "tags": "天梯赛",
             "title": "2025年4月19日 实验室23级24级以及22级参与团体天梯赛取得省级二等奖的优异成绩",
             "updated_at": "2025-09-05 21:24:52.980127",
-            "view_count": 59,
+            "view_count": 61,
             "word_count": 312
         }
     ],
@@ -3295,7 +3408,7 @@
             "category": "竞赛分享",
             "publish_date": "2025-09-05 21:39:55.883109",
             "reading_time": 1,
-            "view_count": 15,
+            "view_count": 17,
             "excerpt": "<h1 id=\"1\"><a class=\"toclink\" href=\"1\">重庆市第十三届大学生程序设计大赛</a></h1> <p>2025年5月10日，重庆市第十三届大学生程序设计大赛在重庆大学虎溪校区成功举办。我实验室学子在比赛中奋力拼搏，最终斩获2银1铜的优异成绩。</p> <p>在此次大赛中，我室共三支队伍参赛并取得佳绩。",
             "status": "published",
             "order_index": 0,
@@ -3316,7 +3429,7 @@
             "category": "竞赛分享",
             "publish_date": "2025-09-05 21:20:11.948774",
             "reading_time": 3,
-            "view_count": 8,
+            "view_count": 10,
             "excerpt": "2025年4月12日，我实验室成员积极参与了在西南大学北碚校区举行的蓝桥杯程序设计大赛。经过激烈角逐，我室学子表现优异，最终斩获7项省级奖项和1项国家级奖项的佳绩。 这些奖项不仅是对同学们个人能力的肯定，更是实验室长期以来坚持以赛促学、以赛促研的成果体现。在此，我们向所有参赛并获奖的同学表示热烈祝贺，同时也感谢指导老师们的辛勤付出。",
             "status": "published",
             "order_index": 0,
@@ -3337,7 +3450,7 @@
             "category": "竞赛分享",
             "publish_date": "2025-09-01 10:36:26.565869",
             "reading_time": 1,
-            "view_count": 59,
+            "view_count": 61,
             "excerpt": "<h1 id=\"1\"><a class=\"toclink\" href=\"1\">天梯赛团体二等奖</a></h1> <p>2025年4月19日，我实验室由22级、23级及24级共10名同学组成的参赛团队，前往重庆大学虎溪校区参加了团体天梯赛。</p> <p>经过激烈角逐，我室参赛团队凭借扎实的专业知识和团队协作精神，取得了省级二等奖的优异成绩。",
             "status": "published",
             "order_index": 1,
@@ -3742,13 +3855,24 @@
                             </div>
                         </div>
                         
-                        <!-- 轮播箭头 -->
-                        <button class="carousel-btn prev-btn absolute left-4 top-1/2 transform -translate-y-1/2 w-12 h-12 bg-darker/80 border border-primary/30 rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300 z-10">
-                            <i class="fa fa-angle-left text-xl"></i>
-                        </button>
-                        <button class="carousel-btn next-btn absolute right-4 top-1/2 transform -translate-y-1/2 w-12 h-12 bg-darker/80 border border-primary/30 rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300 z-10">
-                            <i class="fa fa-angle-right text-xl"></i>
-                        </button>
+                        <!-- 轮播箭头控制组 -->
+                        <div id="trainingCarouselNavControls" style="position: absolute; top: 50%; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 1.5rem; pointer-events: none;">
+                            <!-- 左箭头 -->
+                            <button id="trainingPrevSlideBtn" class="training-carousel-btn training-prev-btn" onclick="window.trainingProjectCarousel && window.trainingProjectCarousel.previousSlide()" 
+                                    style="pointer-events: all; position: relative; width: 50px; height: 50px; border-radius: 50%; background: rgba(26, 26, 46, 0.9); backdrop-filter: blur(10px); border: 2px solid rgba(58, 134, 255, 0.3); color: #3a86ff; font-size: 20px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); overflow: hidden;">
+                                <!-- 流光效果 -->
+                                <div style="position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(45deg, transparent 30%, rgba(58, 134, 255, 0.6) 50%, transparent 70%); transform: translateX(-100%); animation: trainingCarouselGlow 3s infinite;"></div>
+                                <i class="fa fa-angle-left" style="position: relative; z-index: 1; transition: transform 0.3s ease;"></i>
+                            </button>
+                            
+                            <!-- 右箭头 -->
+                            <button id="trainingNextSlideBtn" class="training-carousel-btn training-next-btn" onclick="window.trainingProjectCarousel && window.trainingProjectCarousel.nextSlide()" 
+                                    style="pointer-events: all; position: relative; width: 50px; height: 50px; border-radius: 50%; background: rgba(26, 26, 46, 0.9); backdrop-filter: blur(10px); border: 2px solid rgba(58, 134, 255, 0.3); color: #3a86ff; font-size: 20px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); overflow: hidden;">
+                                <!-- 流光效果 -->
+                                <div style="position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(45deg, transparent 30%, rgba(58, 134, 255, 0.6) 50%, transparent 70%); transform: translateX(-100%); animation: trainingCarouselGlow 3s infinite 1.5s;"></div>
+                                <i class="fa fa-angle-right" style="position: relative; z-index: 1; transition: transform 0.3s ease;"></i>
+                            </button>
+                        </div>
                     </div>
                     
                     <!-- 轮播指示器 -->
@@ -3907,18 +4031,18 @@
     
             <div class="footer-social">
             <a href="#" class="social-icon" title="微信"><i class="fab fa-weixin"></i></a>
-            <a href="https:/s1.imagehub.cc/images/2025/08/28/d80fe4abf0cd9a20fde76c7a3d5849a8.png" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
-            <a href="https:/s1.imagehub.cc/images/2025/08/28/4859e46f5945f5d8210456ecc89f7494.jpeg" class="social-icon" title="小红书"><i class="fas fa-book-open"></i></a>
+            <a href="https://s1.imagehub.cc/images/2025/08/28/d80fe4abf0cd9a20fde76c7a3d5849a8.png" class="social-icon" title="微博"><i class="fab fa-weibo"></i></a>
+            <a href="https://s1.imagehub.cc/images/2025/08/28/4859e46f5945f5d8210456ecc89f7494.jpeg" class="social-icon" title="小红书"><i class="fas fa-book-open"></i></a>
             <a href="#" class="social-icon" title="GitHub"><i class="fab fa-github"></i></a>
-        <a href="https:/mp.weixin.qq.com/s/your-wechat-official-account" class="social-icon" title="微信公众号"><i class="fas fa-newspaper"></i></a>
-        <a href="https:/space.bilibili.com/1599858052?spm_id_from=333.788.upinfo.head.click" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
+        <a href="https://mp.weixin.qq.com/s/your-wechat-official-account" class="social-icon" title="微信公众号"><i class="fas fa-newspaper"></i></a>
+        <a href="https://space.bilibili.com/1599858052?spm_id_from=333.788.upinfo.head.click" class="social-icon" title="哔哩哔哩"><i class="fab fa-bilibili"></i></a>
         <a href="#" class="social-icon" title="邮箱"><i class="fas fa-envelope"></i></a>
     </div>
     
     <p class="copyright">© 2023 ACM算法与科研创新实验室. 保留所有权利.</p>
 </footer>
     
-    <script src="https:/cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
     <script>
         // 粒子背景初始化（仅保留展示相关）
         particlesJS('particles-js', {
@@ -4082,8 +4206,19 @@
                     }
                 });
                 
+                // 更新页面指示器
+                this.updatePageIndicator();
+                
                 // 计算并设置容器高度
                 this.adjustContainerHeight();
+            }
+            
+            // 更新页面指示器显示
+            updatePageIndicator() {
+                const slideInfo = document.getElementById('trainingCurrentSlideInfo');
+                if (slideInfo && this.totalSlides > 0) {
+                    slideInfo.textContent = `${this.currentSlide + 1}/${this.totalSlides}`;
+                }
             }
             
             // 动态调整容器高度的方法
@@ -4976,6 +5111,38 @@
                 ).join('');
             }
 
+            // 添加大学生创新创业训练计划轮播页面指示器
+            const trainingCarouselContainer = document.getElementById('projectCarousel');
+            if (trainingCarouselContainer && data.length > 0) {
+                // 移除旧的页面指示器（如果存在）
+                const existingIndicator = trainingCarouselContainer.querySelector('#trainingCarouselPageIndicator');
+                if (existingIndicator) {
+                    existingIndicator.remove();
+                }
+                
+                // 创建新的页面指示器
+                const pageIndicator = document.createElement('div');
+                pageIndicator.id = 'trainingCarouselPageIndicator';
+                pageIndicator.style.cssText = `
+                    position: absolute;
+                    bottom: 20px;
+                    right: 20px;
+                    z-index: 100;
+                    background: rgba(26, 26, 46, 0.9);
+                    backdrop-filter: blur(10px);
+                    border: 1px solid rgba(58, 134, 255, 0.3);
+                    border-radius: 20px;
+                    padding: 8px 16px;
+                    color: rgba(255, 255, 255, 0.8);
+                    font-size: 14px;
+                    font-weight: 500;
+                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+                    transition: all 0.3s ease;
+                `;
+                pageIndicator.innerHTML = `<span id="trainingCurrentSlideInfo">1/${data.length}</span>`;
+                trainingCarouselContainer.appendChild(pageIndicator);
+            }
+
             console.log('✅ 大学生创新创业训练计划渲染完成，项目数量:', data.length);
             
             // 重新初始化轮播器
@@ -4983,6 +5150,19 @@
                 if (window.trainingProjectCarousel) {
                     window.trainingProjectCarousel.reinit();
                     console.log('🔄 大学生创新创业训练计划轮播器已重新初始化');
+                }
+                
+                // 确保轮播导航控件可见
+                const trainingNavControls = document.getElementById('trainingCarouselNavControls');
+                if (trainingNavControls) {
+                    trainingNavControls.style.display = 'flex';
+                    console.log('✅ 大学生创新创业训练计划轮播导航控件已启用');
+                }
+                
+                // 确保页面指示器显示正确
+                const trainingSlideInfo = document.getElementById('trainingCurrentSlideInfo');
+                if (trainingSlideInfo && data.length > 0) {
+                    trainingSlideInfo.textContent = `1/${data.length}`;
                 }
             }, 200);
         }
