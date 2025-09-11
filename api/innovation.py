@@ -802,7 +802,7 @@ def update_intellectual_property(property_id):
             
             data = request.json
             
-            # 更新记录
+            # 更新记录 - 修复image_url更新逻辑
             conn.execute(
                 "UPDATE intellectual_properties SET title = ?, description = ?, type = ?, category = ?, application_date = ?, grant_date = ?, patent_number = ?, inventors = ?, image_url = ?, status = ?, updated_at = ? WHERE id = ?",
                 (
@@ -814,7 +814,7 @@ def update_intellectual_property(property_id):
                     data.get('grant_date', property['grant_date']),
                     data.get('patent_number', property['patent_number']),
                     data.get('inventors', property['inventors']),
-                    data.get('image_url', property['image_url']),
+                    data.get('image_url') if 'image_url' in data else property['image_url'],  # 修复：只有在data中包含image_url时才更新
                     data.get('status', property['status']),
                     datetime.now(),
                     property_id

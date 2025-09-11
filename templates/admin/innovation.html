@@ -2173,6 +2173,9 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('intellectualPropertiesImageName').textContent = '';
         intellectualPropertiesUploadedImageUrl = null;
         
+        // 清空图片URL输入框
+        document.getElementById('intellectualPropertiesImageUrlInput').value = '';
+        
         document.getElementById('intellectualPropertiesTypeInput').value = 'patent';
         document.getElementById('intellectualPropertiesStatusInput').value = 'active';
         
@@ -2223,7 +2226,7 @@ document.addEventListener('DOMContentLoaded', function() {
             patent_number: document.getElementById('intellectualPropertiesPatentNumberInput').value,
             inventors: document.getElementById('intellectualPropertiesInventorsInput').value,
             status: document.getElementById('intellectualPropertiesStatusInput').value,
-            image_url: intellectualPropertiesUploadedImageUrl || document.getElementById('intellectualPropertiesImageUrlInput').value
+            image_url: document.getElementById('intellectualPropertiesImageUrlInput').value || intellectualPropertiesUploadedImageUrl || ''
         };
         
         const id = document.getElementById('intellectualPropertiesId').value;
@@ -2831,10 +2834,12 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('intellectualPropertiesPatentNumberInput').value = item.patent_number || '';
         document.getElementById('intellectualPropertiesInventorsInput').value = item.inventors || '';
         document.getElementById('intellectualPropertiesStatusInput').value = item.status || 'active';
+        // 修复：正确设置图片URL和上传状态
         document.getElementById('intellectualPropertiesImageUrlInput').value = item.image_url || '';
         document.getElementById('intellectualPropertiesImageName').textContent = item.image_file || '';
         
-        intellectualPropertiesUploadedImageUrl = item.image_display_url;
+        // 重置上传图片URL，优先使用数据库中的image_url
+        intellectualPropertiesUploadedImageUrl = item.image_url || null;
         
         // 显示模态框
         document.getElementById('intellectualPropertiesModal').style.display = 'flex';
@@ -3385,10 +3390,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     patent_number: document.getElementById('intellectualPropertiesPatentNumberInput').value,
                     inventors: document.getElementById('intellectualPropertiesInventorsInput').value,
                     status: document.getElementById('intellectualPropertiesStatusInput').value,
-                    image_url: intellectualPropertiesUploadedImageUrl || document.getElementById('intellectualPropertiesImageUrlInput').value
+                    image_url: document.getElementById('intellectualPropertiesImageUrlInput').value || intellectualPropertiesUploadedImageUrl || ''
                 };
                 
                 console.log('📝 知识产权表单数据:', formData);
+                console.log('🖼️ 图片URL输入框值:', document.getElementById('intellectualPropertiesImageUrlInput').value);
+                console.log('🖼️ 上传图片URL:', intellectualPropertiesUploadedImageUrl);
                 
                 const id = document.getElementById('intellectualPropertiesId').value;
                 const url = id ? `/api/innovation/intellectual-properties/${id}` : '/api/innovation/intellectual-properties';
