@@ -86,7 +86,7 @@ class FlaskToStaticConverter:
             'team_members': '/api/team',
             'papers': '/api/papers',
             'frontend_papers': '/api/frontend/papers',
-            'algorithms': '/api/algorithms',
+            'algorithms': '/api/frontend/algorithms',
             'algorithm_awards': '/api/frontend/algorithm-awards',
             'project_overview': '/api/frontend/project-overview',
             'innovation_projects': '/api/frontend/innovation-projects',
