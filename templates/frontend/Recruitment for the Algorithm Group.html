@@ -1363,45 +1363,96 @@
                         labels: ['数学基础', '算法设计', '编程能力', '问题分析', '问题解决', '团队协作'],
                         datasets: [{
                             label: '期望能力水平',
-                            data: [90, 95, 90, 94, 94, 94],
-                            backgroundColor: 'rgba(0, 255, 255, 0.2)',
-                            borderColor: 'rgba(0, 255, 255, 0.8)',
+                            data: [75, 85, 80, 90, 85, 70],
+                            backgroundColor: 'rgba(0, 255, 255, 0.15)',
+                            borderColor: 'rgba(0, 255, 255, 0.9)',
                             pointBackgroundColor: 'rgba(0, 255, 255, 1)',
                             pointBorderColor: '#fff',
                             pointHoverBackgroundColor: '#fff',
-                            pointHoverBorderColor: 'rgba(0, 255, 255, 1)'
+                            pointHoverBorderColor: 'rgba(0, 255, 255, 1)',
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            borderWidth: 3,
+                            tension: 0.1
                         }]
                     },
                     options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
                         scales: {
                             r: {
+                                beginAtZero: true,
+                                min: 0,
+                                max: 100,
+                                stepSize: 20,
                                 angleLines: {
-                                    color: 'rgba(255, 255, 255, 0.1)'
+                                    color: 'rgba(0, 255, 255, 0.2)',
+                                    lineWidth: 1
                                 },
                                 grid: {
-                                    color: 'rgba(255, 255, 255, 0.1)'
+                                    color: 'rgba(0, 255, 255, 0.15)',
+                                    lineWidth: 1
                                 },
                                 pointLabels: {
-                                    color: 'rgba(255, 255, 255, 0.7)',
+                                    color: 'rgba(255, 255, 255, 0.8)',
                                     font: {
-                                        family: 'Consolas, Monaco, monospace'
-                                    }
+                                        family: 'Exo 2, sans-serif',
+                                        size: 12,
+                                        weight: '500'
+                                    },
+                                    padding: 15
                                 },
                                 ticks: {
-                                    color: 'rgba(255, 255, 255, 0.5)',
-                                    backdropColor: 'transparent'
+                                    color: 'rgba(255, 255, 255, 0.6)',
+                                    backdropColor: 'transparent',
+                                    font: {
+                                        family: 'Exo 2, sans-serif',
+                                        size: 10
+                                    },
+                                    stepSize: 20,
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
                                 }
                             }
                         },
                         plugins: {
                             legend: {
+                                display: true,
+                                position: 'bottom',
                                 labels: {
-                                    color: 'rgba(255, 255, 255, 0.7)',
+                                    color: 'rgba(255, 255, 255, 0.8)',
                                     font: {
-                                        family: 'Consolas, Monaco, monospace'
+                                        family: 'Exo 2, sans-serif',
+                                        size: 14,
+                                        weight: '500'
+                                    },
+                                    padding: 20,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                titleColor: 'rgba(0, 255, 255, 1)',
+                                bodyColor: 'rgba(255, 255, 255, 0.9)',
+                                borderColor: 'rgba(0, 255, 255, 0.5)',
+                                borderWidth: 1,
+                                cornerRadius: 8,
+                                displayColors: false,
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.label + ': ' + context.parsed.r + '%';
                                     }
                                 }
                             }
+                        },
+                        animation: {
+                            duration: 2000,
+                            easing: 'easeInOutQuart'
+                        },
+                        interaction: {
+                            intersect: false
                         }
                     }
                 });
