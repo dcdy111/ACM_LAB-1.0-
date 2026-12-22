@@ -2017,7 +2017,7 @@
             console.log('🎨 创建成员卡片:', member);
             
             // 处理头像图片
-            const img = (member.img || member.image_url || '').trim() || 'https://source.unsplash.com/random/600x400/?portrait,scientist';
+            const img = (member.img || member.image_url || '').trim() || 'https://picsum.photos/600/400?random=' + (member.id || 1);
             
             // 处理姓名
             const name = escapeHtml(member.name || '');
@@ -2045,7 +2045,7 @@
             
             // 构建卡片内容
             let cardContent = `
-                <img src="${img}" alt="${name}" onerror="this.src='https://source.unsplash.com/random/600x400/?portrait,scientist'">
+                <img src="${img}" alt="${name}" onerror="this.onerror=null;this.src='/static/images/default.png'">
                 <h4>${nameHtml}</h4>
                 <p style="color: var(--primary); font-weight: 600; margin: 0.3rem 0;">${position}</p>
             `;
@@ -2594,7 +2594,7 @@
                             const card = document.createElement('div');
                             card.className = 'team-member-card';
                             card.innerHTML = `
-                                <img src="${member.img || member.image_url || 'https://source.unsplash.com/random/600x400/?portrait,scientist'}" alt="${member.name || ''}" onerror="this.src='https://source.unsplash.com/random/600x400/?portrait,scientist'">
+                                <img src="${member.img || member.image_url || 'https://picsum.photos/600/400?random=' + (member.id || 1)}" alt="${member.name || ''}" onerror="this.onerror=null;this.src='/static/images/default.png'">
                                 <h4>${member.name || ''}</h4>
                                 <p style="color: var(--primary); font-weight: 600; margin: 0.3rem 0;">${member.position || member.role || ''}</p>
                             `;

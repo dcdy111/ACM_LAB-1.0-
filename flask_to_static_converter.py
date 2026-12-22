@@ -818,9 +818,9 @@ class FlaskToStaticConverter:
             (r'src="[A-Za-z]:[/\\][^"]*[/\\]static[/\\]([^"]*)"', f'src="{prefix}\\1"'),
             (r'href="[A-Za-z]:[/\\][^"]*[/\\]static[/\\]([^"]*)"', f'href="{prefix}\\1"'),
             
-            # 处理包含完整路径的static引用
-            (r'src="[^"]*[/\\]static[/\\]([^"]*)"', f'src="{prefix}\\1"'),
-            (r'href="[^"]*[/\\]static[/\\]([^"]*)"', f'href="{prefix}\\1"'),
+            # 处理包含完整路径的static引用（跳过外部链接和含 ${...} 的JS模板字符串）
+            (r'src="(?!https?://|//)[^"$]*[/\\]static[/\\]([^"$]*)"', f'src="{prefix}\\1"'),
+            (r'href="(?!https?://|//)[^"$]*[/\\]static[/\\]([^"$]*)"', f'href="{prefix}\\1"'),
         ]
         
         for pattern, replacement in path_patterns:
@@ -832,8 +832,9 @@ class FlaskToStaticConverter:
         html_content = re.sub(r'src="[^"]*highlight\.js"', f'src="{prefix}highlight.js"', html_content)
         
         # 修复其他本地CSS和JS文件
-        html_content = re.sub(r'href="[^"]*/(css/[^"]*)"', f'href="{prefix}\\1"', html_content)
-        html_content = re.sub(r'src="[^"]*/(js/[^"]*)"', f'src="{prefix}\\1"', html_content)
+        # （跳过 http(s):// 和 // 开头的外部CDN链接，否则会被误改成不存在的本地文件）
+        html_content = re.sub(r'href="(?!https?://|//)[^"]*/(css/[^"]*)"', f'href="{prefix}\\1"', html_content)
+        html_content = re.sub(r'src="(?!https?://|//)[^"]*/(js/[^"]*)"', f'src="{prefix}\\1"', html_content)
         html_content = re.sub(r'src="[^"]*socket-client\.js"', f'src="{prefix}socket-client.js"', html_content)
         
         # 3. 修复预加载资源路径
@@ -844,9 +845,9 @@ class FlaskToStaticConverter:
         # 4. 修复JavaScript中的静态路径引用
         if is_notification_detail:
             # 对于通知详情页面，修复JavaScript中的路径引用
-            html_content = re.sub(r"'/static/([^']*)'", f"'../{prefix}\\1'", html_content)
-            html_content = re.sub(r'"/static/([^"]*)"', f'"../{prefix}\\1"', html_content)
-            html_content = re.sub(r"`/static/([^`]*)`", f"`../{prefix}\\1`", html_content)
+            html_content = re.sub(r"'/static/([^']*)'", f"'{prefix}\\1'", html_content)
+            html_content = re.sub(r'"/static/([^"]*)"', f'"{prefix}\\1"', html_content)
+            html_content = re.sub(r"`/static/([^`]*)`", f"`{prefix}\\1`", html_content)
         else:
             html_content = re.sub(r"'/static/([^']*)'", f"'{prefix}\\1'", html_content)
             html_content = re.sub(r'"/static/([^"]*)"', f'"{prefix}\\1"', html_content)
@@ -878,7 +879,8 @@ class FlaskToStaticConverter:
         html_content = re.sub(external_pattern, protect_external, html_content)
         
         # 现在可以安全地修复双斜杠问题（不会影响外部链接）
-        html_content = re.sub(r'(src|href)="([^"]*)//', r'\1="\2/', html_content)
+        # 保留 JS 模板字符串里的 https:// 以及 // 开头的协议相对链接
+        html_content = re.sub(r'(src|href)="([^"]+)(?<!:)//', r'\1="\2/', html_content)
         
         # 恢复外部链接
         for placeholder, url in external_placeholders.items():
@@ -1764,6 +1766,28 @@ class FlaskToStaticConverter:
             for old_link, new_link in navigation_links_for_notification.items():
                 html_content = html_content.replace(old_link, new_link)
         
+        page_prefix = '../' if is_notification_detail else ''
+
+        # 章程页没有单独的模板，指向实验室介绍页
+        html_content = html_content.replace('href="/charter"', f'href="{page_prefix}introduction.html"')
+
+        # 修复JavaScript中的页面跳转，如 window.location.href = '/dynamic'
+        page_names = '|'.join(r.strip('/') for r in self.frontend_routes if r != '/')
+        html_content = re.sub(
+            rf"""(location\.href\s*=\s*)(['"])/({page_names})\2""",
+            lambda m: f"{m.group(1)}{m.group(2)}{page_prefix}{m.group(3)}.html{m.group(2)}",
+            html_content
+        )
+
+        # 移除指向不存在的PDF的下载按钮（把PDF放进 static/pdfs/ 后会自动恢复）
+        static_root = Path(__file__).parent / 'static'
+        html_content = re.sub(
+            r'<a href="(?:\.\./|\./)(pdfs/[^"]+\.pdf)"[^>]*>.*?</a>',
+            lambda m: m.group(0) if (static_root / m.group(1)).exists() else '',
+            html_content,
+            flags=re.DOTALL
+        )
+
         # 修复通知详情链接
         if is_notification_detail:
             # 对于通知详情页面内的上一页/下一页链接，应该是同目录下的相对路径
@@ -1841,6 +1865,13 @@ class FlaskToStaticConverter:
         
         # 4. 修复复制后的CSS文件中的路径引用
         self._fix_css_internal_paths()
+        
+        # 5. 修复复制后的JS文件中的 /static/ 路径（这些脚本只在根目录页面中使用）
+        for js_file in (self.output_dir / 'js').rglob('*.js'):
+            js_content = js_file.read_text(encoding='utf-8')
+            fixed_content = re.sub(r"""(['"`])/static/""", r'\1./', js_content)
+            if fixed_content != js_content:
+                js_file.write_text(fixed_content, encoding='utf-8')
         
         logger.info("✅ 静态资源复制完成")
     

@@ -3307,7 +3307,7 @@
                             <img src="${member.img || member.image_url || 'https://picsum.photos/200/200?random=' + Math.floor(Math.random() * 100)}" 
                                  alt="${member.name || '未知成员'}" 
                                  class="w-full h-full object-cover" 
-                                 onerror="this.src='https://picsum.photos/200/200?random=' + Math.floor(Math.random() * 100)"
+                                 onerror="this.onerror=null;this.src='/static/images/default.png'"
                                  loading="lazy">
                         </div>
                         <h5 class="font-semibold text-white">${member.name || '未知成员'}</h5>

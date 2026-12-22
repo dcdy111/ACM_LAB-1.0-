@@ -4280,7 +4280,7 @@ public:
             card.innerHTML = `
                 <div class="award-image-container">
                     <img src="${award.image_url || '/static/images/awards/default_award.jpg'}" 
-                         alt="${award.title} ${award.award_level}证书" class="award-image">
+                         alt="${award.title} ${award.award_level}证书" class="award-image" onerror="this.onerror=null;this.src='/static/images/awards/default_award.jpg'">
                     <div class="award-overlay">
                         <i class="fas ${icon}"></i>
                     </div>
